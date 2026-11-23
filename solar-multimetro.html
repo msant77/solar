@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alicate Amperímetro do Zero</title>
-<meta name="description" content="O alicate amperímetro Minipa ET-3200 explicado do zero, uma coisa pequena por tela. Parte 1: a primeira medição de tensão contínua, até confirmar que a bateria está desligada.">
+<meta name="description" content="O alicate amperímetro Minipa ET-3200 explicado do zero, uma coisa pequena por tela. Parte 1: a primeira medição de tensão contínua, até confirmar que a bateria está desligada. Parte 2: o bip de continuidade, para provar que cada cabo está mesmo ligado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -113,6 +113,7 @@ p { margin: 0; }
 .toc a { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; text-decoration: none; color: var(--ink); font-size: .94rem; }
 .toc a .n { font: 600 .8rem var(--font-mono); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
 .toc a.done .n { background: var(--ok-soft); color: var(--ink); }
+.tochead { font: 500 .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-top: 4px; }
 
 /* practice on screen */
 .opts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -263,7 +264,7 @@ p { margin: 0; }
       '<rect class="m-body" x="84" y="150" width="192" height="490" rx="18"/>' +
       '<rect class="m-face" x="96" y="166" width="168" height="238" rx="8"/><text class="m-tb" x="180" y="186" text-anchor="middle" font-size="10.5">Minipa ET-3200</text>' +
       dial(180, 296, 30, { idx: o.idx || 0, group: o.group }) +
-      lcd(116, 420, 128, 56, o.lcd) +
+      lcd(116, 420, 128, 56, o.lcd, o.lcdLeft) +
       '<rect class="m-face" x="96" y="494" width="168" height="116" rx="8"/>';
     [[124, "VΩ", "m-red"], [180, "COM", "m-blk"], [236, "EXT", "m-red"]].forEach(function (j) {
       s += '<text class="m-tb" x="' + j[0] + '" y="524" text-anchor="middle" font-size="11">' + j[1] + '</text><circle class="' + j[2] + '" cx="' + j[0] + '" cy="560" r="14"/><circle class="m-hole" cx="' + j[0] + '" cy="560" r="6.5"/>';
@@ -276,10 +277,10 @@ p { margin: 0; }
   }
 
   /* the dial alone, large, with every number */
-  function dialBig(idx, extra) {
+  function dialBig(idx, extra, group) {
     var h = extra ? 432 : 346;
     return '<svg viewBox="0 0 360 ' + h + '" role="img" aria-label="' + esc(extra && extra.alt || "Dial") + '"><rect class="m-face" x="4" y="4" width="352" height="' + (h - 8) + '" rx="14"/>' +
-      dial(180, 172, 52, { idx: idx, labels: true, group: "vdc", pick: idx }) + (extra ? extra.svg : "") + '</svg>';
+      dial(180, 172, 52, { idx: idx, labels: true, group: group || "vdc", pick: idx }) + (extra ? extra.svg : "") + '</svg>';
   }
 
   /* one probe: where the fingers go */
@@ -368,26 +369,115 @@ p { margin: 0; }
     return h;
   }
 
-  /* ============ THE LESSONS — part 1: the first measurement ============ */
+  /* ============ part 2 drawings: the beep ============ */
+  /* what you hear, drawn next to a screen: "beep", "short" or "silent" */
+  function sound(x, y, state) {
+    var w = 112, h = 42, on = state === "beep", a, b = null;
+    if (state === "beep") { a = L("steady", "bip"); b = L("beep", "contínuo"); }
+    else if (state === "short") { a = L("short beep,", "bip curto,"); b = L("then silence", "depois silêncio"); }
+    else a = L("silence", "silêncio");
+    var s = '<rect class="m-pill' + (on ? " on" : "") + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"' + (state === "short" ? ' style="stroke:#0f6e73;stroke-width:2.2"' : "") + '/>';
+    s += '<text class="m-pillt' + (on ? " on" : "") + '" x="' + (x + w / 2) + '" y="' + (y + (b ? 18 : 26)) + '" text-anchor="middle" font-size="12.5">' + Ts(a) + '</text>';
+    if (b) s += '<text class="m-pillt' + (on ? " on" : "") + '" x="' + (x + w / 2) + '" y="' + (y + 33) + '" text-anchor="middle" font-size="12.5">' + Ts(b) + '</text>';
+    return s;
+  }
+
+  /* the two tips together, then apart */
+  function beepFig() {
+    function row(y, apart) {
+      return (apart ? probe(150, y, -1, "neg") + probe(210, y, 1, "pos") : probe(178, y, -1, "neg") + probe(182, y, 1, "pos")) +
+        lcd(64, y + 14, 104, 42, apart ? "1" : "00.3", apart) + sound(184, y + 14, apart ? "silent" : "beep");
+    }
+    return '<svg viewBox="0 0 360 372" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "The two probe tips touching, then apart" : "As duas pontas encostadas, depois separadas") + '">' +
+      '<text class="s-t b" x="180" y="22" text-anchor="middle">' + Ts(L("Tips touching: it beeps", "Pontas encostadas: bipa")) + '</text>' + row(124, false) +
+      '<text class="s-t b" x="180" y="204" text-anchor="middle">' + Ts(L("Tips apart: silence", "Pontas separadas: silêncio")) + '</text>' + row(306, true) + '</svg>';
+  }
+
+  /* one crimped cable: ferrule on the left, ring lug on the right */
+  function cableFig() {
+    function row(y, coat) {
+      var s = '<path class="cab pos" stroke-width="9" d="M134 ' + y + 'H214"/>' +
+        '<rect class="s-metal" x="92" y="' + (y - 4) + '" width="30" height="8" rx="1.5"/><rect x="120" y="' + (y - 7) + '" width="14" height="14" rx="3" style="fill:var(--sun)"/>' +
+        '<rect x="212" y="' + (y - 7) + '" width="22" height="14" rx="3" style="fill:var(--sun)"/><circle class="s-metal" cx="246" cy="' + y + '" r="12"/><circle cx="246" cy="' + y + '" r="5" style="fill:var(--surface)"/>';
+      s += probe(104, y - 4, -1, "neg") + (coat ? probe(176, y - 4.5, 1, "pos") : probe(246, y - 12, 1, "pos"));
+      return s + lcd(64, y + 22, 104, 42, coat ? "1" : "00.1", coat) + sound(184, y + 22, coat ? "silent" : "beep");
+    }
+    return '<svg viewBox="0 0 360 408" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "Testing a crimped cable from end to end" : "Testando um cabo crimpado de ponta a ponta") + '">' +
+      '<text class="s-t b" x="180" y="22" text-anchor="middle">' + Ts(L("A tip on each metal end: it beeps", "Uma ponta em cada metal: bipa")) + '</text>' + row(140, false) +
+      '<text class="s-t b" x="180" y="226" text-anchor="middle">' + Ts(L("A tip on the coating: silence", "Uma ponta na capa: silêncio")) + '</text>' + row(334, true) + '</svg>';
+  }
+
+  /* the checks on the cart: what sits between the two tips in each one */
+  function checksFig() {
+    function pill(x, y, str) { return '<rect class="s-box" x="' + x + '" y="' + (y - 12) + '" width="92" height="24" rx="12"/><text class="s-t" style="font-size:11.5px" x="' + (x + 46) + '" y="' + (y + 4) + '" text-anchor="middle">' + Ts(str) + '</text>'; }
+    function num(n, y) { return '<circle class="b-c" cx="15" cy="' + y + '" r="11"/><text class="b-t" style="font-size:12px" x="15" y="' + (y + 4.2) + '" text-anchor="middle">' + n + '</text>'; }
+    function row(n, y, a, b, mid, pol, w) {
+      return (n ? num(n, y) : "") + '<path class="cab ' + pol + '" stroke-width="' + w + '" d="M124 ' + y + 'H226"/>' + pill(32, y, a) + pill(226, y, b) +
+        '<text class="s-t sm" x="175" y="' + (y - 7) + '" text-anchor="middle">' + Ts(mid) + '</text>' +
+        '<text x="340" y="' + (y + 4) + '" text-anchor="middle" style="font:600 11px var(--font-body);fill:var(--accent)">' + Ts(L("BEEP", "BIP")) + '</text>';
+    }
+    var s = row(1, 36, "POS+", L("inverter +", "+ do inversor"), L("via the fuse", "com o fusível"), "pos", 5) +
+      row(2, 84, "NEG−", L("inverter −", "− do inversor"), L("black Felicity", "Felicity preto"), "neg", 5) +
+      row(3, 132, "POS+", L("63 A · top 1", "63 A · cima 1"), L("cable 2", "cabo 2"), "pos", 2.6) +
+      row(0, 170, "NEG−", L("63 A · top 3", "63 A · cima 3"), L("cable 4", "cabo 4"), "neg", 2.6) +
+      '<text class="s-t sm" x="32" y="206" text-anchor="start">' + Ts(L("once the controller is wired:", "com o controlador já ligado:")) + '</text>' +
+      row(4, 232, L("63 A · bottom 2", "63 A · baixo 2"), "BAT+", L("cable 1", "cabo 1"), "pos", 2.6) +
+      row(0, 270, L("63 A · bottom 4", "63 A · baixo 4"), "BAT−", L("cable 3", "cabo 3"), "neg", 2.6);
+    /* 5: plus to minus must stay open */
+    s += num(5, 330) + '<path d="M124 330H226" style="fill:none;stroke:var(--crit);stroke-width:2.5;stroke-dasharray:6 5"/>' + pill(32, 330, "POS+") + pill(226, 330, "NEG−") +
+      '<path class="x-no" d="M168 323l14 14M182 323l-14 14"/><text class="s-t sm" x="175" y="308" text-anchor="middle">' + Ts(L("must not keep beeping", "não pode ficar bipando")) + '</text>';
+    return '<svg viewBox="0 0 360 356" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "The five continuity checks on the cart" : "As cinco conferências de continuidade no carrinho") + '">' + s + '</svg>';
+  }
+
+  /* ============ practice on screen: the three answers of the beep ============ */
+  var P_BEEP = 7;
+  var CASES = [
+    ["tips", L("The two tips touching each other", "As duas pontas encostadas uma na outra"), "00.3", "beep",
+      L("A steady beep and almost zero: the meter and the probes work. Every round of checks starts with this.", "Bip contínuo e quase zero: o aparelho e as pontas funcionam. Toda rodada de conferência começa por aqui.")],
+    ["air", L("Tips in the air", "Pontas no ar"), "1", "silent",
+      L("Silence and a lone 1: no path. In this position the lone 1 means open, not a mistake.", "Silêncio e um 1 sozinho: sem caminho. Nesta posição o 1 sozinho quer dizer aberto, não é erro.")],
+    ["cable", L("The two ends of a good cable", "As duas extremidades de um cabo bom"), "00.1", "beep",
+      L("A steady beep: the copper is whole and both crimps hold.", "Bip contínuo: o cobre está inteiro e as duas crimpagens seguram.")],
+    ["bad", L("A cable with a failed crimp", "Um cabo com uma crimpagem que falhou"), "1", "silent",
+      L("Silence where you expected a beep: the path is broken somewhere between the tips. First make sure both tips are on bare metal. Then look for a crimp that pulls out, a loose screw, or a fuse that is not seated.", "Silêncio onde você esperava um bip: o caminho está interrompido em algum ponto entre as pontas. Primeiro confira se as duas pontas estão em metal limpo. Depois procure uma crimpagem que solta, um parafuso frouxo, ou um fusível mal assentado.")],
+    ["off", L("Breaker, lever down: top and bottom screw of one pole", "Disjuntor, alavanca para baixo: parafuso de cima e de baixo de um polo"), "1", "silent",
+      L("Silence, and that is correct: with the lever down the path is open. A breaker is a gate.", "Silêncio, e está certo: com a alavanca para baixo o caminho fica aberto. O disjuntor é uma porteira.")],
+    ["on", L("The same breaker, lever up", "O mesmo disjuntor, alavanca para cima"), "00.0", "beep",
+      L("A steady beep: the gate is closed and the path is whole.", "Bip contínuo: a porteira fechou e o caminho está inteiro.")],
+    ["pm", L("Battery + and battery −, cart wired, battery off", "+ e − da bateria, carrinho montado, bateria desligada"), "1", "short",
+      L("One short beep, then silence and the lone 1. That is the inverter: for a moment it soaks up the meter's tiny current, then it is full. Normal. If the beep <b>never stops</b>, stop too: + and − are joined somewhere, and nothing may be switched on.", "Um bip curto, depois silêncio e o 1 sozinho. É o inversor: por um instante ele absorve a corrente minúscula do aparelho, depois enche. Normal. Se o bip <b>não parar</b>, pare também: o + e o − estão unidos em algum lugar, e nada pode ser ligado.")]
+  ];
+  var sim2 = "tips";
+  function sim2HTML() {
+    var c = CASES.filter(function (x) { return x[0] === sim2; })[0];
+    var h = '<figure class="fig"><div class="pad">' + dialBig(P_BEEP, { alt: "Dial, screen and sound", svg: lcd(40, 352, 150, 62, c[2], c[2] === "1") + sound(204, 362, c[3]) }, "ohm") + '</div></figure>';
+    h += '<div class="block"><span class="optlabel">' + T(L("The tips are on", "As pontas estão em")) + '</span><div class="opts">' + CASES.map(function (x) { return '<button type="button" data-case="' + x[0] + '" aria-pressed="' + (sim2 === x[0]) + '">' + T(x[1]) + '</button>'; }).join("") + '</div>' +
+      '<div class="simsay" aria-live="polite"><p>' + T(c[4]) + '</p></div></div>';
+    return h;
+  }
+
+  /* ============ THE LESSONS ============ */
   var PARTS = [
     [L("The first measurement: DC volts", "A primeira medição: tensão contínua"), true],
-    [L("The beep: is this cable really connected?", "O bip: este cabo está mesmo ligado?"), false],
+    [L("The beep: is this cable really connected?", "O bip: este cabo está mesmo ligado?"), true],
     [L("The inverter's outlet: AC volts", "A tomada do inversor: tensão alternada"), false],
     [L("The solar panel: DC volts on the 200 range", "O painel solar: tensão contínua na faixa 200"), false],
     [L("The jaw: current in a wire", "A garra: corrente num fio"), false]
   ];
+  var PARTNAME = { 1: L("Part 1 · DC volts", "Parte 1 · tensão contínua"), 2: L("Part 2 · the beep", "Parte 2 · o bip") };
   var STEPS = [
     { t: L("Start here", "Comece por aqui"), nav: L("Start", "Início"),
-      lede: L("This page teaches the Minipa ET-3200 from zero, one small thing per screen. In this first part you learn a single measurement: DC volts. It is the one that tells you whether the battery is off before you work on it.", "Esta página ensina o Minipa ET-3200 do zero, uma coisa pequena por tela. Nesta primeira parte você aprende uma única medição: tensão contínua. É ela que diz se a bateria está desligada antes de você mexer nela."),
+      lede: L("This page teaches the Minipa ET-3200 from zero, one small thing per screen. Two parts are ready. DC volts tells you whether the battery is off before you work on it. The beep tells you whether a cable is really connected.", "Esta página ensina o Minipa ET-3200 do zero, uma coisa pequena por tela. Duas partes estão prontas. A tensão contínua diz se a bateria está desligada antes de você mexer nela. O bip diz se um cabo está mesmo ligado."),
       fig: function () { return [[meter({ idx: 0 }), L("Your meter: a clamp meter (alicate amperímetro). The drawing is simplified; what is printed on your own meter is what counts.", "O seu aparelho: um alicate amperímetro. O desenho é simplificado; o que vale é o que está impresso no seu.")]]; },
       need: [L("the ET-3200", "o ET-3200"), L("its two probes, red and black", "as duas pontas de prova, vermelha e preta"), L("one small cell: AA or AAA, from a remote control", "uma pilha comum: AA ou AAA, de controle remoto"), L("a dry table, away from the cart", "uma mesa seca, longe do carrinho")],
+      whyFirst: true,
       why: [
         L("<b>Three things, so you can relax.</b>", "<b>Três coisas, para você ficar tranquilo.</b>"),
         L("In the volts positions the meter only looks. Almost no current goes through it, so it cannot switch anything on, switch anything off, or cause a short.", "Nas posições de tensão o aparelho só olha. Quase nenhuma corrente passa por ele, então ele não liga nada, não desliga nada e não causa curto."),
-        L("Everything in this part is 1.5 V or 13 V. Those voltages do not give a shock.", "Tudo nesta parte é 1,5 V ou 13 V. Essas tensões não dão choque."),
+        L("Everything in these two parts is 1.5 V or 13 V. Those voltages do not give a shock.", "Tudo nestas duas partes é 1,5 V ou 13 V. Essas tensões não dão choque."),
         L("If the dial is in the wrong place here, you get a number that means nothing. You do not get an accident.", "Se o seletor estiver no lugar errado aqui, aparece um número sem sentido. Não acontece um acidente.")
       ],
-      note: L("The inverter's outlet is different: 110 or 220 V does give a shock. It has its own part further on, and nothing in this part goes near it.", "A tomada do inversor é diferente: 110 ou 220 V dá choque, sim. Ela tem a sua própria parte mais adiante, e nada desta parte chega perto dela."),
+      note: L("The inverter's outlet is different: 110 or 220 V does give a shock. It has its own part further on, and nothing in these two parts goes near it.", "A tomada do inversor é diferente: 110 ou 220 V dá choque, sim. Ela tem a sua própria parte mais adiante, e nada destas duas partes chega perto dela."),
       toc: true },
 
     { t: L("Meet the meter", "Conheça o aparelho"), nav: L("The parts", "As partes"),
@@ -444,11 +534,12 @@ p { margin: 0; }
     { t: L("The dial: DC volts, 20", "O seletor: tensão contínua, 20"), nav: L("Dial", "Seletor"),
       lede: L("The dial has four families. Today you need one position in one family.", "O seletor tem quatro famílias. Hoje você precisa de uma posição de uma família."),
       fig: function () { return [[dialBig(P_DC20), L("The dial alone, enlarged. The family in green is DC volts; the mark points at its 20.", "O seletor sozinho, ampliado. A família em verde é a tensão contínua; a marca aponta para o 20 dela.")]]; },
+      kvFirst: true, whyFirst: true, kvTitle: L("The four families", "As quatro famílias"),
       kv: [
         [K("A~"), L("Current, through the jaw. Not today.", "Corrente, pela garra. Hoje não.")],
         [K("V~"), L("AC volts: wall outlets and the inverter's outlet. Not today.", "Tensão alternada: tomadas e a saída do inversor. Hoje não.")],
         [K(VDC), L("<b>DC volts: batteries and the solar panel. This one.</b> Its sign is a straight line over a dashed line.", "<b>Tensão contínua: baterias e o painel solar. É esta.</b> O sinal dela é um traço reto sobre um traço pontilhado.")],
-        [K("Ω"), L("Resistance and the beep. A later part.", "Resistência e o bip. Uma parte mais adiante.")]
+        [K("Ω"), L("Resistance and the beep. Part 2.", "Resistência e o bip. Parte 2.")]
       ],
       why: [
         L("The numbers inside a family are <b>ranges</b>: the biggest value that fits. On 20, the meter reads up to 19.99 volts.", "Os números dentro de uma família são <b>faixas</b>: o maior valor que cabe. No 20, o aparelho lê até 19,99 volts."),
@@ -528,7 +619,135 @@ p { margin: 0; }
         [LCD("1"), L("A lone 1: the range is too small. Go up one.", "Um 1 sozinho: a faixa é pequena. Suba uma.")]
       ],
       kvTitle: L("Pocket card", "Resumo de bolso"),
-      next: true,
+      next: L("Part 2 starts on the next screen: the beep, which tells you whether a cable is really connected. The cart assembly page says at each step where a measurement is needed, starting with <a href='solar-montagem.html#e9'>connect the battery</a>.", "A parte 2 começa na próxima tela: o bip, que diz se um cabo está mesmo ligado. A página de montagem do carrinho diz em cada etapa onde uma medição é necessária, começando por <a href='solar-montagem.html#e9'>ligar a bateria</a>."),
+      done: L("Meter off and put away", "Aparelho desligado e guardado") },
+
+    /* ---------- part 2: the beep ---------- */
+    { part: 2, t: L("The beep: what it answers", "O bip: o que ele responde"), nav: L("Beep", "Bip"),
+      lede: L("One question only: is there an unbroken path of metal between these two points? If there is, the meter beeps. You use it to prove that a cable, a crimp or a fuse really connects, before any power is switched on.", "Uma pergunta só: existe um caminho de metal sem interrupção entre estes dois pontos? Se existe, o aparelho bipa. Você usa isso para provar que um cabo, uma crimpagem ou um fusível está mesmo ligado, antes de ligar qualquer energia."),
+      fig: function () { return [[meter({ idx: P_BEEP, lcd: "1", lcdLeft: true, leads: true, noext: true }), L("The same sockets as in part 1. Only the dial changes.", "As mesmas entradas da parte 1. Só o seletor muda.")]]; },
+      need: [L("the ET-3200 and its two probes", "o ET-3200 e as duas pontas de prova"), L("a metal spoon or a key", "uma colher de metal ou uma chave"), L("one cable you have crimped, not connected to anything", "um cabo que você crimpou, sem estar ligado a nada")],
+      whyFirst: true,
+      why: [
+        L("<b>Volts and the beep work in opposite ways.</b> In volts, the meter only looks at what is already there. In the beep, the meter sends out a tiny current of its own and listens for it to come back through the metal.", "<b>A tensão e o bip funcionam ao contrário um do outro.</b> Na tensão, o aparelho só olha o que já está ali. No bip, o aparelho manda uma corrente minúscula dele mesmo e escuta se ela volta pelo metal."),
+        L("That gives the beep its one firm rule: <b>only on things that are switched off.</b> On something live, the answer is wrong and the meter can be damaged.", "Daí vem a única regra firme do bip: <b>só em coisas desligadas.</b> Em algo com energia, a resposta sai errada e o aparelho pode estragar."),
+        L("The meter's own current is far too small to feel, and it cannot harm a cable, a fuse or a breaker.", "A corrente do próprio aparelho é pequena demais para sentir, e não faz mal a cabo, fusível ou disjuntor.")
+      ],
+      note: L("On the cart, switched off means the battery off at its button and the voltage checked first with " + VDC20 + ". That has its own screen further on.", "No carrinho, desligado quer dizer a bateria desligada no botão e a tensão conferida antes com " + VDC20 + ". Isso tem a sua própria tela mais adiante.") },
+
+    { part: 2, t: L("The dial: the beep position", "O seletor: a posição do bip"), nav: L("Dial", "Seletor"),
+      lede: L("The beep lives in the Ω family, on the 200 that has a small sound sign next to it.", "O bip mora na família Ω, no 200 que tem um pequeno sinal de som ao lado."),
+      fig: function () { return [[dialBig(P_BEEP, null, "ohm"), L("The Ω family in green. The mark points at the 200 with the sound sign.", "A família Ω em verde. A marca aponta para o 200 com o sinal de som.")]]; },
+      do: [
+        L("Probes as always: black in COM, red in VΩ, EXT empty.", "Pontas como sempre: preta no COM, vermelha no VΩ, EXT vazia."),
+        L("Find the Ω family on your dial and, in it, the <b>200</b> with the sound sign " + K("•)))") + " next to it.", "Ache a família Ω no seu seletor e, nela, o <b>200</b> com o sinal de som " + K("•)))") + " ao lado."),
+        L("Turn the dial until its mark points at it. Hold the two tips apart, in the air.", "Gire o seletor até a marca apontar para ele. Segure as duas pontas separadas, no ar.")
+      ],
+      see: [L("The screen shows " + LCD("1") + ", a lone 1 on the left, and the meter is silent.", "O visor mostra " + LCD("1") + ", um 1 sozinho à esquerda, e o aparelho fica em silêncio.")],
+      why: [L("<b>Here the lone 1 is not a mistake.</b> In the volts lesson it meant the range was too small. In this position it means: no path between the two tips. With the tips in the air, that is the right answer.", "<b>Aqui o 1 sozinho não é erro.</b> Na lição de tensão ele queria dizer que a faixa era pequena. Nesta posição ele quer dizer: não há caminho entre as duas pontas. Com as pontas no ar, é a resposta certa.")],
+      note: L("Two neighbours to avoid. The position with an arrow-and-bar sign, right next to it, is another test and not the beep. The other numbers of the Ω family (2k, 20k and up) measure without beeping. If your dial differs from the drawing, follow the sound sign.", "Dois vizinhos para evitar. A posição com um sinal de seta e barra, logo ao lado, é outro teste e não o bip. Os outros números da família Ω (2k, 20k e acima) medem sem bipar. Se o seu seletor for diferente do desenho, siga o sinal de som."),
+      done: L("The dial is on the beep and the screen shows a lone 1", "O seletor está no bip e o visor mostra um 1 sozinho") },
+
+    { part: 2, t: L("First beep: the two tips together", "Primeiro bip: as duas pontas juntas"), nav: L("Tips", "Pontas"),
+      lede: L("This tests the meter itself. You do it every time, before you trust the beep on anything else.", "Isto testa o próprio aparelho. Você faz toda vez, antes de confiar no bip em qualquer outra coisa."),
+      fig: function () { return [[beepFig(), L("Touching: there is a path, so it beeps. Apart: no path, so silence.", "Encostadas: há caminho, então bipa. Separadas: não há caminho, então silêncio.")]]; },
+      do: [
+        L("Dial on the beep. Touch the two metal tips to each other and hold them there.", "Seletor no bip. Encoste as duas pontas de metal uma na outra e segure."),
+        L("Listen, and read the screen.", "Escute, e leia o visor."),
+        L("Pull the tips apart. Listen and read again.", "Separe as pontas. Escute e leia de novo.")
+      ],
+      kvTitle: L("What you hear and see", "O que você ouve e vê"),
+      kv: [
+        [LCD("00.3"), L("<b>Touching: a steady beep</b> and a number close to zero. That small number is the probe cables themselves.", "<b>Encostadas: bip contínuo</b> e um número perto de zero. Esse número pequeno são os próprios cabos das pontas.")],
+        [LCD("1"), L("<b>Apart: silence</b> and the lone 1. No path.", "<b>Separadas: silêncio</b> e o 1 sozinho. Sem caminho.")]
+      ],
+      ifnot: [
+        L("<b>No beep with the tips together:</b> a plug is not pushed fully in, the red plug is in EXT, the dial is one click off, or the meter's 9 V battery is weak.", "<b>Sem bip com as pontas juntas:</b> um plugue não entrou até o fim, o plugue vermelho está no EXT, o seletor está um clique fora, ou a bateria de 9 V do aparelho está fraca."),
+        L("<b>The beep cuts in and out:</b> press the tips together more firmly. A beep needs a firm contact.", "<b>O bip falha e volta:</b> aperte mais as pontas uma contra a outra. O bip precisa de contato firme.")
+      ],
+      why: [L("If the tips together do not beep, no other answer from the meter means anything. That is why this comes first, every time.", "Se as pontas juntas não bipam, nenhuma outra resposta do aparelho vale. Por isso isto vem primeiro, toda vez.")],
+      done: L("It beeped with the tips together and went silent with them apart", "Bipou com as pontas juntas e ficou em silêncio com elas separadas") },
+
+    { part: 2, t: L("Practice on the table: metal, not metal, your cable", "Treino na mesa: metal, não metal, o seu cabo"), nav: L("Table", "Mesa"),
+      lede: L("Three things on the table. None of them is connected to anything, so nothing here can go wrong.", "Três coisas em cima da mesa. Nenhuma está ligada a nada, então nada aqui pode dar errado."),
+      fig: function () { return [[cableFig(), L("One of your cables: a ferrule on one end, a ring on the other. The beep proves the copper and both crimps.", "Um dos seus cabos: ilhós numa ponta, olhal na outra. O bip prova o cobre e as duas crimpagens.")]]; },
+      do: [
+        L("<b>A spoon or a key.</b> Both tips on it, a few centimetres apart. It beeps.", "<b>Uma colher ou uma chave.</b> As duas pontas nela, a alguns centímetros uma da outra. Bipa."),
+        L("<b>The table top, or the plastic of a pen.</b> Both tips on it. Silence: no metal, no path.", "<b>O tampo da mesa, ou o plástico de uma caneta.</b> As duas pontas nele. Silêncio: sem metal, sem caminho."),
+        L("<b>A cable you crimped.</b> One tip on the metal of one end, the other tip on the metal of the other end. It beeps.", "<b>Um cabo que você crimpou.</b> Uma ponta no metal de uma extremidade, a outra ponta no metal da outra extremidade. Bipa."),
+        L("Same cable: move one tip onto the coloured coating. Silence. The coating does not conduct; that is its job.", "Mesmo cabo: passe uma ponta para a capa colorida. Silêncio. A capa não conduz; é para isso que ela serve."),
+        L("Back on the two metal ends: bend and wiggle the cable close to each connector while you listen.", "De volta nas duas extremidades de metal: dobre e balance o cabo perto de cada conector enquanto escuta.")
+      ],
+      see: [
+        L("A steady beep on metal, silence on everything else.", "Bip contínuo no metal, silêncio em todo o resto."),
+        L("The beep stays steady while you wiggle the cable. If it cuts out, that crimp is loose: cut it off and make a new one.", "O bip continua firme enquanto você balança o cabo. Se ele falhar, essa crimpagem está frouxa: corte e faça outra.")
+      ],
+      why: [L("<b>Bare metal only.</b> Paint, varnish, rust and the cable's coating all block the path. If a point that should beep stays silent, press harder or scratch the tip lightly on the metal before you decide that it failed.", "<b>Só metal limpo.</b> Tinta, verniz, ferrugem e a capa do cabo bloqueiam o caminho. Se um ponto que deveria bipar ficar em silêncio, aperte mais ou raspe de leve a ponta no metal antes de concluir que falhou.")],
+      done: L("My cable beeps from end to end, even when I wiggle it", "Meu cabo bipa de ponta a ponta, mesmo balançando") },
+
+    { part: 2, t: L("Practice on the screen: the three answers", "Treino na tela: as três respostas"), nav: L("Answers", "Respostas"),
+      lede: L("The beep has three possible answers: steady, silent, and one short beep that stops. Tap each case and see which answer it gives, and why.", "O bip tem três respostas possíveis: contínuo, silêncio, e um bip curto que para. Toque em cada caso e veja qual resposta ele dá, e por quê."),
+      sim: "beep",
+      why: [L("The one to remember is the last case. Between + and − of the wired cart, a short beep that stops by itself is normal. A beep that never stops is not.", "O que vale guardar é o último caso. Entre + e − do carrinho montado, um bip curto que para sozinho é normal. Um bip que não para, não é.")],
+      done: L("I know the three answers", "Conheço as três respostas") },
+
+    { part: 2, t: L("Before the beep on the cart: prove it is dead", "Antes do bip no carrinho: prove que está sem energia"), nav: L("Dead?", "Sem energia"),
+      lede: L("The beep only works where there is no voltage. So the first measurement on the cart is the one you already know: volts.", "O bip só funciona onde não há tensão. Então a primeira medição no carrinho é a que você já conhece: tensão."),
+      fig: function () { return [[battFig(), L("The check from part 1, on the two battery bolts.", "A conferência da parte 1, nos dois parafusos da bateria.")]]; },
+      warn: L("Never use the beep on the inverter's outlet or on anything that is switched on. Rings, watch and bracelets off, as before.", "Nunca use o bip na tomada do inversor nem em nada que esteja ligado. Anéis, relógio e pulseiras fora, como antes."),
+      do: [
+        L("Battery <b>off</b> at its POWER button, its own screen dark. Inverter switch off. Both breaker levers down.", "Bateria <b>desligada</b> no botão POWER, com a tela dela apagada. Chave do inversor desligada. As duas alavancas dos disjuntores para baixo."),
+        L("Dial on " + VDC20 + ". Red tip on POS+, black tip on NEG−. Read.", "Seletor em " + VDC20 + ". Ponta vermelha no POS+, ponta preta no NEG−. Leia."),
+        L("If it reads more than 1 volt and is falling slowly, the inverter is still holding some charge. With the battery still off, switch the inverter <b>on</b> for about ten seconds, then off. It may blink or give a short alarm. Measure again.", "Se marcar mais de 1 volt e estiver caindo devagar, o inversor ainda guarda um pouco de carga. Com a bateria ainda desligada, <b>ligue</b> o inversor por uns dez segundos e desligue. Ele pode piscar ou dar um alarme curto. Meça de novo."),
+        L("When it reads below 1 volt, turn the dial to the beep and touch the two tips together to hear it.", "Quando marcar menos de 1 volt, gire o seletor para o bip e encoste as duas pontas para ouvir.")
+      ],
+      kv: [
+        [LCD("0.12"), L("<b>Below 1 volt.</b> No energy left. The beep can be used.", "<b>Menos de 1 volt.</b> Sem energia. Pode usar o bip.")],
+        [LCD("3.40"), L("<b>A few volts, falling.</b> The battery is off; this is the charge stored in the inverter. Empty it as in step 3, or wait a few minutes.", "<b>Alguns volts, caindo.</b> A bateria está desligada; isso é a carga guardada no inversor. Esvazie como no passo 3, ou espere alguns minutos.")],
+        [LCD("13.28"), L("<b>About 13, steady.</b> The battery is still on. Hold POWER until its screen goes dark.", "<b>Uns 13, parado.</b> A bateria ainda está ligada. Segure POWER até a tela dela apagar.")]
+      ],
+      why: [L("You have already seen this: on your first test, the meter still showed about 3 volts for a while after the battery went off. That was the inverter, which keeps a little energy inside. It cannot hurt you, but it confuses the beep.", "Você já viu isso: no seu primeiro teste, o aparelho ainda marcou uns 3 volts por um tempo depois de a bateria desligar. Era o inversor, que guarda um pouco de energia dentro. Não machuca, mas confunde o bip.")],
+      done: L("Below 1 volt at the battery, and the tips beep together", "Menos de 1 volt na bateria, e as pontas bipam juntas") },
+
+    { part: 2, t: L("On the cart: the checks, one at a time", "No carrinho: as conferências, uma de cada vez"), nav: L("Cart", "Carrinho"),
+      lede: L("Each check has two points. One tip on each, on bare metal, and you listen. For the beep it does not matter which tip goes where.", "Cada conferência tem dois pontos. Uma ponta em cada um, no metal, e você escuta. Para o bip tanto faz qual ponta vai em qual."),
+      fig: function () { return [[checksFig(), L("What sits between the two tips in each check. Lines 1 to 4 must beep. Line 5 must not keep beeping.", "O que fica entre as duas pontas em cada conferência. As linhas 1 a 4 têm que bipar. A linha 5 não pode ficar bipando.")]]; },
+      do: [
+        L("Battery <b>POS+</b> bolt and the inverter's <b>red post</b>. Beep: the thick red cable, the fuse and the short jumper are all joined.", "Parafuso <b>POS+</b> da bateria e o <b>borne vermelho</b> do inversor. Bip: o cabo vermelho grosso, o fusível e o jumper curto estão todos unidos."),
+        L("Battery <b>NEG−</b> bolt and the inverter's <b>black post</b>. Beep.", "Parafuso <b>NEG−</b> da bateria e o <b>borne preto</b> do inversor. Bip."),
+        L("<b>POS+</b> bolt and the <b>top left</b> screw of the 63 A breaker (1). Beep. Then <b>NEG−</b> bolt and the <b>top right</b> screw (3). Beep.", "Parafuso <b>POS+</b> e o parafuso de <b>cima à esquerda</b> do disjuntor de 63 A (1). Bip. Depois parafuso <b>NEG−</b> e o de <b>cima à direita</b> (3). Bip."),
+        L("Once the controller is wired: its <b>BAT+</b> screw and the <b>bottom left</b> screw of the 63 A (2). Beep. Its <b>BAT−</b> screw and the <b>bottom right</b> screw (4). Beep. Then the same for the panel pair: PV+ and PV− to the two bottom screws of the 25 A breaker.", "Com o controlador já ligado: o parafuso <b>BAT+</b> dele e o de <b>baixo à esquerda</b> do 63 A (2). Bip. O parafuso <b>BAT−</b> dele e o de <b>baixo à direita</b> (4). Bip. Depois o mesmo para o par do painel: PV+ e PV− aos dois parafusos de baixo do disjuntor de 25 A."),
+        L("<b>POS+</b> bolt and <b>NEG−</b> bolt. No steady beep. One short beep that stops by itself is normal.", "Parafuso <b>POS+</b> e parafuso <b>NEG−</b>. Sem bip contínuo. Um bip curto que para sozinho é normal.")
+      ],
+      kvTitle: L("What each answer means", "O que cada resposta quer dizer"),
+      kv: [
+        [L("Beep", "Bip"), L("On lines 1 to 4: that path is good.", "Nas linhas 1 a 4: esse caminho está bom.")],
+        [L("Silence", "Silêncio"), L("On lines 1 to 4: something on that path is not joined. Check that both tips are on bare metal. Then look for a loose bolt or screw, a crimp that pulls out, or the fuse not seated under its nuts.", "Nas linhas 1 a 4: alguma coisa nesse caminho não está unida. Confira se as duas pontas estão em metal limpo. Depois procure um parafuso frouxo, uma crimpagem que solta, ou o fusível mal assentado sob as porcas.")],
+        [L("Line 5 keeps beeping", "A linha 5 não para de bipar"), L("Stop. + and − are joined somewhere. Do not switch the battery on, and tell me what you see.", "Pare. O + e o − estão unidos em algum lugar. Não ligue a bateria, e me diga o que você está vendo.")]
+      ],
+      why: [
+        L("<b>Where to put the tip.</b> On a breaker, down into the head of the screw. On the battery, on the head of the bolt. On the inverter, on the metal of the post or of the cable's connector, not on the plastic knob.", "<b>Onde encostar a ponta.</b> No disjuntor, dentro da cabeça do parafuso. Na bateria, na cabeça do parafuso. No inversor, no metal do borne ou do conector do cabo, não no botão de plástico."),
+        L("<b>See a breaker work.</b> Top screw and bottom screw of the same pole: silence with the lever down, a beep with the lever up. Put the lever back down afterwards.", "<b>Veja um disjuntor funcionar.</b> Parafuso de cima e de baixo do mesmo polo: silêncio com a alavanca para baixo, bip com a alavanca para cima. Depois volte a alavanca para baixo."),
+        L("Line 4 only exists once the controller is wired. Until then, do the other four.", "A linha 4 só existe quando o controlador estiver ligado. Até lá, faça as outras quatro.")
+      ],
+      note: L("This is the same list as <a href='solar-montagem.html#e10'>step 10 of the assembly page</a>.", "Esta é a mesma lista da <a href='solar-montagem.html#e10'>etapa 10 da página de montagem</a>."),
+      done: L("Every line gave the answer it should", "Cada linha deu a resposta que devia") },
+
+    { part: 2, t: L("Put it away, and the beep card", "Guardar, e o resumo do bip"), nav: L("Card", "Resumo"),
+      lede: L("Two questions, two positions. Volts asks: is there energy here? The beep asks: are these two points joined?", "Duas perguntas, duas posições. A tensão pergunta: tem energia aqui? O bip pergunta: estes dois pontos estão unidos?"),
+      fig: function () { return [[meter({ idx: 0, leads: true, noext: true }), L("Finished: dial back on OFF.", "Terminou: seletor de volta em OFF.")]]; },
+      do: [L("Dial back to <b>OFF</b>.", "Seletor de volta em <b>OFF</b>.")],
+      kv: [
+        [L("Rule", "Regra"), L("Only on things that are off. Volts first: below 1 V.", "Só em coisas desligadas. Tensão primeiro: menos de 1 V.")],
+        [L("Probes", "Pontas"), L("Black in COM, red in VΩ, EXT empty.", "Preta no COM, vermelha no VΩ, EXT vazia.")],
+        [L("Dial", "Seletor"), L("Ω family, the 200 with the sound sign " + K("•)))") + ".", "Família Ω, o 200 com o sinal de som " + K("•)))") + ".")],
+        [L("First", "Primeiro"), L("Tips together: it must beep.", "Pontas juntas: tem que bipar.")],
+        [LCD("00.3"), L("Steady beep: the two points are joined.", "Bip contínuo: os dois pontos estão unidos.")],
+        [LCD("1"), L("Silence: no path between them.", "Silêncio: não há caminho entre eles.")],
+        [L("+ and −", "+ e −"), L("A short beep that stops: normal. A beep that never stops: stop.", "Um bip curto que para: normal. Um bip que não para: pare.")]
+      ],
+      kvTitle: L("Pocket card: the beep", "Resumo de bolso: o bip"),
+      next: L("The other parts are not written yet: the inverter's outlet, the panel and the jaw.", "As outras partes ainda não estão escritas: a tomada do inversor, o painel e a garra."),
       done: L("Meter off and put away", "Aparelho desligado e guardado") }
   ];
 
@@ -545,27 +764,29 @@ p { margin: 0; }
   function kvHTML(rows) { return '<dl class="kv">' + rows.map(function (r) { return "<dt>" + T(r[0]) + "</dt><dd>" + T(r[1]) + "</dd>"; }).join("") + "</dl>"; }
 
   function render() {
-    var st = STEPS[cur], h = '<article class="step"><header><span class="eyebrow">' + T(L("Part 1 · DC volts", "Parte 1 · tensão contínua")) + (cur ? " · " + cur + " / " + (STEPS.length - 1) : "") + '</span><h1>' + T(st.t) + '</h1><p class="lede">' + T(st.lede) + '</p></header><div class="cols"><div class="views" id="views">';
-    if (st.sim) h += '<div id="sim" style="display:grid;gap:12px">' + simHTML() + '</div>';
+    var st = STEPS[cur], h = '<article class="step"><header><span class="eyebrow">' + T(PARTNAME[st.part || 1]) + (cur ? " · " + cur + " / " + (STEPS.length - 1) : "") + '</span><h1>' + T(st.t) + '</h1><p class="lede">' + T(st.lede) + '</p></header><div class="cols"><div class="views" id="views">';
+    if (st.sim) h += '<div id="sim" style="display:grid;gap:12px">' + (st.sim === "beep" ? sim2HTML() : simHTML()) + '</div>';
     else (st.fig ? st.fig() : []).forEach(function (f) { h += '<figure class="fig"><div class="pad">' + f[0] + '</div><figcaption>' + T(f[1]) + '</figcaption></figure>'; });
     h += '</div><div class="text">';
     if (st.warn) h += block("warn", null, "<p>" + T(st.warn) + "</p>");
     if (st.need) h += block("", L("You will need", "Você vai precisar"), '<div class="chips">' + st.need.map(function (x) { return "<span>" + T(x) + "</span>"; }).join("") + "</div>");
     if (st.parts) h += block("", L("The six parts", "As seis partes"), '<ol class="parts">' + st.parts.map(function (x, i) { return '<li><span class="n">' + (i + 1) + "</span><span>" + T(x) + "</span></li>"; }).join("") + "</ol>");
     if (st.kv && !st.do) h += block("", st.kvTitle || null, kvHTML(st.kv));
-    if (st.kv && st.do && cur === 4) h += block("", L("The four families", "As quatro famílias"), kvHTML(st.kv));
-    if (st.why && (cur === 0 || cur === 4)) h += block("why", null, st.why.map(function (x) { return "<p>" + T(x) + "</p>"; }).join(""));
+    if (st.kv && st.do && st.kvFirst) h += block("", st.kvTitle, kvHTML(st.kv));
+    if (st.why && st.whyFirst) h += block("why", null, st.why.map(function (x) { return "<p>" + T(x) + "</p>"; }).join(""));
     if (st.do) h += block("", L("Do this now", "Faça agora"), list("ol", st.do));
     if (st.see) h += block("check", L("What you should see", "O que você deve ver"), list("ul", st.see));
-    if (st.kv && st.do && cur !== 4) h += block("check", st.kvTitle || L("What the screen tells you", "O que o visor diz"), kvHTML(st.kv));
+    if (st.kv && st.do && !st.kvFirst) h += block("check", st.kvTitle || L("What the screen tells you", "O que o visor diz"), kvHTML(st.kv));
     if (st.ifnot) h += block("", L("If it is not that", "Se não for isso"), list("ul", st.ifnot));
-    if (st.why && cur !== 0 && cur !== 4) h += block("why", null, st.why.map(function (x) { return "<p>" + T(x) + "</p>"; }).join(""));
+    if (st.why && !st.whyFirst) h += block("why", null, st.why.map(function (x) { return "<p>" + T(x) + "</p>"; }).join(""));
     if (st.note) h += block("note", null, "<p>" + T(st.note) + "</p>");
     if (st.toc) {
       h += block("", L("The parts of this page", "As partes desta página"), "<ol>" + PARTS.map(function (p) { return "<li" + (p[1] ? "" : ' class="soon"') + ">" + T(p[0]) + '<span class="tag ' + (p[1] ? "ready" : "later") + '">' + T(p[1] ? L("ready", "pronta") : L("later", "depois")) + "</span></li>"; }).join("") + "</ol>");
-      h += '<nav class="toc" aria-label="Lições">' + STEPS.slice(1).map(function (s, i) { return '<a href="#p' + (i + 1) + '" class="' + (store.done[i + 1] ? "done" : "") + '"><span class="n">' + (i + 1) + "</span><span>" + T(s.t) + "</span></a>"; }).join("") + "</nav>";
+      [1, 2].forEach(function (p) {
+        h += '<div class="tochead">' + T(PARTNAME[p]) + '</div><nav class="toc" aria-label="Lições">' + STEPS.map(function (s, i) { return i && (s.part || 1) === p ? '<a href="#p' + i + '" class="' + (store.done[i] ? "done" : "") + '"><span class="n">' + i + "</span><span>" + T(s.t) + "</span></a>" : ""; }).join("") + "</nav>";
+      });
     }
-    if (st.next) h += block("", L("What comes next", "O que vem depois"), "<p>" + T(L("The other parts are not written yet: the beep, the inverter's outlet, the panel and the jaw. Until then, the cart assembly page tells you at each step where this measurement is needed: ", "As outras partes ainda não estão escritas: o bip, a tomada do inversor, o painel e a garra. Até lá, a página de montagem do carrinho diz em cada etapa onde esta medição é necessária: ")) + '<a href="solar-montagem.html#e9">' + T(L("connect the battery", "ligar a bateria")) + "</a>.</p>");
+    if (st.next) h += block("", L("What comes next", "O que vem depois"), "<p>" + T(st.next) + "</p>");
     if (st.done) h += block("check", null, '<label class="donebox"><input type="checkbox" id="donebox"' + (store.done[cur] ? " checked" : "") + "><span>" + T(st.done) + "</span></label>");
     h += "</div></div></article>";
     app.innerHTML = h;
@@ -592,6 +813,7 @@ p { margin: 0; }
       if (b.hasAttribute("data-src")) sim.src = b.getAttribute("data-src"); else sim.rng = +b.getAttribute("data-rng");
       document.getElementById("sim").innerHTML = simHTML(); return;
     }
+    if (b && b.hasAttribute("data-case")) { sim2 = b.getAttribute("data-case"); document.getElementById("sim").innerHTML = sim2HTML(); return; }
     var a = ev.target.closest ? ev.target.closest('a[href^="#p"]') : null;
     if (a) { ev.preventDefault(); go(+a.getAttribute("href").slice(2)); }
   });

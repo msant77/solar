@@ -302,7 +302,7 @@ body.lock { overflow: hidden; }
   };
 
   /* ============ METER (Minipa ET-3200: manual ranges, DC volts 200 mV / 20 / 200 / 1000, AC volts 200 / 750, beep for continuity) ============ */
-  var PR = L("black in the COM socket, red in the other socket (VΩ)", "preta no borne COM, vermelha no outro borne (VΩ)");
+  var PR = L("black in the middle socket (COM), red in the left socket (VΩ), EXT empty", "preta na entrada do meio (COM), vermelha na da esquerda (VΩ), EXT vazia");
   var D_BEEP = L("•))) continuity", "•))) continuidade"), D_DC20 = L("V⎓ 20 · DC volts", "V⎓ 20 · tensão contínua"), D_DC200 = L("V⎓ 200 · DC volts", "V⎓ 200 · tensão contínua"), D_AC750 = L("V~ 750 · AC volts", "V~ 750 · tensão alternada");
   function K(s) { return '<span class="key">' + s + '</span>'; }
 
@@ -519,13 +519,14 @@ body.lock { overflow: hidden; }
           expect: L("A steady beep where the line says it beeps. Silence where it says it must not.", "Bip contínuo onde a linha diz que bipa. Silêncio onde ela diz que não pode."),
           bad: L("No beep where there should be one: a terminal is loose, a crimp failed, or the fuse is not seated. A steady beep between + and −: stop, something is crossed.", "Sem bip onde deveria ter: um borne está frouxo, uma crimpagem falhou, ou o fusível não está assentado. Bip contínuo entre + e −: pare, tem algo cruzado.") }
       ],
-      lede: L("Everything is wired and still off. Five minutes with the meter on the beep (continuity) setting before any power.", "Tudo ligado e ainda desligado. Cinco minutos com o multímetro no bip (continuidade) antes de qualquer energia."),
+      lede: L("Everything is wired and still off. Five minutes with the meter on the beep (continuity) setting before any power. <a href='solar-multimetro.html#p9'>The beep, from zero</a>.", "Tudo ligado e ainda desligado. Cinco minutos com o multímetro no bip (continuidade) antes de qualquer energia. <a href='solar-multimetro.html#p9'>O bip, do zero</a>."),
       cam: "iso", zoom: false,
       do: [
         L("Battery + to inverter +: beeps (through the fuse).", "+ da bateria ao + do inversor: bipa (passando pelo fusível)."),
         L("Battery − to inverter −: beeps.", "− da bateria ao − do inversor: bipa."),
         L("Battery + to the top terminal of the red pole of the 63 A breaker: beeps. Battery − to the top terminal of the other pole: beeps.", "+ da bateria ao borne de cima do polo vermelho do disjuntor de 63 A: bipa. − da bateria ao borne de cima do outro polo: bipa."),
         L("Controller BAT+ to the bottom terminal of the red pole: beeps. Controller BAT− to the bottom of the other pole: beeps.", "BAT+ do controlador ao borne de baixo do polo vermelho: bipa. BAT− do controlador ao de baixo do outro polo: bipa."),
+        L("Controller PV+ to the bottom left terminal of the PV breaker: beeps. Controller PV− to its bottom right terminal: beeps.", "PV+ do controlador ao borne de baixo à esquerda do disjuntor PV: bipa. PV− do controlador ao de baixo à direita: bipa."),
         L("Battery + to battery −: must not beep steadily. One short beep that stops is the inverter charging, which is normal.", "+ da bateria ao − da bateria: não pode bipar contínuo. Um bip curto que para é o inversor carregando, e é normal."),
         L("Last pull on every cable.", "Último puxão em cada cabo.")
       ],
