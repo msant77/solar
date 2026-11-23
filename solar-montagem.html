@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Montagem do Carrinho</title>
+<meta name="description" content="Passo a passo para montar o carrinho de energia, com o carrinho em 3D: onde fica cada peça, quais cabos e terminais em cada etapa, e o que conferir antes de avançar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="vendor/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
+<style>
+/* Layout: one step per screen. The cart in 3D on the left (top on a phone), what to do on the right, fixed bar with back / next at the bottom. Same tokens as the brief. */
+:root {
+  --bg: #f3f5f1; --surface: #ffffff; --surface-2: #eaede7; --ink: #16201f; --ink-2: #4a5553; --muted: #7b8684;
+  --line: #d7dcd5; --line-2: #c2c9c1; --accent: #0f6e73; --accent-ink: #ffffff; --accent-soft: #d9eeee;
+  --sun: #d98a00; --sun-soft: #fbefd6; --pos: #c8322b; --neg: #16201f; --pos2: #f0a59f; --neg2: #96a09e;
+  --ok: #0c8c0c; --ok-soft: #dff3df; --warn: #b86f00; --warn-soft: #fdefd3; --crit: #c93a3a; --crit-soft: #fae2e2;
+  --stage: #eef1ec;
+  --font-display: "Bricolage Grotesque", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(22,32,31,.06), 0 6px 20px -12px rgba(22,32,31,.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+    --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+    --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --pos2: #a35852; --neg2: #7d8986;
+    --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+    --stage: #26302f;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+  --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+  --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --pos2: #a35852; --neg2: #7d8986;
+  --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+  --stage: #26302f;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 96px max(16px, env(safe-area-inset-left, 0px));
+}
+[data-lang="pt"] .i-en { display: none !important; }
+[data-lang="en"] .i-pt { display: none !important; }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); font-weight: 800; }
+h2 { font-size: 1.02rem; font-weight: 700; }
+p { margin: 0; }
+.wrap { max-width: 1160px; margin-inline: auto; }
+.eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--accent); font-weight: 500; }
+
+/* top bar + stepper */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+.top .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 50px; }
+.brand { font-family: var(--font-display); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.top .links { display: flex; align-items: center; gap: 14px; flex: none; font-size: .88rem; }
+.lang { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; background: var(--surface); }
+.lang button { font: inherit; font-size: .78rem; font-weight: 600; font-family: var(--font-mono); background: none; border: 0; color: var(--ink-2); padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.stepper { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 10px; scrollbar-width: thin; }
+.stepper button { flex: none; min-width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); font: 600 .82rem var(--font-mono); cursor: pointer; padding: 0 8px; }
+.stepper button.done { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 45%, transparent); color: var(--ink); }
+.stepper button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* step */
+.step { padding-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.step > header { display: grid; gap: 8px; max-width: 72ch; }
+.lede { color: var(--ink-2); font-size: 1.05rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (min-width: 940px) { .cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 26px; } .views { position: sticky; top: 112px; } }
+.views { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.fig { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.fig figcaption { padding: 8px 14px 10px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--ink-2); }
+.fig .pad { padding: 10px 8px 4px; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig.narrow svg { max-width: 400px; margin-inline: auto; }
+.text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 10px; }
+.block ol, .block ul { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.block li::marker { color: var(--accent); font-weight: 600; }
+.block li b { font-weight: 600; }
+.warn { border-color: color-mix(in srgb, var(--crit) 40%, transparent); border-left: 4px solid var(--crit); background: var(--crit-soft); }
+.note { border-color: color-mix(in srgb, var(--warn) 40%, transparent); border-left: 4px solid var(--warn); background: var(--warn-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: .8rem; background: var(--surface-2); color: var(--ink-2); border-radius: 6px; padding: 3px 8px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: start; font-size: .88rem; margin: 0; }
+.kv dt { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); padding-top: 4px; }
+.kv dd { margin: 0; }
+.check { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.check ul { list-style: none; padding-left: 0; }
+.check li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.check li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+.donebox { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-weight: 600; cursor: pointer; }
+.donebox input { width: 22px; height: 22px; accent-color: var(--accent); }
+
+/* 3D stage */
+.stage { position: relative; background: var(--stage); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.stage:active { cursor: grabbing; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.stage .labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.stage .lab { position: absolute; left: 0; top: 0; font: 600 .72rem var(--font-body); color: #16201f; background: rgba(255,255,255,.9); border: 1px solid rgba(22,32,31,.25); border-radius: 6px; padding: 1px 7px; white-space: nowrap; will-change: transform; }
+.stage .lab.new { background: #0f6e73; color: #fff; border-color: #0f6e73; }
+.stage .fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--ink-2); font-size: .92rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); align-items: center; }
+.tools button { font: 500 .8rem var(--font-body); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.tools button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.tools .sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 2px; }
+.tools .hint { font-size: .78rem; color: var(--muted); margin-left: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--ink-2); padding: 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 18px; height: 12px; border-radius: 3px; display: inline-block; border: 1.5px solid var(--ink-2); background: var(--surface-2); }
+.legend i.new { border-color: #0f6e73; background: #37a3a8; }
+.legend i.later { border-style: dashed; background: none; opacity: .55; }
+
+/* enlarged 3D: fills the window, the back / next bar stays usable underneath */
+.bigtitle { display: none; padding: 10px 16px; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
+.fig.big { position: fixed; z-index: 24; left: 0; right: 0; top: 0; bottom: calc(69px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; }
+.fig.big .bigtitle { display: block; }
+.fig.big #slot3d { flex: 1; min-height: 0; }
+.tools button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+body.lock { overflow: hidden; }
+.din-t { font: 600 12px var(--font-body); fill: var(--ink); }
+.s-dim { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+
+/* meter and device set-up */
+.mcard, .scard { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mcard:first-of-type, .scard:first-of-type { padding-top: 0; border-top: 0; }
+.mt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 600; }
+.dial { font: 600 .82rem var(--font-mono); background: var(--ink); color: var(--bg); border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
+.mcard .kv dd b, .scard li b { font-weight: 600; }
+.scard ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.key { font: 600 .78rem var(--font-mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; white-space: nowrap; background: var(--surface-2); }
+
+/* cables */
+.cables { display: grid; gap: 8px; }
+.cable { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding-top: 8px; border-top: 1px solid var(--line); }
+.cable:first-child { border-top: 0; padding-top: 0; }
+.cable .n { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid; display: grid; place-items: center; font: 600 .74rem var(--font-body); }
+.cable .n.pos { border-color: var(--pos); } .cable .n.neg { border-color: var(--neg); }
+.cable .what { font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g { display: inline-block; width: 30px; border-radius: 99px; background: var(--ink-2); flex: none; }
+.g.pos { background: var(--pos); } .g.neg { background: var(--neg); }
+.g6 { height: 3px; } .g16 { height: 6px; } .g35 { height: 10px; }
+.legend i.g { border: 0; width: 30px; border-radius: 99px; background: var(--ink-2); }
+.legend i.g6 { height: 3px; } .legend i.g16 { height: 6px; } .legend i.g35 { height: 10px; }
+.exit { fill: var(--surface); stroke-width: 2.2; } .exit.pos { stroke: var(--pos); } .exit.neg { stroke: var(--neg); }
+.cable .route { font-size: .9rem; color: var(--ink-2); }
+.cable .ends { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cable .ends span { font-family: var(--font-mono); font-size: .74rem; background: var(--surface-2); border-radius: 6px; padding: 2px 7px; color: var(--ink-2); white-space: nowrap; }
+
+/* overview list */
+.toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
+.toc a { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; text-decoration: none; color: var(--ink); font-size: .92rem; }
+.toc a .n { font: 600 .8rem var(--font-mono); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
+.toc a.done .n { background: var(--ok-soft); color: var(--ink); }
+
+/* bottom bar */
+.navbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.navbar .row { max-width: 1160px; margin-inline: auto; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.navbar button { font: 600 1rem var(--font-body); border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); padding: 12px 14px; cursor: pointer; min-height: 48px; }
+.navbar button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.navbar button:disabled { opacity: .4; cursor: default; }
+.navbar .count { font-family: var(--font-mono); font-size: .82rem; color: var(--ink-2); text-align: center; white-space: nowrap; }
+
+/* 2D wiring drawing */
+.s-t { font-family: var(--font-body); font-size: 12px; fill: var(--ink); }
+.s-t.b { font-weight: 600; font-size: 12.5px; }
+.s-t.tiny { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-2); }
+.s-t.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.w-wood { fill: color-mix(in srgb, var(--sun) 30%, var(--surface-2)); stroke: var(--ink-2); stroke-width: 1.2; }
+.w-panel { fill: color-mix(in srgb, var(--sun) 14%, var(--surface)); stroke: var(--ink-2); stroke-width: 1.2; }
+.w-tile { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.s-box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+.s-screen { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1; }
+.s-fill2 { fill: var(--ink-2); }
+.s-posf { fill: var(--pos); } .s-negf { fill: var(--neg); }
+.st-ghost { opacity: .32; }
+.st-ghost .s-box, .st-ghost .w-wood, .st-ghost .w-panel, .st-ghost .w-tile { fill: none; stroke-dasharray: 5 4; }
+.st-new .s-box, .st-new .w-wood, .st-new .w-panel, .st-new .w-tile { stroke: var(--accent); stroke-width: 2.6; }
+.st-new .s-box { fill: var(--accent-soft); }
+.cab { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke-width: 2.6; }
+.cab.pos { stroke: var(--pos); } .cab.neg { stroke: var(--neg); }
+/* battery-side thin cables: lighter shades of the same two colours */
+.cab.pos2 { stroke: var(--pos2); } .cab.neg2 { stroke: var(--neg2); }
+.bdg.pos2 circle, .exit.pos2 { stroke: var(--pos2); } .bdg.neg2 circle, .exit.neg2 { stroke: var(--neg2); }
+.s-posf2 { fill: var(--pos2); } .s-negf2 { fill: var(--neg2); }
+.cable .n.pos2 { border-color: var(--pos2); } .cable .n.neg2 { border-color: var(--neg2); }
+.g.pos2 { background: var(--pos2); } .g.neg2 { background: var(--neg2); }
+.legend i.g.pos { background: var(--pos); } .legend i.g.neg { background: var(--neg); } .legend i.g.pos2 { background: var(--pos2); } .legend i.g.neg2 { background: var(--neg2); }
+.st-new .cab { stroke-width: 3.8; }
+.st-preview .cab { stroke-dasharray: 6 5; }
+.bdg circle { fill: var(--surface); stroke-width: 2.2; }
+.bdg.pos circle { stroke: var(--pos); } .bdg.neg circle { stroke: var(--neg); }
+.bdg text { font: 600 10px var(--font-body); fill: var(--ink); }
+/* photos from the real build */
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.photo { font: inherit; text-align: left; color: inherit; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 0; overflow: hidden; cursor: zoom-in; display: grid; grid-template-rows: auto 1fr; align-content: start; }
+.photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
+.photo .cap { display: block; padding: 6px 8px 8px; font-size: .78rem; line-height: 1.3; color: var(--ink-2); }
+.when { display: block; font-family: var(--font-mono); font-size: .68rem; color: var(--muted); }
+.pv { position: fixed; inset: 0; z-index: 40; background: rgba(8, 12, 12, .94); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; cursor: zoom-out; }
+.pv img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.pv .bar { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); color: #edf1ee; font-size: .9rem; }
+.pv .when { color: #b7c1bd; }
+.pv button { flex: none; font: 600 .9rem var(--font-body); border-radius: 999px; border: 1px solid rgba(255, 255, 255, .45); background: none; color: #fff; padding: 8px 16px; cursor: pointer; }
+@media print { .top, .navbar, .pv { display: none; } body { padding-bottom: 0; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div class="brand"><span class="i-pt">Montagem do carrinho</span><span class="i-en">Cart assembly</span></div>
+      <div class="links">
+        <a href="solar-multimetro.html"><span class="i-pt">Multímetro</span><span class="i-en">Meter</span></a>
+        <a href="solar-resumo.html"><span class="i-pt">Resumo</span><span class="i-en">Brief</span></a>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" id="lang-pt" aria-pressed="true">PT</button>
+          <button type="button" id="lang-en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+    <nav class="stepper" id="stepper" aria-label="Etapas"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<div class="navbar">
+  <div class="row">
+    <button type="button" id="prev">← <span class="i-pt">Anterior</span><span class="i-en">Back</span></button>
+    <span class="count" id="count"></span>
+    <button type="button" id="next" class="primary"><span class="i-pt">Próxima</span><span class="i-en">Next</span> →</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function L(en, pt) { return { en: en, pt: pt }; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* text may carry <b>: it is authored here, never user input */
+  function T(x) { if (x == null) return ""; if (typeof x === "string") return x; return '<span class="i-en">' + x.en + '</span><span class="i-pt">' + x.pt + '</span>'; }
+  function Ts(x) { if (typeof x === "string") return esc(x); return '<tspan class="i-en">' + esc(x.en) + '</tspan><tspan class="i-pt">' + esc(x.pt) + '</tspan>'; }
+
+  /* ============ CART GEOMETRY, in cm — edit here if a measurement or a position changes ============
+     x: along the cart, 0 = inner face of the left end · y: depth, 0 = front · z: height from the floor
+     Measured by Marco (21 Nov 2026): 80 between the ends, timbers 5 x 9.5 with a 17.5 gap, lower shelf top at 12,
+     38 clear up to the middle shelf, 14.5 from the middle shelf to the lid, lid 88 x 40, DIN box 9.5 x 14 x 7.
+     Assumed: lower shelf the full 80 wide, made of two 15 cm boards with 7 cm between them, middle shelf 2 thick and 60 wide at the back, casters 6.5,
+     rails at the bottom of each end and under the hinges.
+     Layout B (21 Nov): controller and breaker box side by side on the outside of the left end, top half;
+     battery cables leave through the back of the box; battery on the lower shelf next to that end,
+     inverter loose on the middle shelf facing the front. Layout A (controller low, box above) is solar-montagem-a.html. */
+  var G = {
+    bay: 80, depth: 36.5, tT: 5, tW: 9.5, z0: 6.5, z1: 66.5,
+    lowTop: 12, lowT: 2.5, midZ: 50, midT: 2,
+    lowBoards: [[-0.25, 15], [21.75, 15]],          /* lower shelf = two boards with a gap between them; widths assumed */
+    lid: { x: -4, y: -1.75, w: 88, d: 40, z: 66.5, h: 2.5 },
+    /* left end, outside face */
+    backing: { z0: 36.5, z1: 66.5, t: 2.5 },        /* two 15 cm boards across the timbers */
+    plate: { y0: 7, y1: 29.5, z0: 37.5, z1: 65.5, t: 1 },                              /* non-flammable: sheet metal, fibre-cement or ceramic, screwed flat to the boards */
+    ctrl: { y0: 10, w: 16.5, z: 40, h: 23, t: 7.2, strip: 0 },                         /* screwed through the plate; no wood touches it */
+    box: { x: 5, w: 9.5, y: 24.5, d: 7, z: 52.5, h: 14 },                               /* on the front face of the hinge timber, 5 cm from the left end, top level with the timber */
+    /* inside */
+    tile: { x: 19.5, w: 41, y: -0.25, d: 37, z: 12, h: 1 },
+    batt: { x: 21, w: 37.9, y: 6, d: 24.1, z: 13, h: 28.6, negX: 26, posX: 54.1, termY: 27.1 },  /* lengthwise, in the centre of the cart, across the two shelf boards: screen and button at the front, NEG− back left, POS+ back right */
+    inv: { x: 31, w: 14.5, y: 2, d: 20, z: 52, h: 7 },                                   /* to the right of the fuse holder */
+    fuse: { x: 19.5, w: 10, y: 27.5, d: 4, z: 59, h: 4 },                                /* on the hinge timber, 5 cm to the right of the box */
+  };
+
+  /* ============ CABLES ============ */
+  var FER = L("ferrule", "ilhós"), FERC = L("ferrule, or bare copper if it does not go in", "ilhós, ou cobre nu se não entrar"),
+      LUG = L("yellow M8 ring lug", "olhal amarelo M8"), RDY = L("M8 lug, factory-made", "olhal M8, já pronto");
+  var CABLES = {
+    c1: { n: "1", g: 6, pol: "pos2", what: L("Red 6 mm², about 60 cm", "Vermelho 6 mm², uns 60 cm"), route: L("Controller BAT+ (middle pair) → in between the timbers → up the inside → in by its own lower hole in the back of the box → 63 A breaker, red pole, bottom terminal", "BAT+ do controlador (par do meio) → entra entre os montantes → sobe por dentro → entra pelo seu furo de baixo na traseira do quadro → disjuntor 63 A, polo do vermelho, borne de baixo"), ends: [FERC, FER] },
+    c3: { n: "3", g: 6, pol: "neg2", what: L("Black 6 mm², about 60 cm", "Preto 6 mm², uns 60 cm"), route: L("Controller BAT− (middle pair) → in between the timbers → up the inside → in by its own lower hole in the back of the box → 63 A breaker, black pole, bottom terminal", "BAT− do controlador (par do meio) → entra entre os montantes → sobe por dentro → entra pelo seu furo de baixo na traseira do quadro → disjuntor 63 A, polo do preto, borne de baixo"), ends: [FERC, FER] },
+    c6: { n: "6", g: 6, pol: "neg", what: L("Black 6 mm², about 60 cm", "Preto 6 mm², uns 60 cm"), route: L("Controller PV− (first pair) → in between the timbers → up the inside → in by its own lower hole in the back of the box → PV breaker, right pole, bottom terminal (4)", "PV− do controlador (primeiro par) → entra entre os montantes → sobe por dentro → entra pelo seu furo de baixo na traseira do quadro → disjuntor PV, polo da direita, borne de baixo (4)"), ends: [FERC, FER] },
+    c5: { n: "5", g: 6, pol: "pos", what: L("Red 6 mm², about 60 cm", "Vermelho 6 mm², uns 60 cm"), route: L("Controller PV+ (first pair) → in between the timbers → up the inside → in by its own lower hole in the back of the box → PV breaker, left pole, bottom terminal (2)", "PV+ do controlador (primeiro par) → entra entre os montantes → sobe por dentro → entra pelo seu furo de baixo na traseira do quadro → disjuntor PV, polo da esquerda, borne de baixo (2)"), ends: [FERC, FER] },
+    c2: { n: "2", g: 6, pol: "pos2", what: L("Red 6 mm², about 65 cm", "Vermelho 6 mm², uns 65 cm"), route: L("63 A breaker, red pole, top terminal → out by its upper hole, through the hinge timber → down behind the middle shelf → along the back → battery POS+", "Disjuntor 63 A, polo do vermelho, borne de cima → sai pelo furo de cima, atravessando o caibro das dobradiças → desce por trás da prateleira do meio → pelo fundo → POS+ da bateria"), ends: [FER, LUG] },
+    c4: { n: "4", g: 6, pol: "neg2", what: L("Black 6 mm², about 40 cm", "Preto 6 mm², uns 40 cm"), route: L("63 A breaker, black pole, top terminal → out by its upper hole, through the hinge timber → down behind the middle shelf → battery NEG−", "Disjuntor 63 A, polo do preto, borne de cima → sai pelo furo de cima, atravessando o caibro das dobradiças → desce por trás da prateleira do meio → NEG− da bateria"), ends: [FER, LUG] },
+    fP: { n: "P", g: 35, pol: "pos", what: L("Red Felicity 35 mm², 1 m (came with the battery)", "Felicity vermelho 35 mm², 1 m (veio com a bateria)"), route: L("Battery POS+ → straight up behind the middle shelf → along the back, under the hinge timber → MEGA fuse holder", "POS+ da bateria → sobe reto por trás da prateleira do meio → pelo fundo, por baixo do caibro das dobradiças → porta-fusível MEGA"), ends: [L("fork on the battery", "garfo na bateria"), L("ring on the fuse holder", "olhal no porta-fusível")] },
+    jB: { n: "B", g: 16, pol: "pos", what: L("16 mm² jumper, 30 cm (ready-made)", "Jumper 16 mm², 30 cm (pronto)"), route: L("MEGA fuse holder → inverter +, at the back", "Porta-fusível MEGA → + do inversor, atrás"), ends: [RDY, RDY] },
+    fN: { n: "N", g: 35, pol: "neg", what: L("Black Felicity 35 mm², 1 m (came with the battery)", "Felicity preto 35 mm², 1 m (veio com a bateria)"), route: L("Battery NEG− → straight up behind the middle shelf → inverter −", "NEG− da bateria → sobe reto por trás da prateleira do meio → − do inversor"), ends: [L("ring on the battery", "olhal na bateria"), L("fork on the inverter", "garfo no inversor")] },
+    pv: { n: "PV", g: 6, pol: "pos", what: L("Sulbel 6 mm² pair, 15 m (still in transit)", "Par Sulbel 6 mm², 15 m (ainda a caminho)"), route: L("Panel → down from above, behind the cart → in by the two upper holes on the left, through the hinge timber → PV breaker, top terminals (1 and 3)", "Painel → desce por cima, por trás do carrinho → entra pelos dois furos de cima da esquerda, atravessando o caibro das dobradiças → disjuntor PV, bornes de cima (1 e 3)"), ends: [L("MC4 at the panel", "MC4 no painel"), L("factory ferrules at the breaker", "ilhós de fábrica no disjuntor")] }
+  };
+
+  /* ============ METER (Minipa ET-3200: manual ranges, DC volts 200 mV / 20 / 200 / 1000, AC volts 200 / 750, beep for continuity) ============ */
+  var PR = L("black in the COM socket, red in the other socket (VΩ)", "preta no borne COM, vermelha no outro borne (VΩ)");
+  var D_BEEP = L("•))) continuity", "•))) continuidade"), D_DC20 = L("V⎓ 20 · DC volts", "V⎓ 20 · tensão contínua"), D_DC200 = L("V⎓ 200 · DC volts", "V⎓ 200 · tensão contínua"), D_AC750 = L("V~ 750 · AC volts", "V~ 750 · tensão alternada");
+  function K(s) { return '<span class="key">' + s + '</span>'; }
+
+  /* ============ STEPS ============ */
+  var STEPS = [
+    { t: L("The layout", "A planta"),
+      lede: L("Your arrangement, drawn to scale in 3D. Drag to turn the cart, pinch or scroll to zoom. Press Next to build it in order.", "A sua arrumação, desenhada em escala em 3D. Arraste para girar o carrinho, pinça ou rolagem para aproximar. Toque em Próxima para montar na ordem."),
+      cam: "iso", zoom: false, lid: true, din: true,
+      doT: L("How it is arranged", "Como fica arrumado"), ul: true,
+      do: [
+        L("<b>Left end, outside:</b> the controller alone, on its non-flammable plate, upright with the terminals down.", "<b>Lado esquerdo, por fora:</b> só o controlador, na placa não inflamável, em pé com os bornes para baixo."),
+        L("<b>On the timber that holds the hinges, facing forward:</b> the breaker box on the left, about 5 cm from the left end, and the MEGA fuse holder to its right, with about 5 cm between them.", "<b>No caibro das dobradiças, virados para a frente:</b> o quadro DIN à esquerda, a uns 5 cm do lado esquerdo, e o porta-fusível MEGA à direita dele, com uns 5 cm entre os dois."),
+        L("<b>Battery:</b> on the lower shelf, in the centre of the cart, on its two tile strips, lengthwise. On its top, the screen and the power button are along the front edge and the terminals along the back edge: NEG− on the left, POS+ on the right.", "<b>Bateria:</b> na prateleira de baixo, no centro do carrinho, sobre as duas tiras de piso, no comprimento. No topo dela, a tela e o botão ficam na borda da frente e os bornes na borda de trás: NEG− à esquerda, POS+ à direita."),
+        L("<b>Inverter:</b> loose on the middle shelf, to the right of the fuse holder, so it is not in front of the box or the fuse. Outlets and display to the front, studs to the back.", "<b>Inversor:</b> solto na prateleira do meio, à direita do porta-fusível, para não ficar na frente do quadro nem do fusível. Tomadas e visor para a frente, bornes para trás."),
+        L("<b>Cables:</b> the four from the controller go in between the two timbers of the left end, up the inside, and round to the back of the box. The panel cable comes down behind the cart. The battery cables drop straight down behind the middle shelf. Every cable has its own hole in the back of the box: the four upper holes, through the hinge timber, for the top terminals, and the four lower holes for the bottom terminals.", "<b>Cabos:</b> os quatro do controlador entram entre os dois montantes do lado esquerdo, sobem por dentro e dão a volta até a traseira do quadro. O cabo do painel desce por trás do carrinho. Os cabos da bateria descem reto por trás da prateleira do meio. Cada cabo tem o seu furo na traseira do quadro: os quatro furos de cima, atravessando o caibro das dobradiças, para os bornes de cima, e os quatro furos de baixo para os bornes de baixo."),
+        L("<b>Free:</b> the lid, the rest of the middle shelf, the lower half of the left end, and the right half of the lower shelf.", "<b>Livre:</b> a tampa, o resto da prateleira do meio, a metade de baixo do lado esquerdo, e a metade direita da prateleira de baixo.")
+      ],
+      note: [
+        L("<b>What I assumed:</b> the two boards of the lower shelf are about 15 cm each with about 7 cm between them; the hinge timber is 9.5 cm tall, so the 14 cm box hangs about 4.5 cm below it and almost touches the middle shelf; the box takes all its cables from the back; behind the middle shelf there is room for the cables to pass straight down, as you told me.", "<b>O que eu supus:</b> as duas tábuas da prateleira de baixo têm uns 15 cm cada, com uns 7 cm entre elas; o caibro das dobradiças tem 9,5 cm de altura, então o quadro de 14 cm fica uns 4,5 cm para baixo dele e quase encosta na prateleira do meio; o quadro recebe todos os cabos por trás; atrás da prateleira do meio há espaço para os cabos descerem reto, como você me disse."),
+        
+        L("<b>Cable length:</b> with the box on the hinge timber and the battery in the centre, controller → battery comes to about 1.2 m in red and 1 m in black, which costs about 0.3 V at full sun. It works. <b>The fuse:</b> with the battery in the centre, the 30 cm jumper no longer reaches from POS+ to the fuse holder, so the red Felicity cable takes that stretch and the fuse ends up about 55 cm of cable from the battery instead of 30. That is acceptable here: the cable is far thicker than the fuse needs, and the battery has its own breaker and fuse inside. If you would rather keep the fuse close, move the fuse holder to sit above POS+ and tell me.", "<b>Comprimento dos cabos:</b> com o quadro no caibro das dobradiças e a bateria no centro, controlador → bateria fica com cerca de 1,2 m no vermelho e 1 m no preto, o que custa uns 0,3 V com sol pleno. Funciona. <b>O fusível:</b> com a bateria no centro, o jumper de 30 cm não alcança mais do POS+ até o porta-fusível, então o cabo Felicity vermelho faz esse trecho e o fusível fica a uns 55 cm de cabo da bateria, em vez de 30. Aqui isso é aceitável: o cabo é bem mais grosso do que o fusível exige, e a bateria tem disjuntor e fusível próprios por dentro. Se preferir manter o fusível perto, leve o porta-fusível para cima do POS+ e me avise.")
+      ],
+      toc: true },
+
+    { t: L("Prepare and dry-fit", "Preparar e ensaiar a seco"),
+      meter: [
+        { t: L("First, check the meter itself", "Primeiro, teste o próprio multímetro"), dial: D_BEEP,
+          where: L("Touch the two probe tips together.", "Encoste uma ponta na outra."),
+          expect: L("A beep, and a number close to 0.", "Um bip, e um número perto de 0."),
+          bad: L("No beep: a probe is in the wrong socket, or the meter's battery is flat.", "Sem bip: uma ponta está no borne errado, ou a pilha do multímetro acabou.") },
+        { t: L("Then read a battery you already know", "Depois, leia uma bateria que você já conhece"), dial: D_DC20,
+          where: L("Red probe on the + of the old lead battery, black probe on its −.", "Ponta vermelha no + da bateria de chumbo antiga, ponta preta no −."),
+          expect: L("Between 12 and 13 V. Now swap the probes: the same number appears with a minus sign in front. That is how the meter tells you the polarity is reversed.", "Entre 12 e 13 V. Agora troque as pontas: aparece o mesmo número com um sinal de menos na frente. É assim que o multímetro avisa que a polaridade está invertida."),
+          bad: L("A lone 1 on the left of the screen means the range is too small: turn the dial one step up.", "Um 1 sozinho no canto esquerdo da tela quer dizer faixa pequena demais: gire o seletor uma posição para cima.") }
+      ],
+      note: [L("Three rules for the meter. Use the beep setting only on things that are switched off. Hold the probes by the plastic, never by the metal tip. The clamp jaws are not used here: on this meter they only read alternating current.", "Três regras do multímetro. Use o bip só em coisas desligadas. Segure as pontas pelo plástico, nunca pela ponta de metal. A garra não é usada aqui: neste aparelho ela só lê corrente alternada.")],
+      lede: L("Nothing is screwed or connected yet. The aim is to see that everything fits where the drawing says.", "Nada é parafusado nem ligado ainda. A ideia é ver que tudo cabe onde o desenho diz."),
+      cam: "iso", zoom: false,
+      do: [
+        L("Empty the cart, take the middle shelf out and lock the casters.", "Esvazie o carrinho, tire a prateleira do meio e trave os rodízios."),
+        L("Leave everything off: battery button, both breakers (levers down), inverter switch. Both MEGA fuses out of their holders.", "Deixe tudo desligado: botão da bateria, os dois disjuntores (alavancas para baixo), chave do inversor. Os dois fusíveis MEGA fora dos porta-fusíveis."),
+        L("Stand the battery on the lower shelf, in the centre, lengthwise, with the screen to the front and the terminals to the back.", "Coloque a bateria na prateleira de baixo, no centro, no comprimento, com a tela para a frente e os bornes para trás."),
+        L("Hold the controller against the outside of the left end, in the top half. Hold the breaker box and the fuse holder against the front of the hinge timber, the box on the left.", "Encoste o controlador por fora do lado esquerdo, na metade de cima. Encoste o quadro DIN e o porta-fusível na frente do caibro das dobradiças, o quadro à esquerda."),
+        L("Lay out what is still missing: two strips of floor tile for the battery, each about 40 cm long and as wide as one of the two shelf boards, and a non-flammable plate for the controller, at least 20 × 28 cm. Sheet metal is the easiest to drill; fibre-cement and ceramic also work.", "Separe o que ainda falta: duas tiras de piso cerâmico para a bateria, cada uma com uns 40 cm de comprimento e a largura de uma das duas tábuas da prateleira, e uma placa não inflamável para o controlador, com pelo menos 20 × 28 cm. Chapa de metal é a mais fácil de furar; fibrocimento e cerâmica também servem.")
+      ],
+      tools: [L("drill / driver", "furadeira / parafusadeira"), L("saw", "serrote"), L("tape measure", "trena"), L("13 mm spanner (M8 nuts)", "chave 13 mm (porcas M8)"), L("screwdrivers", "chaves de fenda e Phillips"), L("wire stripper", "decapador"), L("HSC8 crimper (ferrules)", "alicate HSC8 (ilhós)"), L("30J crimper (yellow lugs)", "alicate 30J (olhais amarelos)"), L("Minipa ET-3200 meter", "multímetro Minipa ET-3200"), L("cable ties", "abraçadeiras")],
+      check: [
+        L("The battery rests on both boards of the lower shelf and leaves about 8 cm above it for the cables.", "A bateria apoia nas duas tábuas da prateleira de baixo e deixa uns 8 cm acima dela para os cabos."),
+        L("Between the two timbers of the left end, below where the boards will go, a hand passes through to the inside of the cart.", "Entre os dois montantes do lado esquerdo, abaixo de onde as tábuas vão ficar, a mão passa para dentro do carrinho."),
+        L("With the box held against the hinge timber, the lid still closes and you can reach the back of the box from behind.", "Com o quadro encostado no caibro das dobradiças, a tampa ainda fecha e dá para alcançar a traseira do quadro por trás."),
+        L("If something does not fit, stop here and tell me the measurement that is off.", "Se algo não couber, pare aqui e me diga a medida que não bateu.")
+      ] },
+
+    { t: L("Left end: boards and plate", "Lado esquerdo: tábuas e placa"),
+      lede: L("The wall for the controller, on the top half of the left end.", "A parede do controlador, na metade de cima do lado esquerdo."),
+      cam: "left", zoom: true,
+      do: [
+        L("<b>Boards:</b> two 15 cm boards cut to 36.5 cm, flat across the two timbers, one above the other, the upper one flush with the top of the timbers. They cover from about 36 to 66 cm above the floor.", "<b>Tábuas:</b> duas tábuas de 15 cm cortadas com 36,5 cm, deitadas atravessando os dois montantes, uma sobre a outra, a de cima rente ao topo dos montantes. Elas cobrem de uns 36 a 66 cm do chão."),
+        L("<b>Non-flammable plate:</b> screw it flat onto the middle of those boards, with a screw near each corner, so it cannot move. If it is ceramic, also screw a small wooden ledge under its bottom edge.", "<b>Placa não inflamável:</b> parafuse deitada no meio dessas tábuas, com um parafuso perto de cada canto, para ela não se mexer. Se for de cerâmica, parafuse também uma ripa pequena embaixo da borda de baixo, como apoio."),
+        L("<b>Cable path:</b> leave the space between the two timbers open below the boards. The four controller cables go in there.", "<b>Caminho dos cabos:</b> deixe aberto o vão entre os dois montantes abaixo das tábuas. Os quatro cabos do controlador entram por ali.")
+      ],
+      parts: [L("2 boards 15 × 36.5 cm", "2 tábuas de 15 × 36,5 cm"), L("non-flammable plate ≥ 20 × 28 cm", "placa não inflamável ≥ 20 × 28 cm"), L("wood screws", "parafusos para madeira")],
+      check: [
+        L("Nothing moves when pushed.", "Nada mexe quando empurrado."),
+        L("Below the boards, a hand passes between the two timbers.", "Abaixo das tábuas, a mão passa entre os dois montantes.")
+      ] },
+
+    { t: L("Controller", "Controlador"),
+      note: [L("<b>The lamp pair</b> is a small 12 V output, 6 A at most, that the controller switches on and off by itself. It is made for lights. Nothing in this system uses it, and the inverter must never be connected there: it draws far more than 6 A and goes straight to the battery through the fuse.", "<b>O par da lâmpada</b> é uma saída pequena de 12 V, no máximo 6 A, que o controlador liga e desliga sozinho. Ela é feita para iluminação. Nada neste sistema usa essa saída, e o inversor nunca pode ser ligado ali: ele puxa muito mais que 6 A e vai direto na bateria, passando pelo fusível.")],
+      lede: L("Upright on the non-flammable plate, terminals down, touching no wood.", "Em pé sobre a placa não inflamável, bornes para baixo, sem encostar em madeira."),
+      cam: "left", zoom: true,
+      do: [
+        L("Hold the controller on the plate, centred, terminals down, with its base 40 cm above the floor. Mark the four holes.", "Segure o controlador na placa, centrado, bornes para baixo, com a base a 40 cm do chão. Marque os quatro furos."),
+        L("Drill the plate at the four marks and screw the controller through it into the boards (the manual asks for Ø 5 mm).", "Fure a placa nas quatro marcas e parafuse o controlador atravessando até as tábuas (o manual pede Ø 5 mm)."),
+        L("The controller has three pairs of terminals, in this order: panel, battery, and a pair marked with a lamp. Leave the lamp pair empty.", "O controlador tem três pares de bornes, nesta ordem: painel, bateria, e um par marcado com uma lâmpada. Deixe o par da lâmpada vazio.")
+      ],
+      parts: ["PowMr POW-M60-PRO", L("4 screws Ø 5 mm", "4 parafusos Ø 5 mm")],
+      check: [
+        L("Upright, terminals down, at least 7.5 cm of free air below it.", "Em pé, bornes para baixo, com pelo menos 7,5 cm de ar livre embaixo."),
+        L("The plate shows on all four sides of the controller, and the controller touches no wood.", "A placa aparece dos quatro lados do controlador, e o controlador não encosta em madeira."),
+        L("Nothing sits above it on that wall.", "Nada fica acima dele nessa parede.")
+      ] },
+
+    { t: L("Breaker box", "Quadro DIN"),
+      lede: L("On the front of the hinge timber, at the left, facing forward.", "Na frente do caibro das dobradiças, à esquerda, virado para a frente."),
+      cam: "shelf", zoom: false, din: true,
+      do: [
+        L("Looking at the box from the front: the PV breaker (25 A) on the left, where the panel cable arrives, and the 63 A battery breaker on the right, where the battery cables leave. Both levers down.", "Olhando o quadro de frente: o disjuntor PV (25 A) à esquerda, por onde chega o cabo do painel, e o disjuntor de 63 A da bateria à direita, por onde saem os cabos da bateria. As duas alavancas para baixo."),
+        L("<b>The + and − drawn on the PV breaker</b> show which way the current must run through each pole, not the colour of the wire. Each pole takes one colour, top and bottom: the left pole takes red (panel + on top, controller PV+ below), the right pole takes black (panel − on top, controller PV− below). The panel always goes on the top terminals. The 63 A breaker is wired the same way round: red on its left pole, black on its right pole, battery on the top terminals and controller on the bottom ones.", "<b>Os sinais + e − desenhados no disjuntor PV</b> mostram o sentido em que a corrente precisa passar em cada polo, não a cor do fio. Cada polo leva uma cor só, em cima e embaixo: o polo da esquerda leva o vermelho (+ do painel em cima, PV+ do controlador embaixo), o da direita leva o preto (− do painel em cima, PV− do controlador embaixo). O painel sempre vai nos bornes de cima. O disjuntor de 63 A é ligado do mesmo jeito: vermelho no polo da esquerda, preto no polo da direita, bateria nos bornes de cima e controlador nos de baixo."),
+        L("The box has four holes in the upper part of its back and four in the lower part. The lower four are free, in the space between the hinge timber and the shelf. For the upper four, mark them on the timber with the box in place and drill through the timber, so each cable goes straight to its own terminal and none of them cross.", "O quadro tem quatro furos na parte de cima da traseira e quatro na parte de baixo. Os quatro de baixo ficam livres, no espaço entre o caibro das dobradiças e a prateleira. Para os quatro de cima, marque-os no caibro com o quadro no lugar e fure atravessando o caibro, para cada cabo ir reto ao seu borne e nenhum cruzar."),
+        L("Screw the box to the front face of the hinge timber, about 5 cm from the left end, its top level with the top of the timber. The box is taller than the timber, so it hangs about 4.5 cm below it.", "Parafuse o quadro na face da frente do caibro das dobradiças, a uns 5 cm do lado esquerdo, com o topo rente ao topo do caibro. O quadro é mais alto que o caibro, então fica uns 4,5 cm para baixo dele."),
+        L("Read the front of the 63 A breaker: it must say DC (CC) and 63 A. If it has + and − or LINE and LOAD marked, send me a photo before step 7.", "Leia a frente do disjuntor de 63 A: precisa dizer CC (DC) e 63 A. Se tiver + e − ou LINE e LOAD marcados, me mande uma foto antes da etapa 7.")
+      ],
+      parts: [L("DIN box with both breakers", "quadro DIN com os dois disjuntores"), L("2 wood screws", "2 parafusos para madeira")],
+      check: [
+        L("The lid closes over it, the door opens fully and both levers are easy to reach.", "A tampa fecha por cima, a porta abre inteira e as duas alavancas ficam fáceis de alcançar."),
+        L("Both breakers are off.", "Os dois disjuntores estão desligados.")
+      ] },
+
+    { t: L("Tile and battery", "Azulejo e bateria"),
+      setup: [
+        { t: L("Felicity battery: the POWER button", "Bateria Felicity: o botão POWER"), items: [
+          L("<b>Off:</b> the screen is dark. This is how it stays until step 11.", "<b>Desligada:</b> a tela fica apagada. É assim que ela fica até a etapa 11."),
+          L("<b>To switch on:</b> press the button once. The screen lights up and shows the charge in %.", "<b>Para ligar:</b> aperte o botão uma vez. A tela acende e mostra a carga em %."),
+          L("<b>To switch off:</b> press and hold the button for about 3 seconds, until the screen goes dark.", "<b>Para desligar:</b> segure o botão por uns 3 segundos, até a tela apagar.")
+        ] }
+      ],
+      lede: L("The battery goes on its tile, right behind the wall you just built.", "A bateria vai sobre o azulejo, logo atrás da parede que você acabou de montar."),
+      cam: "inside", zoom: false,
+      do: [
+        L("Lay one strip of tile on each of the two boards of the lower shelf, in the centre of the cart. A single tile across the gap between the boards could crack under the battery.", "Coloque uma tira de piso em cada uma das duas tábuas da prateleira de baixo, no centro do carrinho. Um piso inteiro atravessando o vão entre as tábuas poderia trincar com o peso da bateria."),
+        L("Stand the battery on them, lengthwise, centred between the two ends, with the screen edge to the front and the terminal edge to the back: NEG− at the back left, POS+ at the back right.", "Coloque a bateria em cima, no comprimento, centrada entre as duas pontas, com a borda da tela para a frente e a borda dos bornes para trás: NEG− atrás à esquerda, POS+ atrás à direita."),
+        L("Battery button off. Keep the caps on both terminals.", "Botão da bateria desligado. Mantenha as capas nos dois bornes.")
+      ],
+      parts: [L("2 strips of floor tile, about 40 cm long", "2 tiras de piso cerâmico, uns 40 cm de comprimento"), "Felicity FLA12280"],
+      check: [
+        L("Both terminals are at the back, and the screen and button are easy to see from the front.", "Os dois bornes ficam atrás, e a tela e o botão ficam fáceis de ver pela frente."),
+        L("The battery rests on tile on both boards, with no wood touching it.", "A bateria apoia em piso nas duas tábuas, sem madeira encostando nela.")
+      ] },
+
+    { t: L("Cut and crimp the 6 mm² cables", "Cortar e crimpar os cabos de 6 mm²"),
+      ctrlFig: true,
+      lede: L("Six pieces from the 5 m + 5 m roll. Measure each path on the cart with a piece of string before cutting: the lengths below are estimates.", "Seis pedaços do rolo de 5 m + 5 m. Meça cada caminho no carrinho com um barbante antes de cortar: os comprimentos abaixo são estimativas."),
+      cam: "left", zoom: true,
+      cables: ["c5", "c6", "c1", "c3", "c2", "c4"],
+      preview: ["c1", "c3", "c5", "c6", "c2", "c4"],
+      din: true,
+      do: [
+        L("Cut each piece with a hand's width of slack. A cable that is pulled tight works loose.", "Corte cada pedaço com uma folga de quatro dedos. Cabo esticado afrouxa o borne."),
+        L("<b>Ferrules:</b> strip 12 mm, push the ferrule on until the copper reaches its tip, crimp with the HSC8.", "<b>Ilhós:</b> decape 12 mm, enfie o ilhós até o cobre chegar na ponta, crimpe com o HSC8."),
+        L("<b>Yellow lugs</b> (battery ends of cables 2 and 4): strip about 9 mm, crimp with the 30J in the yellow jaw.", "<b>Olhais amarelos</b> (pontas da bateria dos cabos 2 e 4): decape uns 9 mm, crimpe com o 30J no mordente amarelo."),
+        L("<b>Controller ends:</b> try a crimped ferrule in the terminal. If it does not go all the way in, cut it off and use bare copper stripped to the depth of the terminal.", "<b>Pontas do controlador:</b> teste um ilhós crimpado no borne. Se não entrar inteiro, corte-o e use cobre nu decapado na profundidade do borne."),
+        L("Pull hard on every crimp. One that slides out gets redone.", "Puxe com força cada crimpagem. A que escorregar é refeita.")
+      ],
+      tools: [L("wire stripper", "decapador"), "HSC8 6-4A", "30J", L("string", "barbante")],
+      check: [
+        L("Six pieces, three red and three black, each one labelled with its number.", "Seis pedaços, três vermelhos e três pretos, cada um marcado com o seu número."),
+        L("No loose strands outside any ferrule or lug.", "Nenhum fio solto fora de ilhós ou olhal.")
+      ] },
+
+    { t: L("Controller to the breakers", "Controlador aos disjuntores"),
+      ctrlFig: true,
+      lede: L("Four cables from the controller, in through the left end, to the back of the box. Nothing here is live: the battery is not connected yet.", "Quatro cabos do controlador, entrando pelo lado esquerdo, até a traseira do quadro. Nada aqui tem tensão: a bateria ainda não está ligada."),
+      cam: "cables", zoom: true,
+      cables: ["c5", "c6", "c1", "c3"],
+      din: true,
+      do: [
+        L("<b>The route, the same for all four:</b> down from the controller, in between the two timbers below the boards, up the inside of the left end, and into the four lower holes in the back of the box, each cable in the hole behind its own terminal.", "<b>O caminho, igual para os quatro:</b> desce do controlador, entra entre os dois montantes abaixo das tábuas, sobe por dentro do lado esquerdo e entra pelos quatro furos de baixo da traseira do quadro, cada cabo no furo atrás do seu borne."),
+        L("<b>Cables 5 and 6:</b> controller PV+ (red) and PV− (black), the first pair, to the bottom terminals of the PV breaker.", "<b>Cabos 5 e 6:</b> PV+ (vermelho) e PV− (preto) do controlador, o primeiro par, até os bornes de baixo do disjuntor PV."),
+        L("<b>Cables 1 and 3:</b> controller BAT+ (red) and BAT− (black), the middle pair, to the bottom terminals of the 63 A breaker, one pole each.", "<b>Cabos 1 e 3:</b> BAT+ (vermelho) e BAT− (preto) do controlador, o par do meio, até os bornes de baixo do disjuntor de 63 A, um polo para cada."),
+        L("Tighten each screw firmly and pull each cable. Tie the four together along the way so they do not hang.", "Aperte firme cada parafuso e puxe cada cabo. Junte os quatro com abraçadeira pelo caminho para não ficarem pendurados."),
+        L("The top terminals of both breakers stay empty for now. The lamp pair on the controller stays empty for good.", "Os bornes de cima dos dois disjuntores ficam vazios por enquanto. O par da lâmpada do controlador fica vazio para sempre.")
+      ],
+      note: [L("The order of the terminals in the drawing is only an illustration. Follow the PV+, PV−, BAT+ and BAT− marks printed on the controller, and the + and − marks on the PV breaker.", "A ordem dos bornes no desenho é só ilustração. Siga as marcas PV+, PV−, BAT+ e BAT− impressas no controlador, e as marcas + e − do disjuntor PV.")],
+      check: [
+        L("Red on every +, black on every −.", "Vermelho em todo +, preto em todo −."),
+        L("Every strand is inside its terminal.", "Todos os fios estão dentro do borne."),
+        L("Both breakers are still off.", "Os dois disjuntores continuam desligados.")
+      ] },
+
+    { t: L("Middle shelf, inverter and fuse holder", "Prateleira do meio, inversor e porta-fusível"),
+      fuseFig: true,
+      lede: L("The shelf goes back in. The inverter just sits on it, facing the front, with its studs to the back.", "A prateleira volta. O inversor só fica apoiado nela, virado para a frente, com os bornes para trás."),
+      cam: "shelf", zoom: false,
+      cables: ["jB"],
+      do: [
+        L("<b>Fuse holder:</b> on the front face of the hinge timber, to the right of the breaker box, with about 5 cm between them. No fuse in it yet.", "<b>Porta-fusível:</b> na face da frente do caibro das dobradiças, à direita do quadro DIN, com uns 5 cm entre os dois. Ainda sem fusível."),
+        L("Put the middle shelf back in.", "Recoloque a prateleira do meio."),
+        L("Inverter on the shelf, to the right of the fuse holder, so it is not in front of the box or the fuse, and close enough for jumper B to reach it. Switch off, outlets and display to the front, battery studs to the back.", "Inversor na prateleira, à direita do porta-fusível, para não ficar na frente do quadro nem do fusível, e perto o bastante para o jumper B alcançar. Chave desligada, tomadas e visor para a frente, bornes de bateria para trás."),
+        L("<b>Jumper B:</b> one lug on the inverter + stud, tightened. Leave the other end loose by the fuse holder for now.", "<b>Jumper B:</b> um olhal no borne + do inversor, apertado. Deixe a outra ponta solta ao lado do porta-fusível por enquanto.")
+      ],
+      note: [L("No cut is needed in the middle shelf: the cables to and from the battery pass straight down behind it.", "Não precisa cortar a prateleira do meio: os cabos que vão e vêm da bateria passam reto por trás dela.")],
+      parts: ["Knup KP-584", L("1 MEGA fuse holder", "1 porta-fusível MEGA"), L("16 mm² jumper B", "jumper B de 16 mm²"), L("2 wood screws", "2 parafusos para madeira")],
+      check: [
+        L("Jumper B reaches from the fuse holder to the inverter +, and the red Felicity cable reaches from the battery POS+, up behind the shelf, to the fuse holder.", "O jumper B alcança do porta-fusível ao + do inversor, e o cabo Felicity vermelho alcança do POS+ da bateria, subindo por trás da prateleira, até o porta-fusível."),
+        L("The inverter's fan is not blocked and the lid still closes.", "A ventoinha do inversor não está tampada e a tampa ainda fecha.")
+      ] },
+
+    { t: L("Connect the battery", "Ligar a bateria"),
+      fuseFig: true, boltFig: true,
+      meter: [
+        { t: L("Before touching the battery terminals", "Antes de mexer nos bornes da bateria"), dial: D_DC20,
+          where: L("Red probe on POS+, black probe on NEG−.", "Ponta vermelha no POS+, ponta preta no NEG−."),
+          expect: L("0.00, or a few hundredths.", "0,00, ou alguns centésimos."),
+          bad: L("Around 13 V: the battery is on. Hold the POWER button for about 3 seconds and measure again.", "Uns 13 V: a bateria está ligada. Segure o botão POWER por uns 3 segundos e meça de novo.") }
+      ],
+      lede: L("The last connections, all made with the battery button off. The battery ends go on last.", "As últimas ligações, todas com o botão da bateria desligado. As pontas da bateria ficam por último."),
+      cam: "low", zoom: false,
+      cables: ["c2", "c4", "fP", "fN"],
+      din: true,
+      warn: L("Battery button off. Put the meter on the 20 V DC range across the two battery terminals: it must read 0 V. If it shows a voltage, stop. Use one spanner at a time and keep a cloth over the terminal you are not working on.", "Botão da bateria desligado. Ponha o multímetro em 20 V CC nos dois bornes da bateria: precisa marcar 0 V. Se marcar tensão, pare. Use uma chave por vez e mantenha um pano sobre o borne em que não está mexendo."),
+      do: [
+        L("<b>Far ends first.</b> Cable 2 (red) into the top terminal of the red pole of the 63 A breaker; cable 4 (black) into the top terminal of the other pole. Pass each one out by its upper hole, through the timber, and straight down behind the middle shelf to the battery.", "<b>Pontas de longe primeiro.</b> Cabo 2 (vermelho) no borne de cima do polo vermelho do disjuntor de 63 A; cabo 4 (preto) no borne de cima do outro polo. Passe cada um pelo seu furo de cima, atravessando o caibro, e desça reto por trás da prateleira do meio até a bateria."),
+        L("<b>Fuse holder:</b> on each stud, the fuse blade goes first, the cable lug on top, then washer and nut. One stud takes the M8 ring of the red Felicity cable, the other a ring of jumper B. Fit the 100 A fuse and tighten both nuts.", "<b>Porta-fusível:</b> em cada prisioneiro vai primeiro a lâmina do fusível, o olhal do cabo por cima, depois arruela e porca. Um prisioneiro recebe o olhal M8 do cabo Felicity vermelho, o outro um olhal do jumper B. Coloque o fusível de 100 A e aperte as duas porcas."),
+        L("<b>Inverter −:</b> the fork of the black Felicity cable under the washer, pushed fully in, tightened.", "<b>− do inversor:</b> o garfo do cabo Felicity preto por baixo da arruela, encaixado até o fim, apertado."),
+        L("<b>Battery POS+, at the back right:</b> the fork of the red Felicity cable first, pushed fully in, the yellow lug of cable 2 on top of it, then the bolt with its two washers.", "<b>POS+ da bateria, atrás à direita:</b> primeiro o garfo do cabo Felicity vermelho, encaixado até o fim, o olhal amarelo do cabo 2 por cima, depois o parafuso com as duas arruelas."),
+        L("<b>Battery NEG−, at the back left, last:</b> the ring of the black Felicity cable first, the yellow lug of cable 4 on top, then the bolt with its two washers.", "<b>NEG− da bateria, atrás à esquerda, por último:</b> primeiro o olhal do cabo Felicity preto, o olhal amarelo do cabo 4 por cima, depois o parafuso com as duas arruelas."),
+        L("Tie the spare length of the two Felicity cables in wide loops at the back. No sharp bends.", "Prenda a sobra dos dois cabos Felicity em voltas largas no fundo. Sem dobras fechadas.")
+      ],
+      parts: [L("MEGA 100 A fuse", "fusível MEGA 100 A"), L("red Felicity 35 mm² cable", "cabo Felicity vermelho 35 mm²"), L("black Felicity 35 mm² cable", "cabo Felicity preto 35 mm²")],
+      note: [L("The positive path uses the parts you already have, nothing else: battery POS+ → red Felicity 35 mm² → fuse → 16 mm² jumper B → inverter +. Only one red 35 mm² cable. The red Felicity goes on the battery side because the battery sits in the centre and the 30 cm jumper cannot reach it from the fuse holder. Its ring goes on the fuse holder: that is the end that must never come loose, because the cable stays live from the battery. The 6 mm² cable never goes on the fuse holder or on the inverter.", "O caminho do positivo usa as peças que você já tem, nada mais: POS+ da bateria → Felicity vermelho 35 mm² → fusível → jumper B de 16 mm² → + do inversor. Um único cabo vermelho de 35 mm². O Felicity vermelho fica do lado da bateria porque ela está no centro e o jumper de 30 cm não alcança a bateria a partir do porta-fusível. O olhal dele vai no porta-fusível: é a ponta que nunca pode soltar, porque o cabo continua vivo pela bateria. O cabo de 6 mm² nunca vai no porta-fusível nem no inversor."),
+        L("<b>The battery bolts keep their two washers.</b> The flat one and the split one (spring washer) cannot come off the bolt: they are made that way, so do not force them. Take the whole bolt out, stack the two cables on the terminal, and put the bolt back through both. Tighten until the split washer is squeezed flat, then a small extra nudge.", "<b>Os parafusos da bateria ficam com as duas arruelas.</b> A lisa e a aberta (arruela de pressão) não saem do parafuso: são feitas assim, então não force. Tire o parafuso inteiro, empilhe os dois cabos no borne e recoloque o parafuso atravessando os dois. Aperte até a arruela aberta ficar achatada, e depois mais um toque."),
+        L("On the top of the battery, NEG− is at the back left and POS+ at the back right. The screen and the power button are at the front, where you can see and reach them.", "No topo da bateria, o NEG− fica atrás à esquerda e o POS+ atrás à direita. A tela e o botão ficam na frente, onde dá para ver e alcançar.")],
+      check: [
+        L("Each battery bolt holds two terminals and still screws in at least five full turns.", "Cada parafuso da bateria segura dois terminais e ainda entra pelo menos cinco voltas inteiras."),
+        L("No cable is stretched and nothing rests on the battery's screen.", "Nenhum cabo está esticado e nada apoia na tela da bateria."),
+        L("The second 16 mm² jumper, the second fuse and holder, and the Fame breaker go back in the box as spares.", "O segundo jumper de 16 mm², o segundo fusível e porta-fusível, e o disjuntor Fame voltam para a caixa como reserva.")
+      ] },
+
+    { t: L("Check with the meter", "Conferir com o multímetro"),
+      meter: [
+        { t: L("For every line of the list below", "Para cada linha da lista abaixo"), dial: D_BEEP,
+          where: L("One probe on each of the two points named in the line. Battery off at its button, both breakers off.", "Uma ponta em cada um dos dois pontos citados na linha. Bateria desligada no botão, os dois disjuntores desligados."),
+          expect: L("A steady beep where the line says it beeps. Silence where it says it must not.", "Bip contínuo onde a linha diz que bipa. Silêncio onde ela diz que não pode."),
+          bad: L("No beep where there should be one: a terminal is loose, a crimp failed, or the fuse is not seated. A steady beep between + and −: stop, something is crossed.", "Sem bip onde deveria ter: um borne está frouxo, uma crimpagem falhou, ou o fusível não está assentado. Bip contínuo entre + e −: pare, tem algo cruzado.") }
+      ],
+      lede: L("Everything is wired and still off. Five minutes with the meter on the beep (continuity) setting before any power.", "Tudo ligado e ainda desligado. Cinco minutos com o multímetro no bip (continuidade) antes de qualquer energia."),
+      cam: "iso", zoom: false,
+      do: [
+        L("Battery + to inverter +: beeps (through the fuse).", "+ da bateria ao + do inversor: bipa (passando pelo fusível)."),
+        L("Battery − to inverter −: beeps.", "− da bateria ao − do inversor: bipa."),
+        L("Battery + to the top terminal of the red pole of the 63 A breaker: beeps. Battery − to the top terminal of the other pole: beeps.", "+ da bateria ao borne de cima do polo vermelho do disjuntor de 63 A: bipa. − da bateria ao borne de cima do outro polo: bipa."),
+        L("Controller BAT+ to the bottom terminal of the red pole: beeps. Controller BAT− to the bottom of the other pole: beeps.", "BAT+ do controlador ao borne de baixo do polo vermelho: bipa. BAT− do controlador ao de baixo do outro polo: bipa."),
+        L("Battery + to battery −: must not beep steadily. One short beep that stops is the inverter charging, which is normal.", "+ da bateria ao − da bateria: não pode bipar contínuo. Um bip curto que para é o inversor carregando, e é normal."),
+        L("Last pull on every cable.", "Último puxão em cada cabo.")
+      ],
+      tools: ["Minipa ET-3200"],
+      check: [
+        L("All the beeps above came out as described.", "Todos os bips acima saíram como descrito."),
+        L("The tile under the battery and the plate behind the controller are in place. Without them, stop here and do not switch on.", "O azulejo sob a bateria e a placa atrás do controlador estão no lugar. Sem eles, pare aqui e não ligue.")
+      ] },
+
+    { t: L("First power-up, without the panel", "Primeira ligação, sem o painel"),
+      setup: [
+        { t: L("PowMr controller: the USER profile", "Controlador PowMr: o perfil USER"), items: [
+          L("The four keys under the screen are " + K("PV") + ", " + K("BAT ▲") + ", " + K("DC ▼") + " and " + K("SET ⚙") + ". The screen light goes off after 25 seconds; any key brings it back.", "As quatro teclas embaixo da tela são " + K("PV") + ", " + K("BAT ▲") + ", " + K("DC ▼") + " e " + K("SET ⚙") + ". A luz da tela apaga depois de 25 segundos; qualquer tecla acende de novo."),
+          L("Press " + K("BAT ▲") + " several times until the battery type appears (a code such as SEL, GEL or L04).", "Aperte " + K("BAT ▲") + " várias vezes até aparecer o tipo de bateria (um código como SEL, GEL ou L04)."),
+          L("Press and hold " + K("BAT ▲") + " to enter the setting. Press " + K("BAT ▲") + " or " + K("DC ▼") + " until it shows <b>USE</b>, then " + K("SET ⚙") + " to confirm.", "Segure " + K("BAT ▲") + " para entrar no ajuste. Aperte " + K("BAT ▲") + " ou " + K("DC ▼") + " até aparecer <b>USE</b>, e " + K("SET ⚙") + " para confirmar."),
+          L("With USE chosen, five values follow in this order. For each one: " + K("BAT ▲") + " to reach it, hold " + K("BAT ▲") + " to enter, " + K("BAT ▲") + " or " + K("DC ▼") + " to change it by 0.1 V, " + K("SET ⚙") + " to confirm.", "Com USE escolhido, vêm cinco valores nesta ordem. Para cada um: " + K("BAT ▲") + " para chegar nele, segure " + K("BAT ▲") + " para entrar, " + K("BAT ▲") + " ou " + K("DC ▼") + " para mudar de 0,1 em 0,1 V, " + K("SET ⚙") + " para confirmar."),
+          L("<b>System voltage 12 V · boost 14.4 · float 13.8 · recovery 12.6 · cut-off 11.5.</b> Each must be lower than the one before it.", "<b>Tensão do sistema 12 V · boost 14,4 · flutuação 13,8 · reconexão 12,6 · desconexão 11,5.</b> Cada um precisa ser menor que o anterior.")
+        ] },
+        { t: L("Knup inverter", "Inversor Knup"), items: [
+          L("There is nothing to set. Its switch is the only daily on and off of the whole system.", "Não há nada para ajustar. A chave dele é o único liga e desliga diário do sistema todo.")
+        ] }
+      ],
+      meter: [
+        { t: L("Battery voltage, right after switching it on", "Tensão da bateria, logo depois de ligar"), dial: D_DC20,
+          where: L("Red probe on POS+, black probe on NEG−.", "Ponta vermelha no POS+, ponta preta no NEG−."),
+          expect: L("Between 12.8 and 13.6 V, with no minus sign.", "Entre 12,8 e 13,6 V, sem sinal de menos."),
+          bad: L("0: the battery is still off. A minus sign: you only swapped the probes.", "0: a bateria ainda está desligada. Sinal de menos: você só trocou as pontas.") },
+        { t: L("At the 63 A breaker, before lifting its lever", "No disjuntor de 63 A, antes de levantar a alavanca"), dial: D_DC20,
+          where: L("Red probe on the top terminal that holds the red cable, black probe on the top terminal that holds the black cable.", "Ponta vermelha no borne de cima que segura o cabo vermelho, ponta preta no borne de cima que segura o cabo preto."),
+          expect: L("The same voltage as at the battery, with no minus sign.", "A mesma tensão da bateria, sem sinal de menos."),
+          bad: L("A minus sign with the probes placed as described: cables 2 and 4 are swapped. Do not lift the lever; switch the battery off and correct them.", "Sinal de menos com as pontas como descrito: os cabos 2 e 4 estão trocados. Não levante a alavanca; desligue a bateria e corrija.") },
+        { t: L("The inverter's outlet", "A tomada do inversor"), dial: D_AC750,
+          where: L("One probe in each of the two outer holes of the outlet, either way round. Not the middle hole.", "Uma ponta em cada um dos dois furos de fora da tomada, tanto faz a ordem. Não no furo do meio."),
+          expect: L("About 110 to 127, or about 220, matching the inverter's label.", "Cerca de 110 a 127, ou cerca de 220, conforme a etiqueta do inversor."),
+          bad: L("0: the inverter is off, or the fuse is not seated.", "0: o inversor está desligado, ou o fusível não está assentado.") }
+      ],
+      lede: L("The battery wakes the controller and then the inverter. The PV breaker stays off until the 15 m cable arrives.", "A bateria acorda o controlador e depois o inversor. O disjuntor PV fica desligado até o cabo de 15 m chegar."),
+      cam: "iso", zoom: false,
+      do: [
+        L("Battery button on. Meter on 20 V DC across the battery terminals: a little over 13 V, positive with the red probe on +.", "Botão da bateria ligado. Multímetro em 20 V CC nos bornes da bateria: um pouco mais de 13 V, positivo com a ponta vermelha no +."),
+        L("Measure across the two top terminals of the 63 A breaker: the same voltage, + on the red pole. Only then lift the lever.", "Meça nos dois bornes de cima do disjuntor de 63 A: a mesma tensão, + no polo vermelho. Só então levante a alavanca."),
+        L("The controller screen lights up and shows a 12 V system. Set the USER profile: boost 14.4 V, float 13.8 V, reconnect 12.6 V, disconnect 11.5 V.", "A tela do controlador acende e mostra sistema de 12 V. Ajuste o perfil USER: boost 14,4 V, flutuação 13,8 V, reconexão 12,6 V, desconexão 11,5 V."),
+        L("Inverter on, nothing plugged in. Meter on AC volts at its outlet: about 110 or 220 V.", "Inversor ligado, sem nada na tomada. Multímetro em volts CA na tomada: cerca de 110 ou 220 V."),
+        L("Plug in the extension, then one load at a time: Starlink, MacBook, monitor.", "Conecte a extensão, depois uma carga por vez: Starlink, MacBook, monitor.")
+      ],
+      note: [L("The battery does not recharge until the panel is connected. It ships partly charged, so watch the percentage on its screen. If the battery shows a fault code when you switch it on, switch it off, wait a minute and switch it on again; if the code comes back, stop and tell me which one.", "A bateria não recarrega até o painel ser ligado. Ela vem com carga parcial, então acompanhe a porcentagem na tela. Se a bateria mostrar um código de falha ao ligar, desligue, espere um minuto e ligue de novo; se o código voltar, pare e me diga qual é.")],
+      check: [
+        L("Controller shows 12 V and the four USER values.", "O controlador mostra 12 V e os quatro valores do USER."),
+        L("The outlet gives the voltage printed on the inverter's label.", "A tomada dá a tensão da etiqueta do inversor."),
+        L("At night: only the inverter switch goes off. The breakers stay on.", "À noite: só a chave do inversor desliga. Os disjuntores ficam armados.")
+      ] },
+
+    { t: L("When the 15 m cable arrives", "Quando o cabo de 15 m chegar"),
+      setup: [
+        { t: L("Reading the controller once the panel is in", "Lendo o controlador com o painel ligado"), items: [
+          L(K("PV") + " shows the panel: its voltage, then its power in watts.", K("PV") + " mostra o painel: a tensão, depois a potência em watts."),
+          L(K("BAT ▲") + " shows the battery: its voltage, the charging current in amps, the controller's temperature.", K("BAT ▲") + " mostra a bateria: a tensão, a corrente de carga em ampères, a temperatura do controlador.")
+        ] }
+      ],
+      meter: [
+        { t: L("Panel voltage, with the PV breaker still off", "Tensão do painel, com o disjuntor PV ainda desligado"), dial: D_DC200,
+          where: L("Red probe on the top terminal with the red cable, black probe on the top terminal with the black cable.", "Ponta vermelha no borne de cima com o cabo vermelho, ponta preta no borne de cima com o cabo preto."),
+          expect: L("35 to 49 V in daylight, with no minus sign.", "35 a 49 V com luz do dia, sem sinal de menos."),
+          bad: L("A minus sign: the two MC4 plugs are swapped at the panel. Stop. Below 20 V: it is too dark, or an MC4 is not clicked in.", "Sinal de menos: os dois MC4 estão trocados no painel. Pare. Abaixo de 20 V: está escuro demais, ou um MC4 não encaixou até o clique.") }
+      ],
+      lede: L("The panel is the last thing in. The cable is connected at the cart first and at the panel last.", "O painel é o último a entrar. O cabo é ligado primeiro no carrinho e por último no painel."),
+      cam: "back", zoom: false,
+      cables: ["pv"],
+      din: true,
+      warn: L("Never open or close an MC4 in the sun with the PV breaker on. 49 V DC draws an arc.", "Nunca abra nem feche um MC4 ao sol com o disjuntor PV armado. 49 V CC puxa arco."),
+      do: [
+        L("PV breaker off. Bring the cable down from above, behind the cart, and in through the two upper holes on the left, through the timber.", "Disjuntor PV desligado. Desça o cabo por cima, por trás do carrinho, e entre pelos dois furos de cima da esquerda, atravessando o caibro."),
+        L("Factory ferrules into the top terminals of the PV breaker: red on +, black on −. Tighten and pull.", "Ilhós de fábrica nos bornes de cima do disjuntor PV: vermelho no +, preto no −. Aperte e puxe."),
+        L("At the panel, last: the red cable's plain MC4 onto the panel's + lead (the one with the latch and the orange ring), the black cable onto the other.", "No painel, por último: o MC4 liso do cabo vermelho no cabo + do painel (o que tem trava e anel laranja), o cabo preto no outro."),
+        L("Meter on the 200 V DC range across the top terminals of the PV breaker: 35 to 49 V in daylight, positive with the red probe on the red cable. A negative reading means the MC4s are swapped: stop.", "Multímetro em 200 V CC nos bornes de cima do disjuntor PV: 35 a 49 V com luz do dia, positivo com a ponta vermelha no cabo vermelho. Leitura negativa quer dizer MC4 trocados: pare."),
+        L("With the controller already on from the battery, lift the PV breaker lever. PV voltage and charging current appear on the screen.", "Com o controlador já ligado pela bateria, levante a alavanca do disjuntor PV. A tensão PV e a corrente de carga aparecem na tela.")
+      ],
+      check: [
+        L("The controller shows PV voltage and a charging current.", "O controlador mostra tensão PV e corrente de carga."),
+        L("To switch everything off: inverter, PV breaker, 63 A breaker, battery button, in that order.", "Para desligar tudo: inversor, disjuntor PV, disjuntor de 63 A, botão da bateria, nessa ordem.")
+      ] },
+
+    { t: L("The first days", "Os primeiros dias"),
+      setup: [
+        { t: L("Optional: match the controller to the meter", "Opcional: igualar o controlador ao multímetro"), items: [
+          L("At night, with the inverter off, measure the battery with the meter on V⎓ 20 and note the number.", "À noite, com o inversor desligado, meça a bateria com o multímetro em V⎓ 20 e anote o número."),
+          L("On the controller, press " + K("BAT ▲") + " until the battery calibration voltage appears. If it differs from the meter by more than 0.1 V, hold " + K("BAT ▲") + ", adjust with " + K("BAT ▲") + " or " + K("DC ▼") + " to the meter's number, and confirm with " + K("SET ⚙") + ".", "No controlador, aperte " + K("BAT ▲") + " até aparecer a tensão de calibração da bateria. Se ela diferir do multímetro em mais de 0,1 V, segure " + K("BAT ▲") + ", ajuste com " + K("BAT ▲") + " ou " + K("DC ▼") + " até o número do multímetro, e confirme com " + K("SET ⚙") + ".")
+        ] }
+      ],
+      lede: L("New terminals settle. Two rounds of re-tightening and a touch test finish the job.", "Borne novo assenta. Duas rodadas de reaperto e um teste de toque fecham o serviço."),
+      cam: "iso", zoom: false, lid: true,
+      do: [
+        L("After the first sunny day and again after the first week: switch everything off in order and re-tighten the controller terminals, both breakers, the battery bolts, the fuse holder and the inverter studs.", "Depois do primeiro dia de sol e de novo depois da primeira semana: desligue tudo na ordem e reaperte os bornes do controlador, os dois disjuntores, os parafusos da bateria, o porta-fusível e os bornes do inversor."),
+        L("Around midday on the first sunny days, touch the 6 mm² cables near the controller terminals and the yellow lugs with the back of a finger. Warm is fine. Too hot to keep the finger on means switch off and re-tighten.", "Perto do meio-dia nos primeiros dias de sol, encoste o dorso do dedo nos cabos de 6 mm² junto aos bornes do controlador e nos olhais amarelos. Morno está bom. Quente demais para manter o dedo quer dizer desligar e reapertar."),
+        L("If the inverter alarms at midday, lower the controller's boost from 14.4 V to 14.2 V.", "Se o inversor alarmar ao meio-dia, baixe o boost do controlador de 14,4 V para 14,2 V."),
+        L("Casters locked. Keep liquids off the lid.", "Rodízios travados. Nada de líquidos em cima da tampa.")
+      ],
+      check: [
+        L("Both re-tightening rounds done.", "As duas rodadas de reaperto feitas."),
+        L("No terminal runs hot at midday.", "Nenhum borne esquenta ao meio-dia.")
+      ] },
+
+    { t: L("Tie the cables", "Juntar os cabos com enforca-gato"),
+      ctrlFig: true,
+      lede: L("The last job, after the re-tightening rounds. Until now the drawing kept the four controller cables apart so you could follow each one; here they come together into one bundle, so nothing hangs and nothing pulls on a terminal.", "O último serviço, depois das rodadas de reaperto. Até aqui o desenho manteve os quatro cabos do controlador separados para você seguir cada um; agora eles se juntam num feixe só, para nada ficar pendurado nem puxar um borne."),
+      cam: "cables", zoom: false,
+      do: [
+        L("Inverter off. Do not pull on any cable while you work.", "Inversor desligado. Não puxe nenhum cabo enquanto trabalha."),
+        L("<b>Controller → box:</b> lay cables 5, 6, 1 and 3 side by side in that order and tie them every 15 to 20 cm, from under the controller to the back of the box.", "<b>Controlador → quadro:</b> deite os cabos 5, 6, 1 e 3 lado a lado nessa ordem e prenda a cada 15 a 20 cm, de baixo do controlador até a traseira do quadro."),
+        L("<b>Box → battery:</b> tie cables 2 and 4 together on their way down behind the middle shelf.", "<b>Quadro → bateria:</b> prenda os cabos 2 e 4 juntos na descida por trás da prateleira do meio."),
+        L("<b>Thick cables:</b> tie the red and the black Felicity cables together along the back, with their spare length in a wide loop. Keep them in their own bundle, apart from the thin ones.", "<b>Cabos grossos:</b> prenda os cabos Felicity vermelho e preto juntos pelo fundo, com a sobra numa volta larga. Deixe-os num feixe próprio, separado dos finos."),
+        L("<b>Panel cable:</b> when it is in, tie its two cables together down the back of the cart.", "<b>Cabo do painel:</b> quando estiver ligado, prenda os dois cabos juntos pela traseira do carrinho."),
+        L("Snug, not tight: a tie must not bite into the insulation. Leave the last 5 cm before each terminal free, and cut the tails flush.", "Firme, sem apertar demais: o enforca-gato não pode morder a capa do cabo. Deixe livres os últimos 5 cm antes de cada borne, e corte as sobras rente.")
+      ],
+      parts: [L("about 20 cable ties", "uns 20 enforca-gatos (abraçadeiras de nylon)")],
+      tools: [L("cutting pliers", "alicate de corte")],
+      check: [
+        L("No bundle pulls on a terminal when you move it by hand.", "Nenhum feixe puxa um borne quando você mexe nele com a mão."),
+        L("Nothing rests against the back of the controller, and the lid closes.", "Nada encosta na traseira do controlador, e a tampa fecha.")
+      ] }
+  ];
+
+  /* which step each drawn thing arrives at */
+  var AT = { backing: 2, plate: 2, ctrl: 3, box: 4, tile: 5, batt: 5, mid: 8, inv: 8, fuse: 8,
+             c5: 7, c6: 7, c1: 7, c3: 7, jB: 8, c2: 9, c4: 9, fP: 9, fN: 9, pv: 12 };
+  function stateOf(id, step) {
+    if (!(id in AT) || step === 0) return "done";
+    var at = AT[id];
+    if (at < step) return "done";
+    if (at === step) return "new";
+    return (STEPS[step].preview || []).indexOf(id) >= 0 ? "preview" : "ghost";
+  }
+
+  /* ============ 2D: the left end seen from outside (back on the left, front on the right) ============ */
+  function viewEnd(step) {
+    var S = 9, u0 = -5, zTop = 70.5, zBot = 29, pad = 4;
+    function X(u) { return +((u - u0) * S + pad).toFixed(1); }
+    function Z(z) { return +((zTop - z) * S + pad).toFixed(1); }
+    function rect(cls, u, z, w, h, rx) { return '<rect class="' + cls + '" x="' + X(u) + '" y="' + Z(z + h) + '" width="' + (w * S).toFixed(1) + '" height="' + (h * S).toFixed(1) + '"' + (rx ? ' rx="' + rx + '"' : "") + '/>'; }
+    function path(cls, pts) { return '<path class="' + cls + '" d="' + pts.map(function (p, i) { return (i ? "L" : "M") + X(p[0]) + " " + Z(p[1]); }).join("") + '"/>'; }
+    function text(cls, u, z, str, anchor) { return '<text class="s-t ' + cls + '" x="' + X(u) + '" y="' + Z(z) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + Ts(str) + '</text>'; }
+    function circ(cls, u, z, r) { return '<circle class="' + cls + '" cx="' + X(u) + '" cy="' + Z(z) + '" r="' + r + '"/>'; }
+    function badge(pol, u, z, n) { return '<g class="bdg ' + pol + '"><circle cx="' + X(u) + '" cy="' + Z(z) + '" r="8"/><text x="' + X(u) + '" y="' + (Z(z) + 3.5) + '" text-anchor="middle">' + n + '</text></g>'; }
+    function grp(id, inner, isCable) { var st = stateOf(id, step); if (isCable && st === "ghost") return ""; return '<g class="st-' + st + '">' + inner + '</g>'; }
+    var s = "", lab = "", c = G.ctrl, q = G.box;
+    var cu = G.depth - c.y0 - c.w, qu = G.depth - q.y0 - q.w;                 /* left edge of each, in u */
+    var T4 = { pvP: cu + 2.2, pvN: cu + 4.4, batP: cu + 7.2, batN: cu + 9.4, ldP: cu + 12.2, ldN: cu + 14.4 }; /* controller terminals: panel, battery, lamp */
+    var Q4 = { pvN: qu + 1.5, pvP: qu + 3.5, batN: qu + 6, batP: qu + 8 };   /* breaker poles: PV on the left (panel side on the left), 63 A on the right */
+    var qb = q.z + 2, qt = q.z + q.h - 2;
+    /* structure */
+    s += rect("w-wood", 0, zBot, G.tW, G.z1 - zBot) + rect("w-wood", G.depth - G.tW, zBot, G.tW, G.z1 - zBot);
+    s += rect("w-wood", G.lid.y, G.lid.z, G.lid.d, G.lid.h, 2);
+    s += grp("backing", rect("w-panel", 0, G.backing.z0, G.depth, G.backing.z1 - G.backing.z0));
+    s += grp("plate", rect("w-tile", G.depth - G.plate.y1, G.plate.z0, G.plate.y1 - G.plate.y0, G.plate.z1 - G.plate.z0));
+    lab += grp("plate", text("tiny halo", G.depth - G.plate.y1 + 0.6, G.plate.z1 - 1.5, L("non-flammable plate", "placa não inflamável")));
+    /* controller */
+    var terms = [[T4.pvP, "PV+", "s-posf", 2.2], [T4.pvN, "PV−", "s-negf", 3.7], [T4.batP, "BAT+", "s-posf", 2.2], [T4.batN, "BAT−", "s-negf", 3.7], [T4.ldP, "☼", "s-fill2", 2.2], [T4.ldN, "☼", "s-fill2", 2.2]];
+    s += grp("ctrl", rect("s-box", cu, c.z, c.w, c.h, 7) + rect("s-screen", cu + 3, c.z + 13, c.w - 6, 6.5, 3) +
+      text("b", cu + c.w / 2, c.z + 9.6, "PowMr POW-M60-PRO", "middle") + text("tiny", cu + c.w / 2, c.z + 7.6, L("terminals down", "bornes para baixo"), "middle") +
+      terms.map(function (m) { return rect(m[2], m[0] - 0.6, c.z, 1.2, 1.3) + text("tiny", m[0], c.z + m[3], m[1], "middle"); }).join(""));
+    /* the four cables drop from the terminals and go in between the two timbers, below the boards */
+    [["c5", "pos", T4.pvP, T4.pvP], ["c6", "neg", T4.pvN, T4.pvN], ["c1", "pos2", T4.batP, T4.batP], ["c3", "neg2", T4.batN, T4.batN]].forEach(function (k, i) {
+      s += grp(k[0], path("cab " + k[1], [[k[2], c.z], [k[2], 38.5 - i * 0.6], [k[3], 35.4], [k[3], 33]]) + '<circle class="exit ' + k[1] + '" cx="' + X(k[3]) + '" cy="' + Z(33) + '" r="5"/>' + circ("s-" + k[1].replace("pos", "posf").replace("neg", "negf"), k[3], 33, 1.8), true);
+    });
+    if (stateOf("c5", step) !== "ghost") lab += text("tiny halo", 15.8, 30.8, L("5 · 6 · 1 · 3 go in between the timbers", "5 · 6 · 1 · 3 entram entre os montantes"), "middle");
+    lab += text("tiny", -4.6, 30.2, L("← BACK", "← COSTAS")) + text("tiny", 40.6, 30.2, L("FRONT →", "FRENTE →"), "end");
+    return '<svg viewBox="0 0 422 382" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "The top half of the left end seen from outside: breaker box on the left, controller on the right" : "A metade de cima do lado esquerdo vista de fora: quadro DIN à esquerda, controlador à direita") + '">' + s + lab + '</svg>';
+  }
+
+  /* ============ 2D: inside the DIN box, seen from the front with the door open ============ */
+  function viewDin(step) {
+    function grp(id, inner, isCable) { var st = stateOf(id, step); if (isCable && st === "ghost") return ""; return '<g class="st-' + st + '">' + inner + '</g>'; }
+    function txt(cls, x, y, str, anchor) { return '<text class="s-t ' + cls + '" x="' + x + '" y="' + y + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + Ts(str) + '</text>'; }
+    function wire(pol, pts) { return '<path class="cab ' + pol + '" d="' + pts.map(function (q, i) { return (i ? "L" : "M") + q[0] + " " + q[1]; }).join("") + '"/>'; }
+    function badge(pol, x, y, n) { return '<g class="bdg ' + pol + '"><circle cx="' + x + '" cy="' + y + '" r="9"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + n + '</text></g>'; }
+    function dot(pol, x, y) { return '<circle class="exit ' + pol + '" cx="' + x + '" cy="' + y + '" r="5"/><circle class="s-' + pol.replace("pos", "posf").replace("neg", "negf") + '" cx="' + x + '" cy="' + y + '" r="1.8"/>'; }
+    var X = { pvP: 150, pvN: 200, batP: 300, batN: 350 }, yT = 152, yB = 300, yUp = 104, yLo = 348, s = "", lab = "";
+    var all = [X.pvP, X.pvN, X.batN, X.batP];
+    /* box, rail, breakers, and the eight holes in its back */
+    var body = '<rect class="s-box" x="60" y="72" width="380" height="316" rx="10"/><rect class="s-screen" x="60" y="214" width="380" height="22"/>';
+    [[120, "PV", "25 A"], [270, "BAT", "63 A"]].forEach(function (b) {
+      body += '<rect class="s-screen" x="' + b[0] + '" y="130" width="110" height="192" rx="6"/><rect class="s-fill2" x="' + (b[0] + 40) + '" y="238" width="30" height="34" rx="3"/>' +
+        '<text class="din-t" x="' + (b[0] + 55) + '" y="200" text-anchor="middle">' + b[1] + '</text><text class="din-t" x="' + (b[0] + 55) + '" y="290" text-anchor="middle">' + b[2] + '</text>';
+    });
+    all.forEach(function (x) { body += '<circle class="s-fill2" cx="' + x + '" cy="' + yT + '" r="8"/><circle class="s-fill2" cx="' + x + '" cy="' + yB + '" r="8"/><circle class="s-dim" cx="' + x + '" cy="' + yUp + '" r="8"/><circle class="s-dim" cx="' + x + '" cy="' + yLo + '" r="8"/>'; });
+    body += txt("tiny", X.pvP, 176, "+", "middle") + txt("tiny", X.pvN, 176, "−", "middle") + txt("tiny", X.pvP, 284, "−", "middle") + txt("tiny", X.pvN, 284, "+", "middle") +
+      txt("tiny", X.pvP - 13, 156, "1", "middle") + txt("tiny", X.pvP - 13, 304, "2", "middle") + txt("tiny", X.pvN + 13, 156, "3", "middle") + txt("tiny", X.pvN + 13, 304, "4", "middle");
+    s += grp("box", body);
+    lab += grp("box", txt("tiny", 250, 62, L("upper holes in the back, through the hinge timber", "furos de cima na traseira, atravessando o caibro"), "middle") + txt("tiny", 250, 404, L("lower holes in the back, free below the timber", "furos de baixo na traseira, livres abaixo do caibro"), "middle"));
+    /* from the panel: upper holes, left */
+    s += grp("pv", wire("pos", [[X.pvP, yUp], [X.pvP, yT - 8]]) + wire("neg", [[X.pvN, yUp], [X.pvN, yT - 8]]) + dot("pos", X.pvP, yUp) + dot("neg", X.pvN, yUp) + badge("pos", 175, 128, "PV"), true);
+    if (stateOf("pv", step) !== "ghost") lab += txt("tiny halo", 175, 90, L("from the panel", "do painel"), "middle");
+    /* to the battery: upper holes, right */
+    s += grp("c4", wire("neg2", [[X.batN, yT - 8], [X.batN, yUp]]) + dot("neg2", X.batN, yUp) + badge("neg2", X.batN + 15, 128, "4"), true);
+    s += grp("c2", wire("pos2", [[X.batP, yT - 8], [X.batP, yUp]]) + dot("pos2", X.batP, yUp) + badge("pos2", X.batP - 15, 128, "2"), true);
+    if (stateOf("c2", step) !== "ghost") lab += txt("tiny halo", 325, 90, L("to the battery: 2 = POS+, 4 = NEG−", "para a bateria: 2 = POS+, 4 = NEG−"), "middle");
+    /* from the controller: lower holes */
+    [["c5", "pos", X.pvP, "5", "PV+"], ["c6", "neg", X.pvN, "6", "PV−"], ["c1", "pos2", X.batP, "1", "BAT+"], ["c3", "neg2", X.batN, "3", "BAT−"]].forEach(function (c) {
+      s += grp(c[0], wire(c[1], [[c[2], yB + 8], [c[2], yLo]]) + dot(c[1], c[2], yLo) + badge(c[1], c[2] + (c[2] < 250 ? -15 : 15), 326, c[3]), true);
+      if (stateOf(c[0], step) !== "ghost") lab += txt("tiny halo", c[2], 372, c[4], "middle");
+    });
+    lab += txt("tiny", 250, 384, L("from the controller terminals", "dos bornes do controlador"), "middle");
+    return '<svg viewBox="0 0 500 414" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "Inside the breaker box: eight cable ends, each through its own hole in the back" : "Dentro do quadro DIN: oito pontas de cabo, cada uma pelo seu furo na traseira") + '">' + s + lab + '</svg>';
+  }
+
+  /* ============ 2D: the four cables from the controller to the breaker box, one by one ============ */
+  function viewCtrl(step) {
+    function grp(id, inner) { var st = stateOf(id, step); return '<g class="st-' + (st === "ghost" ? "preview" : st) + '">' + inner + '</g>'; }
+    function txt(cls, x, y, str, anchor) { return '<text class="s-t ' + cls + '" x="' + x + '" y="' + y + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + Ts(str) + '</text>'; }
+    function badge(pol, x, y, n) { return '<g class="bdg ' + pol + '"><circle cx="' + x + '" cy="' + y + '" r="10"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + n + '</text></g>'; }
+    var s = "", top = [110, 160, 230, 280, 350, 400], bot = [130, 190, 310, 370];
+    /* controller, terminals along its lower edge */
+    s += '<rect class="s-box" x="60" y="34" width="380" height="62" rx="8"/>' + txt("b", 250, 56, L("Controller, seen from its front", "Controlador, visto de frente"), "middle");
+    [["PV+", "s-posf"], ["PV−", "s-negf"], ["BAT+", "s-posf"], ["BAT−", "s-negf"], ["☼", "s-fill2"], ["☼", "s-fill2"]].forEach(function (m, i) {
+      s += '<rect class="' + m[1] + '" x="' + (top[i] - 7) + '" y="88" width="14" height="12" rx="2"/>' + txt("tiny", top[i], 82, m[0], "middle");
+    });
+    s += txt("tiny", 375, 116, L("lamp pair: empty", "par da lâmpada: vazio"), "middle");
+    /* box, its four lower holes and bottom terminals */
+    s += '<rect class="s-box" x="60" y="250" width="380" height="66" rx="8"/>' + txt("b", 250, 304, L("Breaker box, seen from its front: lower holes", "Quadro DIN, visto de frente: furos de baixo"), "middle");
+    [["PV · 2", 0], ["PV · 4", 1], ["63 A", 2], ["63 A", 3]].forEach(function (m) { s += '<circle class="s-fill2" cx="' + bot[m[1]] + '" cy="262" r="8"/>' + txt("tiny", bot[m[1]], 286, m[0], "middle"); });
+    s += txt("tiny", 160, 244, L("PV breaker, 25 A", "disjuntor PV, 25 A"), "middle") + txt("tiny", 340, 244, L("battery breaker, 63 A", "disjuntor da bateria, 63 A"), "middle");
+    /* the four cables, in the same order at both ends */
+    [["c5", "pos", 0, 0, "5"], ["c6", "neg", 1, 1, "6"], ["c1", "pos2", 2, 2, "1"], ["c3", "neg2", 3, 3, "3"]].forEach(function (k) {
+      var x1 = top[k[2]], x2 = bot[k[3]];
+      s += grp(k[0], '<path class="cab ' + k[1] + '" style="stroke-width:4" d="M' + x1 + ' 100V132L' + x2 + ' 214V254"/>' + badge(k[1], (x1 + x2) / 2, 173, k[4]));
+    });
+    s += txt("tiny halo", 250, 150, L("down · in between the timbers · up the inside", "descem · entram entre os montantes · sobem por dentro"), "middle");
+    return '<svg viewBox="0 0 500 326" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "The four cables from the controller to the breaker box, in order" : "Os quatro cabos do controlador ao quadro DIN, em ordem") + '">' + s + '</svg>';
+  }
+
+  /* ============ 2D: the stack on one stud of the MEGA fuse holder ============ */
+  function viewFuse() {
+    function txt(cls, x, y, str, anchor) { return '<text class="s-t ' + cls + '" x="' + x + '" y="' + y + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + Ts(str) + '</text>'; }
+    function badge(x, y, n) { return '<g class="bdg neg"><circle cx="' + x + '" cy="' + y + '" r="10"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + n + '</text></g>'; }
+    var s = "";
+    /* stud through everything */
+    s += '<rect class="s-fill2" x="204" y="34" width="12" height="236" rx="2" opacity=".45"/>';
+    /* nut */
+    s += '<rect class="s-box" x="184" y="52" width="52" height="24" rx="4"/>' + badge(150, 64, 4) + txt("b", 252, 62, L("Nut, M8", "Porca M8")) + txt("tiny", 252, 76, L("13 mm spanner, firm", "chave 13 mm, firme"));
+    /* washer */
+    s += '<rect class="s-fill2" x="176" y="100" width="68" height="7" rx="2"/>' + badge(150, 104, 3) + txt("b", 252, 108, L("Washer", "Arruela"));
+    /* cable lug, with its cable going off to the left */
+    s += '<path class="cab pos" style="stroke-width:9" d="M22 140H118"/><rect class="s-screen" x="112" y="132" width="34" height="16" rx="3"/><rect class="s-screen" x="140" y="135" width="104" height="10" rx="3"/>' +
+      badge(86, 166, 2) + txt("b", 252, 138, L("Cable lug", "Olhal do cabo")) + txt("tiny", 252, 152, L("straight onto the fuse blade", "direto sobre a lâmina do fusível"));
+    /* fuse: blade on the stud, body to the right */
+    s += '<rect class="s-screen" x="176" y="176" width="150" height="9" rx="2"/><rect class="s-box" x="300" y="166" width="96" height="30" rx="5" style="fill:var(--sun-soft);stroke:var(--sun)"/>' +
+      txt("b", 348, 186, "MEGA 100 A", "middle") + badge(150, 181, 1) + txt("b", 176, 208, L("Fuse blade", "Lâmina do fusível"));
+    /* base */
+    s += '<rect class="s-box" x="110" y="232" width="300" height="38" rx="6"/>' + txt("b", 260, 256, L("Base of the fuse holder", "Base do porta-fusível"), "middle");
+    s += txt("tiny", 210, 26, L("stud (M8 bolt)", "prisioneiro (parafuso M8)"), "middle");
+    s += txt("tiny", 22, 126, L("cable", "cabo"));
+    return '<svg viewBox="0 0 430 288" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "Order of the parts on a stud of the fuse holder" : "Ordem das peças num prisioneiro do porta-fusível") + '">' + s + '</svg>';
+  }
+
+  /* the two battery bolts: what goes on each terminal, from the battery up */
+  function viewBolt() {
+    function txt(cls, x, y, str, anchor) { return '<text class="s-t ' + cls + '" x="' + x + '" y="' + y + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + Ts(str) + '</text>'; }
+    function badge(x, y, n) { return '<g class="bdg neg"><circle cx="' + x + '" cy="' + y + '" r="10"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + n + '</text></g>'; }
+    function stack(y, pol, o) {
+      var s = "", kept = L("stays on the bolt", "fica presa no parafuso");
+      s += '<circle class="s-' + pol + 'f" cx="14" cy="' + (y + 12) + '" r="6"/>' + txt("b", 28, y + 16, o.title);
+      /* bolt shank through everything, into the terminal */
+      s += '<rect class="s-fill2" x="204" y="' + (y + 44) + '" width="12" height="138" rx="2" opacity=".45"/>';
+      /* 5 bolt head */
+      s += '<rect class="s-box" x="182" y="' + (y + 34) + '" width="56" height="22" rx="4"/>' + badge(160, y + 45, 5) + txt("b", 252, y + 43, L("Bolt, M8", "Parafuso M8")) + txt("tiny", 252, y + 56, L("comes out with its two washers", "sai junto com as duas arruelas"));
+      /* 4 spring washer, drawn split */
+      s += '<rect class="s-fill2" x="184" y="' + (y + 68) + '" width="24" height="8" rx="2"/><rect class="s-fill2" x="212" y="' + (y + 71) + '" width="24" height="8" rx="2"/>' + badge(160, y + 73, 4) + txt("b", 252, y + 72, L("Spring washer", "Arruela de pressão")) + txt("tiny", 252, y + 84, kept);
+      /* 3 flat washer */
+      s += '<rect class="s-fill2" x="176" y="' + (y + 97) + '" width="68" height="8" rx="2"/>' + badge(160, y + 101, 3) + txt("b", 252, y + 100, L("Flat washer", "Arruela lisa")) + txt("tiny", 252, y + 112, kept);
+      /* 2 thin cable with its yellow lug */
+      s += '<path class="cab ' + pol + '2" style="stroke-width:5" d="M30 ' + (y + 129) + 'H118"/><rect x="114" y="' + (y + 122) + '" width="30" height="14" rx="3" style="fill:var(--sun)"/><rect class="s-screen" x="140" y="' + (y + 125.5) + '" width="104" height="7" rx="3"/>' +
+        badge(14, y + 129, 2) + txt("b", 252, y + 128, o.thin) + txt("tiny", 252, y + 140, o.thinTo);
+      /* 1 thick cable, straight on the terminal */
+      s += '<path class="cab ' + pol + '" style="stroke-width:13" d="M30 ' + (y + 159) + 'H110"/><rect class="s-screen" x="104" y="' + (y + 149) + '" width="42" height="20" rx="4"/><rect class="s-screen" x="140" y="' + (y + 154) + '" width="104" height="10" rx="3"/>' +
+        badge(14, y + 159, 1) + txt("b", 252, y + 158, o.thick) + txt("tiny", 252, y + 170, o.thickFrom);
+      /* terminal and battery */
+      s += '<rect class="s-' + pol + 'f" x="162" y="' + (y + 172) + '" width="96" height="12" rx="2"/><rect class="s-box" x="96" y="' + (y + 184) + '" width="300" height="30" rx="6"/>' + txt("b", 246, y + 203, o.term, "middle");
+      return s;
+    }
+    var s = stack(2, "pos", { title: L("POS+ · do this one first", "POS+ · este primeiro"), term: L("Battery terminal POS+", "Borne POS+ da bateria"),
+      thin: L("Cable 2, yellow lug", "Cabo 2, olhal amarelo"), thinTo: L("to the 63 A breaker, terminal 1", "ao disjuntor 63 A, borne 1"),
+      thick: L("Red Felicity cable, fork", "Felicity vermelho, garfo"), thickFrom: L("35 mm², comes from the fuse", "35 mm², vem do fusível") });
+    s += '<path class="s-dim" d="M10 229H420"/>';
+    s += stack(238, "neg", { title: L("NEG− · do this one last", "NEG− · este por último"), term: L("Battery terminal NEG−", "Borne NEG− da bateria"),
+      thin: L("Cable 4, yellow lug", "Cabo 4, olhal amarelo"), thinTo: L("to the 63 A breaker, terminal 3", "ao disjuntor 63 A, borne 3"),
+      thick: L("Black Felicity cable, ring", "Felicity preto, olhal"), thickFrom: L("35 mm², comes from the inverter −", "35 mm², vem do − do inversor") });
+    return '<svg viewBox="0 0 430 458" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "Order of the parts on each battery bolt" : "Ordem das peças em cada parafuso da bateria") + '">' + s + '</svg>';
+  }
+
+  /* ============ 3D ============ */
+  var V3 = null;
+  function make3D() {
+    var T3 = window.THREE;
+    if (!T3) return null;
+    var host = document.createElement("div"); host.className = "stage";
+    var renderer;
+    try { renderer = new T3.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    host.appendChild(renderer.domElement);
+    var labBox = document.createElement("div"); labBox.className = "labels"; host.appendChild(labBox);
+    var scene = new T3.Scene();
+    var camera = new T3.PerspectiveCamera(30, 1.4, 5, 4000);
+    scene.add(new T3.AmbientLight(0xffffff, 0.74));
+    var d1 = new T3.DirectionalLight(0xffffff, 0.5); d1.position.set(-160, 260, 240); scene.add(d1);
+    var d2 = new T3.DirectionalLight(0xffffff, 0.22); d2.position.set(220, 120, -220); scene.add(d2);
+    function P(x, y, z) { return new T3.Vector3(x - 40, z - 34, 18.25 - y); }
+
+    var parts = {}, ACC = new T3.Color(0x12a3aa);
+    function reg(id) { return parts[id] || (parts[id] = { meshes: [], lines: [], cable: false, state: "done" }); }
+    function box(id, x, y, z, w, d, h, color) {
+      var g = new T3.BoxGeometry(w, h, d);
+      var m = new T3.Mesh(g, new T3.MeshLambertMaterial({ color: color })); m.userData.base = new T3.Color(color);
+      var e = new T3.LineSegments(new T3.EdgesGeometry(g), new T3.LineBasicMaterial({ color: 0x2f3836, transparent: true }));
+      m.position.copy(P(x + w / 2, y + d / 2, z + h / 2)); e.position.copy(m.position);
+      scene.add(m); scene.add(e);
+      var p = reg(id); p.meshes.push(m); p.lines.push(e);
+    }
+    function ball(id, x, y, z, r, color) {
+      var m = new T3.Mesh(new T3.SphereGeometry(r, 18, 12), new T3.MeshLambertMaterial({ color: color })); m.userData.base = new T3.Color(color);
+      m.position.copy(P(x, y, z)); scene.add(m); reg(id).meshes.push(m);
+    }
+    function cable(id, pts, color, r, variant) {
+      var curve = new T3.CatmullRomCurve3(pts.map(function (p) { return P(p[0], p[1], p[2]); }), false, "catmullrom", 0.08);
+      var m = new T3.Mesh(new T3.TubeGeometry(curve, pts.length * 16, r, 8, false), new T3.MeshLambertMaterial({ color: color })); m.userData.base = new T3.Color(color);
+      m.userData.variant = variant || null; scene.add(m); var p = reg(id); p.meshes.push(m); p.cable = true;
+    }
+    var WOOD = 0xcfa772, WOOD2 = 0xe2c698, TILE = 0xf1f2ee, DARK = 0x3d4747, RED = 0xc8322b, BLK = 0x1c2423, RED2 = 0xf0a59f, BLK2 = 0x96a09e;
+    var c = G.ctrl, q = G.box, b = G.batt, iv = G.inv, f = G.fuse, o = G.old;
+
+    /* structure */
+    [[-G.tT, 0], [-G.tT, G.depth - G.tW], [G.bay, 0], [G.bay, G.depth - G.tW]].forEach(function (t) { box("struct", t[0], t[1], G.z0, G.tT, G.tW, G.z1 - G.z0, WOOD); });
+    box("struct", -G.tT, G.tW, 12.5, G.tT, G.depth - 2 * G.tW, 10, WOOD);          /* end rails */
+    box("struct", G.bay, G.tW, 12.5, G.tT, G.depth - 2 * G.tW, 10, WOOD);
+    box("struct", 0, G.depth - 5, 57, G.bay, 5, 9.5, WOOD);                          /* rail under the hinges */
+    G.lowBoards.forEach(function (s) { box("struct", 0, s[0], G.lowTop - G.lowT, G.bay, s[1], G.lowT, WOOD2); });   /* lower shelf: two boards */
+    [[-2.5, 4.75], [-2.5, G.depth - 4.75], [G.bay + 2.5, 4.75], [G.bay + 2.5, G.depth - 4.75]].forEach(function (t) { ball("struct", t[0], t[1], 3.25, 3.25, DARK); });
+    box("lid", G.lid.x, G.lid.y, G.lid.z, G.lid.w, G.lid.d, G.lid.h, WOOD);
+    /* middle shelf: 70 wide at the front, 60 at the back */
+    box("mid", 5, -0.25, G.midZ, 70, 27.25, G.midT, WOOD2);
+    box("mid", 10, 27, G.midZ, 60, 7, G.midT, WOOD2);                                 /* stops short of the back: the cables pass behind it */
+    /* left end, outside */
+    var xb = -G.tT - G.backing.t, xp = xb - G.plate.t, xs = xp - G.ctrl.strip;
+    box("backing", xb, 0, G.backing.z0, G.backing.t, G.depth, G.backing.z1 - G.backing.z0, WOOD2);
+    box("plate", xp, G.plate.y0, G.plate.z0, G.plate.t, G.plate.y1 - G.plate.y0, G.plate.z1 - G.plate.z0, TILE);
+    box("ctrl", xs - c.t, c.y0, c.z, c.t, c.w, c.h, 0xd6dcda);
+    box("ctrl", xs - c.t - 0.3, c.y0 + 3, c.z + 13, 0.3, c.w - 6, 6.5, 0x20302f);   /* screen */
+    box("box", q.x, q.y, q.z, q.w, q.d, q.h, 0xf3f3ef);
+    box("box", q.x + 0.6, q.y - 0.6, q.z + 3.4, 3.8, 0.6, 7.2, 0xffffff);              /* PV 25 A, left */
+    box("box", q.x + 5.1, q.y - 0.6, q.z + 3.4, 3.8, 0.6, 7.2, 0xffffff);              /* 63 A, right */
+    /* inside */
+    G.lowBoards.forEach(function (s) { box("tile", G.tile.x, s[0], G.tile.z, G.tile.w, s[1], G.tile.h, TILE); });    /* one strip of tile per board */
+    var by = (G.depth - b.d) / 2;
+    box("batt", b.x, b.y, b.z, b.w, b.d, b.h, 0x59636a);
+    box("batt", b.x + 12.5, b.y, b.z + b.h, 13, 10, 0.3, 0x20302f);                 /* screen, front centre */
+    box("batt", b.x + 5, b.y + 12, b.z + b.h, 28, 7, 0.5, 0xb9c1c0);                 /* heat sink */
+    box("batt", b.x + 31.2, b.y + 4.4, b.z + b.h, 2.8, 2.8, 0.6, 0xd8dedc);          /* power button, front right */
+    box("batt", b.posX - 1.3, b.termY - 1.3, b.z + b.h, 2.6, 2.6, 1.4, RED);         /* POS+, back right */
+    box("batt", b.negX - 1.3, b.termY - 1.3, b.z + b.h, 2.6, 2.6, 1.4, BLK);         /* NEG−, back left */
+    box("inv", iv.x, iv.y, iv.z, iv.w, iv.d, iv.h, 0xb9c6cc);
+    box("inv", iv.x + 2, iv.y - 0.3, iv.z + 1.5, 4.5, 0.3, 4, 0x20302f);             /* display */
+    box("inv", iv.x + 8, iv.y - 0.3, iv.z + 1.5, 4.5, 0.3, 4, 0xf3f3ef);             /* outlet */
+    box("fuse", f.x, f.y, f.z, f.w, f.d, f.h, 0xe9e2c8);
+    /* the old, separate system */
+
+    /* cables — world coordinates in cm */
+    var R6 = 0.3, R16 = 0.55, R35 = 0.9;                                              /* 6, 16 and 35 mm², drawn thicker than life */
+    var xr = xb - 1.5, pt = q.z + q.h - 2, pb = q.z + 2;                              /* run plane on the wall; pole top / bottom */
+    var xPVp = q.x + 1.5, xPVn = q.x + 3.5, xBp = q.x + 6, xBn = q.x + 8, yq = q.y + 3.5;   /* breaker poles, seen from the front: PV+, PV−, BAT+, BAT−, the same order as on the controller */
+    var yTp = c.y0 + c.w - 2.2, yTn = yTp - 2.2, yTbp = yTp - 5, yTbn = yTp - 7.2;      /* controller terminals: panel pair, battery pair (lamp pair unused) */
+    var xc = xs - c.t / 2, ty = b.termY, tz = b.z + b.h + 1.6, fy = f.y - 0.3, fz = f.z + f.h / 2;
+    /* controller -> box, drawn twice. "sep": each cable on its own path, panel pair low and battery pair high, so every one
+       can be followed (shown on every step but the last). "tied": the same four as one bundle (last step). */
+    [["c5", yTp, xPVp, RED, 44.5, 32.8], ["c6", yTn, xPVn, BLK, 46.2, 33.8], ["c1", yTbp, xBp, RED2, 48.4, 34.8], ["c3", yTbn, xBn, BLK2, 50, 35.8]].forEach(function (k, i) {
+      var y0 = k[1], xh = k[2], zr = k[4], lane = k[5], o = (1.5 - i) * 0.7, tl = 32.8 + i * 0.8;
+      cable(k[0], [[xc, y0, c.z], [xr, y0, 36.6], [xr, y0, 34.6], [-4, y0, 34.4], [1.4, y0, 34.6], [1.4, y0, zr], [1.4, lane, zr], [xh, lane, zr], [xh, lane, 55], [xh, 31.6, 55], [xh, yq, pb]], k[3], R6, "sep");
+      cable(k[0], [[xc, y0, c.z], [xr, y0, 37.4], [xr, 20.7 + o, 35.6 + o * 0.5], [-4, 20.7 + o, 34.8 + o * 0.5], [1.2, 21 + o, 34.8 + o * 0.5],
+        [1.5, 29.6, 44 + o], [3, tl, 53.4 + o * 0.3], [xh - 0.6, tl, 55], [xh, tl - 0.6, 55], [xh, 31.6, 55], [xh, yq, pb]], k[3], R6, "tied");
+    });
+    cable("c2", [[xBp, yq, pt], [xBp, 31.5, 63], [xBp, 37.6, 62.8], [xBp, 38.2, 57], [xBp + 1, 37.8, 51], [xBp + 4, 35, 46.8], [22, 33.6, 45.8], [b.posX - 4, 30.8, 45], [b.posX, ty, tz]], RED2, R6);
+    cable("c4", [[xBn, yq, pt], [xBn, 31.5, 63], [xBn, 38.6, 62.8], [xBn, 39.2, 57], [xBn + 1, 38.8, 51], [xBn + 4, 35.4, 46], [20, 32.6, 45.2], [b.negX - 2.5, 30, 44.8], [b.negX, ty, tz]], BLK2, R6);
+    cable("fP", [[b.posX, ty, tz], [b.posX, 31.5, 46], [b.posX - 0.5, 35.3, 49.5], [b.posX - 1.5, 35.3, 54], [40, 35, 55.4], [24, 34.6, 55.6], [21.8, 30.6, 56.6], [f.x + 1.6, fy - 0.4, 60], [f.x + 1.6, fy, fz]], RED, R35);
+    cable("jB", [[f.x + f.w - 1.6, fy, fz], [f.x + f.w + 2, 25.6, 62], [iv.x + 10.5, 24.4, 60], [iv.x + 10.5, iv.y + iv.d + 0.2, iv.z + 3.5]], RED, R16);
+    cable("fN", [[b.negX, ty, tz], [b.negX, 31.5, 46], [b.negX + 0.5, 35.3, 49.5], [b.negX + 1.5, 35.3, 54], [iv.x + 2, 34.4, 55.4], [iv.x + 4, 29, 55.8], [iv.x + 4, iv.y + iv.d + 0.2, iv.z + 3.5]], BLK, R35);
+    cable("pv", [[xPVp, 44, 112], [xPVp, 39.4, 68], [xPVp, 38, 63.4], [xPVp, 31.5, 63], [xPVp, yq, pt]], RED, R6);
+    cable("pv", [[xPVn, 46, 112], [xPVn, 40.4, 68], [xPVn, 38.6, 63.4], [xPVn, 31.5, 63], [xPVn, yq, pt]], BLK, R6);
+
+    /* labels */
+    var labels = [];
+    function label(id, x, y, z, txt) { var el = document.createElement("div"); el.className = "lab"; el.innerHTML = T(txt); labBox.appendChild(el); labels.push({ id: id, el: el, at: P(x, y, z) }); }
+    label("ctrl", xs - c.t, c.y0 + c.w / 2, c.z + c.h + 3.5, L("Controller", "Controlador"));
+    label("box", q.x + q.w / 2, q.y, q.z + q.h + 2.6, L("Breaker box", "Quadro DIN"));
+    label("batt", b.x + b.w / 2, b.y, b.z + 12, L("Battery", "Bateria"));
+    label("inv", iv.x + iv.w / 2, iv.y, iv.z + iv.h + 4, L("Inverter", "Inversor"));
+    label("fuse", f.x + f.w / 2, f.y, f.z + f.h + 3.4, L("MEGA fuse", "Fusível MEGA"));
+
+    /* camera: orbit around a target */
+    var VIEWS = {
+      iso:    { th: -0.62, ph: 1.14, r: 222, t: [-2, -2, 0] },
+      front:  { th: 0, ph: 1.46, r: 222, t: [-4, 0, 0] },
+      left:   { th: -1.18, ph: 1.28, r: 150, t: [-36, 12, 0] },
+      inside: { th: -0.5, ph: 0.98, r: 190, t: [-20, 0, 0] },
+      shelf:  { th: -0.32, ph: 0.82, r: 180, t: [-14, 14, 0] },
+      back:   { th: -2.62, ph: 1.02, r: 190, t: [-20, 2, 0] },
+      low:    { th: -0.42, ph: 1.36, r: 175, t: [-22, 6, 0] },
+      cables: { th: 0.95, ph: 1.0, r: 100, t: [-34, 14, -8] },                       /* from inside, looking at the left end and the back of the box */
+      cables2: { th: 2.5, ph: 1.42, r: 85, t: [-33, 12, -15] },                      /* the same cables from behind the cart, once the middle shelf hides them from inside */
+      top:    { th: -0.02, ph: 0.2, r: 245, t: [0, 0, 0] }
+    };
+    var cam = { th: -0.62, ph: 1.14, r: 222, t: [-2, -2, 0] }, opts = { lid: false, old: false }, step = 0, W = 600, H = 430, raf = 0, tween = 0;
+    function place() {
+      var s = Math.sin(cam.ph);
+      camera.position.set(cam.t[0] + cam.r * s * Math.sin(cam.th), cam.t[1] + cam.r * Math.cos(cam.ph), cam.t[2] + cam.r * s * Math.cos(cam.th));
+      camera.lookAt(cam.t[0], cam.t[1], cam.t[2]);
+    }
+    function draw() {
+      raf = 0; place(); renderer.render(scene, camera);
+      labels.forEach(function (l) {
+        var p = parts[l.id], vis = p.meshes[0].visible && p.state !== "ghost";
+        var v = l.at.clone().project(camera);
+        if (!vis || v.z > 1) { l.el.style.display = "none"; return; }
+        l.el.style.display = "";
+        l.el.className = "lab" + (p.state === "new" ? " new" : "");
+        l.el.style.transform = "translate(-50%,-50%) translate(" + ((v.x * 0.5 + 0.5) * W).toFixed(1) + "px," + ((-v.y * 0.5 + 0.5) * H).toFixed(1) + "px)";
+      });
+    }
+    function ask() { if (!raf) raf = requestAnimationFrame(draw); }
+    function goView(name, fast) {
+      if (name === "cables" && step >= AT.mid) name = "cables2";
+      var to = VIEWS[name] || VIEWS.iso, from = { th: cam.th, ph: cam.ph, r: cam.r, t: cam.t.slice() }, t0 = 0;
+      cancelAnimationFrame(tween);
+      if (fast) { cam = { th: to.th, ph: to.ph, r: to.r, t: to.t.slice() }; ask(); return; }
+      var dth = to.th - from.th; while (dth > Math.PI) dth -= 2 * Math.PI; while (dth < -Math.PI) dth += 2 * Math.PI;
+      (function tick(ts) {
+        if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 420), e = k * k * (3 - 2 * k);
+        cam.th = from.th + dth * e; cam.ph = from.ph + (to.ph - from.ph) * e; cam.r = from.r + (to.r - from.r) * e;
+        cam.t = [0, 1, 2].map(function (i) { return from.t[i] + (to.t[i] - from.t[i]) * e; });
+        draw(); if (k < 1) tween = requestAnimationFrame(tick);
+      })(performance.now());
+    }
+    function apply() {
+      Object.keys(parts).forEach(function (id) {
+        var p = parts[id], st = stateOf(id, step), show = true;
+        if (id === "lid") show = opts.lid;
+        if (id === "old") show = opts.old;
+        if (p.cable && st === "ghost") show = false;
+        p.state = st;
+        p.meshes.forEach(function (m) {
+          m.visible = show && (!m.userData.variant || m.userData.variant === (step === STEPS.length - 1 ? "tied" : "sep"));
+          var mat = m.material, base = m.userData.base;
+          mat.transparent = st === "ghost" || st === "preview"; mat.depthWrite = st !== "ghost";
+          mat.opacity = st === "ghost" ? 0.1 : st === "preview" ? 0.5 : 1;
+          if (st === "new") { mat.color.copy(base).lerp(ACC, p.cable ? 0 : 0.55); mat.emissive.copy(ACC).multiplyScalar(p.cable ? 0 : 0.22); }
+          else { mat.color.copy(base); mat.emissive.setRGB(0, 0, 0); }
+          mat.needsUpdate = true;
+        });
+        p.lines.forEach(function (e) { e.visible = show; e.material.opacity = st === "ghost" ? 0.28 : 1; e.material.color.set(st === "new" ? 0x0b5f64 : 0x2f3836); });
+      });
+      ask();
+    }
+    function size() {
+      var fig = host.parentNode && host.parentNode.parentNode, big = !!(fig && fig.classList && fig.classList.contains("big"));
+      var w = host.clientWidth || 600; W = w;
+      H = big ? Math.max(250, host.parentNode.clientHeight || 400) : Math.round(Math.max(250, Math.min(600, w * 0.74)));
+      host.style.height = big ? "100%" : H + "px"; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); ask();
+    }
+    /* pointer: one finger or mouse drag turns, pinch or wheel zooms */
+    var ptrs = {}, pinch = 0;
+    function count() { return Object.keys(ptrs).length; }
+    host.addEventListener("pointerdown", function (ev) { ptrs[ev.pointerId] = [ev.clientX, ev.clientY]; try { host.setPointerCapture(ev.pointerId); } catch (e) {} cancelAnimationFrame(tween); pinch = 0; });
+    host.addEventListener("pointermove", function (ev) {
+      var p = ptrs[ev.pointerId]; if (!p) return;
+      var dx = ev.clientX - p[0], dy = ev.clientY - p[1]; ptrs[ev.pointerId] = [ev.clientX, ev.clientY];
+      if (count() === 1) { cam.th -= dx * 0.008; cam.ph = Math.max(0.12, Math.min(1.54, cam.ph - dy * 0.008)); ask(); }
+      else if (count() === 2) { var k = Object.keys(ptrs), a = ptrs[k[0]], bq = ptrs[k[1]], d = Math.hypot(a[0] - bq[0], a[1] - bq[1]); if (pinch) { cam.r = Math.max(90, Math.min(520, cam.r * pinch / d)); ask(); } pinch = d; }
+    });
+    function up(ev) { delete ptrs[ev.pointerId]; pinch = 0; }
+    host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
+    host.addEventListener("wheel", function (ev) { ev.preventDefault(); cam.r = Math.max(90, Math.min(520, cam.r * Math.exp(ev.deltaY * 0.0012))); ask(); }, { passive: false });
+    if (window.ResizeObserver) new ResizeObserver(size).observe(host); else window.addEventListener("resize", size);
+
+    return {
+      el: host,
+      setStep: function (n, o2, fast) { step = n; opts.lid = !!o2.lid; opts.old = !!o2.old; apply(); goView(o2.cam, fast); },
+      view: function (name) { goView(name); },
+      toggle: function (k) { opts[k] = !opts[k]; apply(); return opts[k]; },
+      get: function (k) { return opts[k]; },
+      zoom: function (fz) { cam.r = Math.max(90, Math.min(520, cam.r * fz)); ask(); },
+      size: size
+    };
+  }
+
+  /* ============ STATE ============ */
+  var KEY = "solar-montagem-v2", LANG_KEY = "solar-resumo-lang";
+  var store = { done: {}, last: 0 };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.done) store = o; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  var cur = 0, N = STEPS.length, first = true, big3d = false;
+
+  /* ============ RENDER ============ */
+  function list(tag, items) { return "<" + tag + ">" + items.map(function (x) { return "<li><span>" + T(x) + "</span></li>"; }).join("") + "</" + tag + ">"; }
+  function chips(items) { return '<div class="chips">' + items.map(function (x) { return "<span>" + T(x) + "</span>"; }).join("") + "</div>"; }
+  function toolbar() {
+    var v = [["iso", "3/4"], ["front", L("Front", "Frente")], ["left", L("Left end", "Lado esquerdo")], ["back", L("Back", "Costas")], ["top", L("Top", "Cima")], ["cables", L("Cables", "Cabos")]];
+    return '<div class="tools">' + v.map(function (x) { return '<button type="button" data-view="' + x[0] + '">' + T(x[1]) + '</button>'; }).join("") +
+      '<span class="sep"></span><button type="button" data-zoom="0.85" aria-label="Zoom in">+</button><button type="button" data-zoom="1.18" aria-label="Zoom out">−</button>' +
+      '<span class="sep"></span><button type="button" data-toggle="lid" aria-pressed="' + V3.get("lid") + '">' + T(L("Lid", "Tampa")) + '</button>' +
+      '<span class="sep"></span><button type="button" class="main" data-big="1">' + (big3d ? T(L("Close", "Fechar")) : T(L("Enlarge", "Ampliar"))) + '</button>' +
+      '<span class="hint">' + T(L("drag to turn", "arraste para girar")) + '</span></div>';
+  }
+  /* photos from the real build: img/build/<f>.jpg, thumbnails in img/build/t/ */
+  var PHOTOS = [
+    { f: "2026-11-22_1120_pv-breaker-dawx-25a-polarity-diagram", d: "2026-11-22 11:20", step: 4,
+      c: L("The 25 A PV breaker and its printed diagram: ⊕ 1 and 2 ⊖ on the left pole, ⊖ 3 and 4 ⊕ on the right pole.", "O disjuntor PV de 25 A e o desenho impresso nele: ⊕ 1 e 2 ⊖ no polo esquerdo, ⊖ 3 e 4 ⊕ no polo direito.") },
+    { f: "2026-11-22_1155_battery-breaker-dawx-63a-front", d: "2026-11-22 11:55", step: 4,
+      c: L("The 63 A battery breaker: ⊕ over terminal 1 at the top left, ⊖ over terminal 3 at the top right.", "O disjuntor de 63 A da bateria: ⊕ sobre o borne 1 em cima à esquerda, ⊖ sobre o borne 3 em cima à direita.") },
+    { f: "2026-11-22_1521a_cables-2-and-4-ilhos-crimped-in-box", d: "2026-11-22 15:21", step: 6,
+      c: L("Cables 2 and 4 with their ferrules crimped, coming into the box through the upper holes.", "Cabos 2 e 4 com os ilhós crimpados, entrando no quadro pelos furos de cima.") },
+    { f: "2026-11-22_1521c_cables-2-and-4-olhais-m8-crimped", d: "2026-11-22 15:21", step: 6,
+      c: L("The battery ends of cables 2 and 4: yellow M8 lugs, with a little copper showing on the ring side.", "As pontas da bateria dos cabos 2 e 4: olhais amarelos M8, com um pouco de cobre aparecendo do lado do anel.") },
+    { f: "2026-11-22_1312_hinge-timber-box-backplate-mega-fuse-red-cables", d: "2026-11-22 13:12", step: 8,
+      c: L("The hinge timber: the back of the breaker box on the left, the MEGA fuse holder with its two red cables, the inverter on the shelf.", "O caibro das dobradiças: o fundo do quadro à esquerda, o porta-fusível MEGA com os dois cabos vermelhos, o inversor na prateleira.") },
+    { f: "2026-11-22_1339_inverter-back-cables-on-posts", d: "2026-11-22 13:39", step: 8,
+      c: L("The back of the inverter: red cable on the red post, black cable on the black post.", "A parte de trás do inversor: cabo vermelho no borne vermelho, cabo preto no borne preto.") },
+    { f: "2026-11-22_1521b_cables-2-and-4-in-63a-breaker-top-terminals", d: "2026-11-22 15:21", step: 9,
+      c: L("Cables 2 and 4 in the top terminals of the 63 A breaker: red on the left (1), black on the right (3).", "Cabos 2 e 4 nos bornes de cima do disjuntor de 63 A: vermelho à esquerda (1), preto à direita (3).") }
+  ];
+  function photoGrid(all) {
+    var h = "";
+    PHOTOS.forEach(function (p, i) {
+      if (!all && p.step !== cur) return;
+      h += '<button type="button" class="photo" data-photo="' + i + '"><img loading="lazy" src="img/build/t/' + p.f + '.jpg" alt=""><span class="cap"><span class="when">' + p.d + (all ? " · " + T(L("step " + p.step, "etapa " + p.step)) : "") + '</span>' + T(p.c) + '</span></button>';
+    });
+    return h && '<div class="photos">' + h + '</div>';
+  }
+  function showPhoto(i) {
+    var p = PHOTOS[i], el = document.getElementById("pv");
+    if (!p) return;
+    if (!el) { el = document.createElement("div"); el.id = "pv"; el.className = "pv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.addEventListener("click", hidePhoto); document.body.appendChild(el); }
+    el.innerHTML = '<img src="img/build/' + p.f + '.jpg" alt=""><div class="bar"><span><span class="when">' + p.d + '</span>' + T(p.c) + '</span><button type="button">' + T(L("Close", "Fechar")) + '</button></div>';
+    el.hidden = false; document.body.classList.add("lock");
+    el.querySelector("button").focus();
+  }
+  function hidePhoto() {
+    var el = document.getElementById("pv");
+    if (!el || el.hidden) return false;
+    el.hidden = true; el.innerHTML = "";
+    if (!big3d) document.body.classList.remove("lock");
+    return true;
+  }
+  function render() {
+    var st = STEPS[cur], h = "";
+    h += '<article class="step"><header><span class="eyebrow">' + (cur === 0 ? T(L("Before you start", "Antes de começar")) : T(L("Step " + cur + " of " + (N - 1), "Etapa " + cur + " de " + (N - 1)))) + '</span><h1>' + T(st.t) + '</h1><p class="lede">' + T(st.lede) + '</p></header>';
+    h += '<div class="cols"><div class="views">';
+    h += '<figure class="fig' + (big3d ? " big" : "") + '" id="fig3d"><div class="bigtitle">' + (cur === 0 ? "" : cur + " · ") + T(st.t) + '</div><div id="slot3d"></div><div id="tools3d"></div></figure>';
+    if (cur > 0) h += '<div class="legend"><span><i class="new"></i>' + T(L("this step", "nesta etapa")) + '</span><span><i></i>' + T(L("already in place", "já montado")) + '</span><span><i class="later"></i>' + T(L("later", "depois")) + '</span></div>';
+    h += '<div class="legend"><span><i class="g g6"></i>6 mm²</span><span><i class="g g16"></i>16 mm²</span><span><i class="g g35"></i>35 mm²</span><span><i class="g g6 pos"></i><i class="g g6 neg"></i>' + T(L("panel side", "lado do painel")) + '</span><span><i class="g g6 pos2"></i><i class="g g6 neg2"></i>' + T(L("battery side", "lado da bateria")) + '</span><span>' + T(L("cable thickness, drawn larger than life", "espessura dos cabos, desenhada maior que o real")) + '</span></div>';
+    if (st.din) h += '<figure class="fig narrow"><div class="pad">' + viewDin(cur) + '</div><figcaption>' + T(L("Inside the breaker box, seen from the front with the door open. Each cable comes in through the hole right behind its own terminal, so none of them cross: the upper holes serve the top terminals (panel on the left, battery on the right) and the lower holes serve the bottom terminals (the four cables from the controller). The small + and − on the PV breaker are the ones printed on it: they mark the direction of the current, and each pole still takes a single colour.", "Dentro do quadro DIN, visto de frente com a porta aberta. Cada cabo entra pelo furo logo atrás do seu borne, então nenhum cruza: os furos de cima servem os bornes de cima (painel à esquerda, bateria à direita) e os furos de baixo servem os bornes de baixo (os quatro cabos do controlador). Os pequenos + e − no disjuntor PV são os que vêm impressos nele: marcam o sentido da corrente, e cada polo continua levando uma cor só.")) + '</figcaption></figure>';
+    if (st.ctrlFig) h += '<figure class="fig narrow"><div class="pad">' + viewCtrl(cur) + '</div><figcaption>' + T(L("One cable at a time. The four keep the same order from the controller to the box, so they lie side by side and never cross: 5 and 6 from the panel pair to the PV breaker, 1 and 3 from the battery pair to the 63 A breaker.", "Um cabo de cada vez. Os quatro mantêm a mesma ordem do controlador até o quadro, então ficam lado a lado e nunca cruzam: 5 e 6 do par do painel até o disjuntor PV, 1 e 3 do par da bateria até o disjuntor de 63 A.")) + '</figcaption></figure>';
+    if (st.fuseFig) h += '<figure class="fig narrow"><div class="pad">' + viewFuse() + '</div><figcaption>' + T(L("The same on both studs. From the top down: nut, washer, cable lug, fuse blade, base. You put them on in the order of the numbers. Nothing goes between the lug and the fuse blade.", "Igual nos dois prisioneiros. De cima para baixo: porca, arruela, olhal do cabo, lâmina do fusível, base. Você coloca na ordem dos números. Nada vai entre o olhal e a lâmina do fusível.")) + '</figcaption></figure>';
+    if (st.boltFig) h += '<figure class="fig narrow"><div class="pad">' + viewBolt() + '</div><figcaption>' + T(L("One bolt on each battery terminal. From the battery up: the thick Felicity cable straight on the terminal, the yellow lug of the thin cable on top of it, then the bolt, which keeps its two washers. Nothing goes between the terminal and the thick cable, or between the two cables.", "Um parafuso em cada borne da bateria. Da bateria para cima: o cabo Felicity grosso direto no borne, o olhal amarelo do cabo fino por cima dele, depois o parafuso, que fica com as duas arruelas. Nada vai entre o borne e o cabo grosso, nem entre os dois cabos.")) + '</figcaption></figure>';
+    if (st.zoom) h += '<figure class="fig narrow"><div class="pad">' + viewEnd(cur) + '</div><figcaption>' + T(L("The top half of the left end, seen from outside. The controller's three pairs of terminals: panel, battery, and the lamp pair, which stays empty. Follow the marks printed on the controller.", "A metade de cima do lado esquerdo, vista de fora. Os três pares de bornes do controlador: painel, bateria, e o par da lâmpada, que fica vazio. Siga as marcas impressas no controlador.")) + '</figcaption></figure>';
+    h += '</div><div class="text">';
+    if (st.warn) h += '<div class="block warn"><p>' + T(st.warn) + '</p></div>';
+    h += '<div class="block"><h2>' + T(st.doT || L("Do", "Fazer")) + '</h2>' + list(st.ul ? "ul" : "ol", st.do) + '</div>';
+    if (st.cables) h += '<div class="block"><h2>' + T(L("Cables in this step", "Cabos desta etapa")) + '</h2><div class="cables">' + st.cables.map(function (id) { var c = CABLES[id];
+      return '<div class="cable"><span class="n ' + c.pol + '">' + c.n + '</span><div><div class="what"><i class="g g' + c.g + ' ' + c.pol + '"></i><span>' + T(c.what) + '</span></div><div class="route">' + T(c.route) + '</div><div class="ends">' + c.ends.map(function (e) { return "<span>" + T(e) + "</span>"; }).join("") + '</div></div></div>'; }).join("") + '</div></div>';
+    if (st.setup) h += '<div class="block"><h2>' + T(L("Set up", "Configurar")) + '</h2>' + st.setup.map(function (c) {
+      return '<div class="scard"><div class="mt">' + T(c.t) + '</div><ol>' + c.items.map(function (x) { return "<li>" + T(x) + "</li>"; }).join("") + '</ol></div>'; }).join("") + '</div>';
+    if (st.meter) h += '<div class="block"><h2>' + T(L("Measure with the meter", "Medir com o multímetro")) + '</h2>' + st.meter.map(function (c) {
+      var rows = [[L("Probes", "Pontas"), c.probes || PR], [L("Where", "Onde"), c.where], [L("Should show", "Deve mostrar"), c.expect], [L("If not", "Se não"), c.bad]];
+      return '<div class="mcard"><div class="mt"><span class="dial">' + T(c.dial) + '</span><span>' + T(c.t) + '</span></div><dl class="kv">' +
+        rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + T(r[0]) + "</dt><dd>" + T(r[1]) + "</dd>"; }).join("") + '</dl></div>'; }).join("") + '</div>';
+    if (st.note) h += '<div class="block note">' + st.note.map(function (x) { return "<p>" + T(x) + "</p>"; }).join("") + '</div>';
+    if (st.parts || st.tools) { h += '<div class="block"><dl class="kv">';
+      if (st.parts) h += '<dt>' + T(L("Parts", "Peças")) + '</dt><dd>' + chips(st.parts) + '</dd>';
+      if (st.tools) h += '<dt>' + T(L("Tools", "Ferramentas")) + '</dt><dd>' + chips(st.tools) + '</dd>';
+      h += '</dl></div>'; }
+    if (cur > 0 && photoGrid(false)) h += '<div class="block"><h2>' + T(L("Photos from the build", "Fotos da montagem")) + '</h2>' + photoGrid(false) + '</div>';
+    if (st.check) h += '<div class="block check"><h2>' + T(L("Check before moving on", "Conferir antes de avançar")) + '</h2>' + list("ul", st.check) +
+      '<label class="donebox"><input type="checkbox" id="done"' + (store.done[cur] ? " checked" : "") + '> ' + T(L("Step done", "Etapa concluída")) + '</label></div>';
+    if (st.toc) h += '<div class="block"><h2>' + T(L("The steps", "As etapas")) + '</h2><div class="toc">' + STEPS.slice(1).map(function (x, i) { var n = i + 1;
+      return '<a href="#e' + n + '" class="' + (store.done[n] ? "done" : "") + '"><span class="n">' + (store.done[n] ? "✓" : n) + '</span><span>' + T(x.t) + '</span></a>'; }).join("") + '</div></div>';
+    if (st.toc && photoGrid(true)) h += '<div class="block"><h2>' + T(L("Photo archive", "Arquivo de fotos")) + '</h2><p class="when">' + T(L("Your own photos of the build, by step. Tap one to enlarge it.", "As suas fotos da montagem, por etapa. Toque numa para ampliar.")) + '</p>' + photoGrid(true) + '</div>';
+    h += '</div></div></article>';
+    if (V3 && V3.el.parentNode) V3.el.parentNode.removeChild(V3.el);   /* keep the canvas alive across steps */
+    document.getElementById("app").innerHTML = h;
+    var slot = document.getElementById("slot3d");
+    if (V3) { slot.appendChild(V3.el); V3.setStep(cur, { cam: st.cam, lid: st.lid, old: st.old }, first); V3.size(); document.getElementById("tools3d").innerHTML = toolbar(); }
+    else slot.innerHTML = '<div class="stage" style="height:220px"><div class="fallback">' + T(L("The 3D view needs an internet connection the first time (it loads a drawing library) and a browser with WebGL.", "A vista 3D precisa de internet na primeira vez (ela carrega uma biblioteca de desenho) e de um navegador com WebGL.")) + '</div></div>';
+    first = false;
+    var d = document.getElementById("done");
+    if (d) d.addEventListener("change", function () { store.done[cur] = d.checked; save(); stepper(); });
+    document.getElementById("prev").disabled = cur === 0;
+    document.getElementById("next").disabled = cur === N - 1;
+    document.getElementById("count").innerHTML = cur === 0 ? T(L("layout", "planta")) : cur + " / " + (N - 1);
+    stepper();
+    if (big3d) { document.getElementById("fig3d").style.top = document.querySelector(".top").offsetHeight + "px"; if (V3) V3.size(); }
+  }
+  function stepper() {
+    var el = document.getElementById("stepper");
+    el.innerHTML = STEPS.map(function (x, i) { return '<button type="button" data-go="' + i + '" class="' + (store.done[i] ? "done" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + ' title="' + esc(x.t.pt) + '">' + (i === 0 ? "▦" : i) + '</button>'; }).join("");
+    var a = el.querySelector('[aria-current="step"]');
+    if (a && a.scrollIntoView) a.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  function go(n, push) {
+    cur = Math.max(0, Math.min(N - 1, n));
+    store.last = cur; save();
+    if (push !== false) { try { history.replaceState(null, "", "#e" + cur); } catch (e) { location.hash = "e" + cur; } }
+    render(); window.scrollTo(0, 0);
+  }
+  function setBig(on) {
+    big3d = on;
+    document.body.classList.toggle("lock", on);
+    var f = document.getElementById("fig3d"); if (f) { f.classList.toggle("big", on); f.style.top = on ? document.querySelector(".top").offsetHeight + "px" : ""; }
+    if (V3) { V3.size(); document.getElementById("tools3d").innerHTML = toolbar(); }
+  }
+  function fromHash() { var m = /^#e(\d+)$/.exec(location.hash); return m ? +m[1] : null; }
+
+  document.getElementById("app").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b || !V3) return;
+    if (b.hasAttribute("data-view")) V3.view(b.getAttribute("data-view"));
+    else if (b.hasAttribute("data-zoom")) V3.zoom(+b.getAttribute("data-zoom"));
+    else if (b.hasAttribute("data-toggle")) b.setAttribute("aria-pressed", V3.toggle(b.getAttribute("data-toggle")));
+    else if (b.hasAttribute("data-big")) setBig(!big3d);
+  });
+  document.getElementById("app").addEventListener("click", function (ev) { var b = ev.target.closest("button[data-photo]"); if (b) showPhoto(+b.getAttribute("data-photo")); });
+  document.getElementById("stepper").addEventListener("click", function (ev) { var b = ev.target.closest("button[data-go]"); if (b) go(+b.getAttribute("data-go")); });
+  document.getElementById("prev").addEventListener("click", function () { go(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { go(cur + 1); });
+  window.addEventListener("hashchange", function () { var n = fromHash(); if (n != null && n !== cur) go(n, false); });
+  document.addEventListener("keydown", function (ev) { if (ev.target && /input|textarea|select/i.test(ev.target.tagName)) return; var pv = document.getElementById("pv"); if (pv && !pv.hidden) { if (ev.key === "Escape") hidePhoto(); return; } if (ev.key === "ArrowRight") go(cur + 1); else if (ev.key === "ArrowLeft") go(cur - 1); else if (ev.key === "Escape" && big3d) setBig(false); });
+
+  function setLang(l) {
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    document.getElementById("lang-pt").setAttribute("aria-pressed", l === "pt");
+    document.getElementById("lang-en").setAttribute("aria-pressed", l === "en");
+    document.title = l === "pt" ? "Montagem do Carrinho" : "Cart Assembly";
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  }
+  document.getElementById("lang-pt").addEventListener("click", function () { setLang("pt"); });
+  document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+  var saved = null; try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+  setLang(saved === "en" ? "en" : "pt");
+
+  try { V3 = make3D(); } catch (e) { V3 = null; }
+  var h0 = fromHash();
+  go(h0 != null ? h0 : (store.last || 0), h0 == null ? false : true);
+})();
+</script>
+</body>
+</html>

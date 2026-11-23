@@ -1,0 +1,11 @@
+# private research export (shows the Google account and search URLs)
+full-conversation.pdf
+
+# Cloudflare local cache (account id and account name)
+.wrangler/
+
+# manufacturer image, not ours to republish
+mppt-mounting-system-example.webp
+
+# macOS
+.DS_Store

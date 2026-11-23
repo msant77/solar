@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alicate Amperímetro do Zero</title>
+<meta name="description" content="O alicate amperímetro Minipa ET-3200 explicado do zero, uma coisa pequena por tela. Parte 1: a primeira medição de tensão contínua, até confirmar que a bateria está desligada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one small lesson per screen. The meter drawn on the left (top on a phone), what to do on the right, fixed bar with back / next at the bottom. Same tokens as the assembly page. */
+:root {
+  --bg: #f3f5f1; --surface: #ffffff; --surface-2: #eaede7; --ink: #16201f; --ink-2: #4a5553; --muted: #7b8684;
+  --line: #d7dcd5; --line-2: #c2c9c1; --accent: #0f6e73; --accent-ink: #ffffff; --accent-soft: #d9eeee;
+  --sun: #d98a00; --sun-soft: #fbefd6; --pos: #c8322b; --neg: #16201f;
+  --ok: #0c8c0c; --ok-soft: #dff3df; --warn: #b86f00; --warn-soft: #fdefd3; --crit: #c93a3a; --crit-soft: #fae2e2;
+  --font-display: "Bricolage Grotesque", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(22,32,31,.06), 0 6px 20px -12px rgba(22,32,31,.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+    --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+    --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee;
+    --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+  --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+  --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee;
+  --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 96px max(16px, env(safe-area-inset-left, 0px));
+}
+[data-lang="pt"] .i-en { display: none !important; }
+[data-lang="en"] .i-pt { display: none !important; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2 { font-family: var(--font-display); line-height: 1.12; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); font-weight: 800; }
+h2 { font-size: 1.02rem; font-weight: 700; }
+p { margin: 0; }
+.wrap { max-width: 1080px; margin-inline: auto; }
+.eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--accent); font-weight: 500; }
+
+/* top bar + stepper */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+.top .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 50px; }
+.brand { font-family: var(--font-display); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.top .links { display: flex; align-items: center; gap: 14px; flex: none; font-size: .88rem; }
+.lang { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; background: var(--surface); }
+.lang button { font: inherit; font-size: .78rem; font-weight: 600; font-family: var(--font-mono); background: none; border: 0; color: var(--ink-2); padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.stepper { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 10px; scrollbar-width: thin; }
+.stepper button { flex: none; min-width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); font: 600 .82rem var(--font-mono); cursor: pointer; padding: 0 8px; }
+.stepper button.done { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 45%, transparent); color: var(--ink); }
+.stepper button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* lesson */
+.step { padding-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.step > header { display: grid; gap: 8px; max-width: 68ch; }
+.lede { color: var(--ink-2); font-size: 1.08rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (min-width: 900px) { .cols { grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 28px; } .views { position: sticky; top: 112px; } }
+.views { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.fig { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.fig figcaption { padding: 8px 14px 10px; border-top: 1px solid var(--line); font-size: .84rem; color: var(--ink-2); }
+.fig .pad { padding: 12px 10px 8px; }
+.fig svg { display: block; width: 100%; height: auto; max-width: 400px; margin-inline: auto; }
+.text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; font-size: 1.02rem; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 10px; }
+.block ol, .block ul { margin: 0; padding-left: 24px; display: grid; gap: 10px; }
+.block li::marker { color: var(--accent); font-weight: 600; }
+.block b { font-weight: 600; }
+.warn { border-color: color-mix(in srgb, var(--crit) 40%, transparent); border-left: 4px solid var(--crit); background: var(--crit-soft); }
+.note { border-color: color-mix(in srgb, var(--warn) 40%, transparent); border-left: 4px solid var(--warn); background: var(--warn-soft); }
+.why { background: var(--surface-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: .86rem; background: var(--surface-2); color: var(--ink-2); border-radius: 6px; padding: 3px 9px; }
+.kv { display: grid; grid-template-columns: minmax(84px, auto) 1fr; gap: 10px 14px; align-items: start; margin: 0; }
+.kv dt { padding-top: 1px; }
+.kv dd { margin: 0; }
+.block .parts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.parts li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+.parts .n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font: 600 .82rem var(--font-body); margin-top: 1px; }
+.check { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.donebox { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.donebox input { width: 22px; height: 22px; accent-color: var(--accent); }
+.key { font: 600 .84rem var(--font-mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; white-space: nowrap; background: var(--surface-2); }
+.lcd { font: 500 .98rem var(--font-mono); background: #c5cfbd; color: #1b2320; border: 1px solid #98a591; border-radius: 5px; padding: 0 7px; white-space: nowrap; letter-spacing: .04em; display: inline-block; }
+.dcg { width: .82em; height: .5em; margin-left: 1px; vertical-align: .12em; }
+.soon { color: var(--muted); }
+.tag { font: 500 .68rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; border-radius: 99px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
+.tag.ready { background: var(--ok-soft); color: var(--ink); } .tag.later { background: var(--surface-2); color: var(--muted); }
+
+/* list of lessons */
+.toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
+.toc a { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; text-decoration: none; color: var(--ink); font-size: .94rem; }
+.toc a .n { font: 600 .8rem var(--font-mono); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
+.toc a.done .n { background: var(--ok-soft); color: var(--ink); }
+
+/* practice on screen */
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opts button { font: 500 .9rem var(--font-body); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 13px; cursor: pointer; min-height: 40px; }
+.opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.optlabel { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.simsay { font-size: 1.02rem; }
+
+/* bottom bar */
+.navbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.navbar .row { max-width: 1080px; margin-inline: auto; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.navbar button { font: 600 1rem var(--font-body); border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); padding: 12px 14px; cursor: pointer; min-height: 48px; }
+.navbar button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.navbar button:disabled { opacity: .4; cursor: default; }
+.navbar .count { font-family: var(--font-mono); font-size: .82rem; color: var(--ink-2); text-align: center; white-space: nowrap; }
+
+/* drawings. The meter keeps its own colours in both themes, like a photo would; only what sits on the page surface follows the theme. */
+.m-body { fill: #333d3d; stroke: var(--line-2); stroke-width: 1.5; }
+.m-face { fill: #dfe4e0; }
+.m-blue { fill: #3f86c9; }
+.m-jaw { fill: none; stroke: #3f86c9; stroke-width: 24; }
+.m-knob { fill: #2a3232; }
+.m-bar { fill: #3c4747; }
+.m-mark { fill: #ffffff; }
+.m-tick { fill: #5a6665; }
+.m-t { font-family: var(--font-mono); font-weight: 500; fill: #232c2c; }
+.m-tb { font-family: var(--font-body); font-weight: 600; fill: #232c2c; }
+.m-arc { fill: none; stroke: #9aa5a3; stroke-linecap: round; }
+.m-arc.on { stroke: #0f6e73; }
+.m-pill { fill: #ffffff; stroke: #9aa5a3; stroke-width: 1; }
+.m-pill.on { fill: #0f6e73; stroke: #0f6e73; }
+.m-pillt { font-family: var(--font-body); font-weight: 600; fill: #232c2c; }
+.m-pillt.on { fill: #ffffff; }
+.m-on { fill: #0f6e73; }
+.m-ring { fill: none; stroke: #0f6e73; stroke-width: 2.2; }
+.m-lcd { fill: #c5cfbd; stroke: #7f8b79; stroke-width: 1.2; }
+.m-lcdt { font-family: var(--font-mono); font-weight: 500; fill: #1b2320; letter-spacing: 2px; }
+.m-hole { fill: #0e1313; }
+.m-red { fill: #c8322b; } .m-blk { fill: #1c2423; }
+.m-gdc { fill: none; stroke: #232c2c; stroke-width: 1.3; stroke-linecap: round; }
+.m-gdc.on { stroke: #ffffff; }
+.cab { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cab.pos { stroke: var(--pos); } .cab.neg { stroke: var(--neg); }
+.x-no { stroke: var(--crit); stroke-width: 3.2; stroke-linecap: round; }
+.b-line { stroke: var(--accent); stroke-width: 1.6; }
+.b-c { fill: var(--accent); }
+.b-t { font: 600 13px var(--font-body); fill: var(--accent-ink); }
+.s-t { font-family: var(--font-body); font-size: 13px; fill: var(--ink); }
+.s-t.b { font-weight: 600; }
+.s-t.sm { font-size: 11.5px; fill: var(--ink-2); }
+.s-box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+.s-metal { fill: #aab3b1; stroke: var(--ink-2); stroke-width: 1; }
+.s-probe { stroke: #8c9694; stroke-width: 3.2; stroke-linecap: round; }
+.s-dim { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+@media print { .top, .navbar { display: none; } body { padding-bottom: 0; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div class="brand"><span class="i-pt">Alicate amperímetro, do zero</span><span class="i-en">The clamp meter, from zero</span></div>
+      <div class="links">
+        <a href="solar-montagem.html"><span class="i-pt">Montagem</span><span class="i-en">Assembly</span></a>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" id="lang-pt" aria-pressed="true">PT</button>
+          <button type="button" id="lang-en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+    <nav class="stepper" id="stepper" aria-label="Lições"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<div class="navbar">
+  <div class="row">
+    <button type="button" id="prev">← <span class="i-pt">Anterior</span><span class="i-en">Back</span></button>
+    <span class="count" id="count"></span>
+    <button type="button" id="next" class="primary"><span class="i-pt">Próxima</span><span class="i-en">Next</span> →</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function L(en, pt) { return { en: en, pt: pt }; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  /* text may carry tags: it is authored here, never user input */
+  function T(x) { if (x == null) return ""; if (typeof x === "string") return x; return '<span class="i-en">' + x.en + '</span><span class="i-pt">' + x.pt + '</span>'; }
+  function Ts(x) { if (typeof x === "string") return esc(x); return '<tspan class="i-en">' + esc(x.en) + '</tspan><tspan class="i-pt">' + esc(x.pt) + '</tspan>'; }
+
+  /* the DC sign (a line over a dashed line), drawn so it never depends on a font having it */
+  var DC = '<svg class="dcg" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1.5h10M1 5.5h2.4M4.8 5.5h2.4M8.6 5.5h2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  var VDC = "V" + DC, VDC20 = '<span class="key">V' + DC + ' 20</span>';
+  function K(s) { return '<span class="key">' + s + '</span>'; }
+  function LCD(s) { return '<span class="lcd">' + s + '</span>'; }
+
+  /* ============ THE METER: Minipa ET-3200, as on its data sheet ============
+     Dial positions clockwise from OFF at the top, 20 degrees apart. The order comes from the data-sheet photo;
+     what is printed on Marco's own meter wins if it differs. */
+  var POS = ["OFF", "2000M", "20M", "2M", "200k", "20k", "2k", "200 •))", null, "200m", "20", "200", "1000", "750", "200", "20", "200", "1000"];
+  var GROUPS = [{ id: "ohm", a: 1, b: 8, tag: "Ω" }, { id: "vdc", a: 9, b: 12, tag: "V", dc: true }, { id: "vac", a: 13, b: 14, tag: "V~" }, { id: "aac", a: 15, b: 17, tag: "A~" }];
+  var P_DC200m = 9, P_DC20 = 10, P_DC200 = 11, P_DC1000 = 12;
+  function f1(n) { return (Math.round(n * 10) / 10); }
+  function at(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [f1(cx + r * Math.sin(a)), f1(cy - r * Math.cos(a))]; }
+  function arc(cx, cy, r, d0, d1) { var p = at(cx, cy, r, d0), q = at(cx, cy, r, d1); return "M" + p[0] + " " + p[1] + "A" + r + " " + r + " 0 " + (d1 - d0 > 180 ? 1 : 0) + " 1 " + q[0] + " " + q[1]; }
+  function dcMark(x, y, w, on) { return '<path class="m-gdc' + (on ? " on" : "") + '" d="M' + x + " " + y + "h" + w + "M" + x + " " + (y + 3.6) + "h" + f1(w * 0.24) + "m" + f1(w * 0.14) + " 0h" + f1(w * 0.24) + "m" + f1(w * 0.14) + " 0h" + f1(w * 0.24) + '"/>'; }
+
+  /* the dial: k = knob radius. o.idx position, o.labels numbers around it, o.group highlighted family, o.pick highlighted position */
+  function dial(cx, cy, k, o) {
+    var s = "", big = !!o.labels, rT = k * 1.2, rA = k * 1.36, rL = k * 1.55, rG = big ? k * 2.62 : k * 1.92;
+    GROUPS.forEach(function (g) {
+      var on = o.group === g.id, mid = (g.a + g.b) * 10, p = at(cx, cy, rG, mid), w = big ? 34 : 20, h = big ? 20 : 13, fs = big ? 12.5 : 8.5;
+      s += '<path class="m-arc' + (on ? " on" : "") + '" stroke-width="' + (big ? 4.5 : 3) + '" d="' + arc(cx, cy, rA, g.a * 20 - 6, g.b * 20 + 6) + '"/>';
+      s += '<rect class="m-pill' + (on ? " on" : "") + '" x="' + f1(p[0] - w / 2) + '" y="' + f1(p[1] - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + h / 2 + '"/>';
+      if (g.dc) s += '<text class="m-pillt' + (on ? " on" : "") + '" x="' + f1(p[0] - w * 0.14) + '" y="' + f1(p[1] + fs * 0.36) + '" text-anchor="end" font-size="' + fs + '">V</text>' + dcMark(f1(p[0] - w * 0.08), f1(p[1] - 2), big ? 11 : 6.5, on);
+      else s += '<text class="m-pillt' + (on ? " on" : "") + '" x="' + p[0] + '" y="' + f1(p[1] + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '">' + g.tag + '</text>';
+    });
+    for (var i = 0; i < 18; i++) {
+      var d = i * 20, t = at(cx, cy, rT, d), hit = o.pick === i;
+      s += '<circle class="' + (hit ? "m-on" : "m-tick") + '" cx="' + t[0] + '" cy="' + t[1] + '" r="' + (big ? (hit ? 4 : 2.3) : 1.5) + '"/>';
+      if (!big) continue;
+      var q = at(cx, cy, rL, d), anchor = d === 0 || d === 180 ? "middle" : d < 180 ? "start" : "end";
+      if (POS[i] === null) { s += '<path d="M' + f1(q[0] + 1) + " " + f1(q[1] - 5) + "v10l9 -5zM" + f1(q[0] + 11) + " " + f1(q[1] - 5) + 'v10" fill="#232c2c" stroke="#232c2c" stroke-width="1.4" stroke-linejoin="round"/>'; continue; }
+      s += '<text class="m-t' + (hit ? " m-on" : "") + '" x="' + q[0] + '" y="' + f1(q[1] + 3.8 + (d === 0 ? -3 : d === 180 ? 6 : 0)) + '" text-anchor="' + anchor + '" font-size="' + (hit ? 13.5 : 10.5) + '"' + (hit ? ' font-weight="600"' : "") + '>' + esc(POS[i]) + '</text>';
+    }
+    if (!big) s += '<text class="m-t" x="' + cx + '" y="' + f1(cy - k * 1.56) + '" text-anchor="middle" font-size="8">OFF</text>';
+    s += '<circle class="m-knob" cx="' + cx + '" cy="' + cy + '" r="' + k + '"/>' +
+      '<g transform="rotate(' + (o.idx * 20) + " " + cx + " " + cy + ')"><rect class="m-bar" x="' + f1(cx - k * 0.2) + '" y="' + f1(cy - k) + '" width="' + f1(k * 0.4) + '" height="' + f1(k * 2) + '" rx="' + f1(k * 0.16) + '"/>' +
+      '<rect class="m-mark" x="' + f1(cx - k * 0.05) + '" y="' + f1(cy - k * 0.94) + '" width="' + f1(k * 0.1) + '" height="' + f1(k * 0.42) + '" rx="1"/></g>';
+    return s;
+  }
+  function lcd(x, y, w, h, txt, left) {
+    var s = '<rect class="m-lcd" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5"/>';
+    if (txt != null) s += '<text class="m-lcdt" x="' + (left ? x + w * 0.14 : x + w - w * 0.08) + '" y="' + f1(y + h * 0.74) + '" text-anchor="' + (left ? "start" : "end") + '" font-size="' + f1(h * 0.66) + '">' + esc(txt) + '</text>';
+    return s;
+  }
+  function badge(n, bx, by, tx, ty) { return '<path class="b-line" d="M' + bx + " " + by + "L" + tx + " " + ty + '"/><circle class="b-c" cx="' + bx + '" cy="' + by + '" r="13"/><text class="b-t" x="' + bx + '" y="' + (by + 4.6) + '" text-anchor="middle">' + n + '</text>'; }
+  var BADGES = { jaw: [1, 312, 44, 232, 52], trig: [2, 34, 212, 70, 212], hold: [3, 326, 209, 286, 209], dial: [4, 326, 292, 268, 292], lcd: [5, 326, 448, 248, 448], jacks: [6, 326, 560, 268, 560] };
+
+  /* the whole meter, front view. o.idx dial position, o.lcd text or null, o.leads, o.noext, o.group, o.badges */
+  function meter(o) {
+    var s = '<circle class="m-jaw" cx="180" cy="92" r="62"/><path d="M180 16v28" stroke="var(--surface)" stroke-width="2.4"/>' +
+      '<rect class="m-blue" x="64" y="172" width="26" height="80" rx="9"/><rect class="m-blue" x="272" y="196" width="13" height="26" rx="4"/>' +
+      '<rect class="m-body" x="84" y="150" width="192" height="490" rx="18"/>' +
+      '<rect class="m-face" x="96" y="166" width="168" height="238" rx="8"/><text class="m-tb" x="180" y="186" text-anchor="middle" font-size="10.5">Minipa ET-3200</text>' +
+      dial(180, 296, 30, { idx: o.idx || 0, group: o.group }) +
+      lcd(116, 420, 128, 56, o.lcd) +
+      '<rect class="m-face" x="96" y="494" width="168" height="116" rx="8"/>';
+    [[124, "VΩ", "m-red"], [180, "COM", "m-blk"], [236, "EXT", "m-red"]].forEach(function (j) {
+      s += '<text class="m-tb" x="' + j[0] + '" y="524" text-anchor="middle" font-size="11">' + j[1] + '</text><circle class="' + j[2] + '" cx="' + j[0] + '" cy="560" r="14"/><circle class="m-hole" cx="' + j[0] + '" cy="560" r="6.5"/>';
+    });
+    if (o.leads) s += '<path class="cab pos" stroke-width="6" d="M124 596C124 650 96 656 78 690"/><rect class="m-red" x="115" y="548" width="18" height="52" rx="6"/>' +
+      '<path class="cab neg" stroke-width="6" d="M180 596C180 654 202 660 216 690"/><rect class="m-blk" x="171" y="548" width="18" height="52" rx="6"/>';
+    if (o.noext) s += '<path class="x-no" d="M224 548l24 24M248 548l-24 24"/><text class="m-tb" x="236" y="598" text-anchor="middle" font-size="10">' + Ts(L("empty", "vazia")) + '</text>';
+    (o.badges || []).forEach(function (id) { var b = BADGES[id]; s += badge(b[0], b[1], b[2], b[3], b[4]); });
+    return '<svg viewBox="0 0 360 692" role="img" aria-label="' + (o.alt || "Minipa ET-3200") + '">' + s + '</svg>';
+  }
+
+  /* the dial alone, large, with every number */
+  function dialBig(idx, extra) {
+    var h = extra ? 432 : 346;
+    return '<svg viewBox="0 0 360 ' + h + '" role="img" aria-label="' + esc(extra && extra.alt || "Dial") + '"><rect class="m-face" x="4" y="4" width="352" height="' + (h - 8) + '" rx="14"/>' +
+      dial(180, 172, 52, { idx: idx, labels: true, group: "vdc", pick: idx }) + (extra ? extra.svg : "") + '</svg>';
+  }
+
+  /* one probe: where the fingers go */
+  function probeFig() {
+    return '<svg viewBox="0 0 360 150" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "How to hold a probe" : "Como segurar a ponta de prova") + '">' +
+      '<path class="cab pos" stroke-width="6" d="M4 96C30 96 40 70 62 70"/><rect class="m-red" x="60" y="59" width="150" height="22" rx="9"/><rect class="m-red" x="208" y="50" width="10" height="40" rx="4"/>' +
+      '<rect class="m-red" x="218" y="64" width="62" height="12" rx="5"/><path class="s-probe" d="M280 70h46"/><path d="M326 67l12 3l-12 3z" class="s-metal"/>' +
+      '<path class="s-dim" d="M66 92h138M213 98v14M284 82h50"/>' +
+      '<text class="s-t b" x="135" y="110" text-anchor="middle">' + Ts(L("fingers here", "dedos aqui")) + '</text>' +
+      '<text class="s-t sm" x="213" y="126" text-anchor="middle">' + Ts(L("guard: fingers stay behind it", "aba: os dedos ficam atrás dela")) + '</text>' +
+      '<text class="s-t sm" x="308" y="98" text-anchor="middle">' + Ts(L("metal tip", "ponta de metal")) + '</text>' +
+      '<text class="s-t sm" x="308" y="36" text-anchor="middle">' + Ts(L("only this touches", "só isto encosta")) + '</text><path class="s-dim" d="M308 42v20"/></svg>';
+  }
+
+  /* a probe touching a point: tip at (x, y), body going up and out to one side */
+  function probe(x, y, dir, pol) {
+    return '<path class="s-probe" d="M' + x + " " + y + "l" + (dir * 22) + ' -30"/><path class="cab ' + pol + '" stroke-width="9" d="M' + (x + dir * 22) + " " + (y - 30) + "l" + (dir * 30) + ' -40"/>' +
+      '<path class="cab ' + pol + '" stroke-width="4" d="M' + (x + dir * 52) + " " + (y - 70) + "q" + (dir * 14) + " -20 " + (dir * 40) + ' -22"/>';
+  }
+
+  /* a small battery: probes the right way round, then swapped */
+  function cellFig() {
+    function row(y, swap) {
+      var s = '<rect class="s-box" x="112" y="' + y + '" width="130" height="38" rx="5"/><rect class="s-metal" x="242" y="' + (y + 12) + '" width="8" height="14" rx="2"/>' +
+        '<text class="s-t b" x="226" y="' + (y + 24) + '" text-anchor="middle">+</text><text class="s-t b" x="126" y="' + (y + 24) + '" text-anchor="middle">−</text>' +
+        '<text class="s-t sm" x="177" y="' + (y + 23) + '" text-anchor="middle">' + Ts(L("1.5 V cell", "pilha 1,5 V")) + '</text>';
+      s += probe(251, y + 19, 1, swap ? "neg" : "pos") + probe(111, y + 19, -1, swap ? "pos" : "neg");
+      s += lcd(130, y + 56, 100, 42, swap ? "-1.58" : "1.58");
+      return s;
+    }
+    return '<svg viewBox="0 0 360 436" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "Measuring a small battery, then with the probes swapped" : "Medindo uma pilha, depois com as pontas trocadas") + '">' +
+      '<text class="s-t b" x="180" y="22" text-anchor="middle">' + Ts(L("Red on +, black on −", "Vermelha no +, preta no −")) + '</text>' + row(90, false) +
+      '<text class="s-t b" x="180" y="224" text-anchor="middle">' + Ts(L("Swapped: same number, minus sign", "Trocadas: mesmo número, com sinal de menos")) + '</text>' + row(326, true) + '</svg>';
+  }
+
+  /* the Felicity seen from above, as it sits in the cart */
+  function battFig() {
+    var s = '<g transform="translate(0 34)"><text class="s-t sm" x="180" y="106" text-anchor="middle">' + Ts(L("back of the cart", "fundo do carrinho")) + '</text>' +
+      '<rect class="s-box" x="28" y="114" width="304" height="194" rx="8"/>' +
+      '<circle style="fill:var(--neg)" cx="68" cy="140" r="12"/><circle class="s-metal" cx="68" cy="140" r="5.5"/><text class="s-t b" x="68" y="170" text-anchor="middle">NEG −</text>' +
+      '<circle style="fill:var(--pos)" cx="292" cy="140" r="12"/><circle class="s-metal" cx="292" cy="140" r="5.5"/><text class="s-t b" x="292" y="170" text-anchor="middle">POS +</text>' +
+      '<rect class="m-lcd" x="146" y="262" width="68" height="30" rx="4"/><text class="s-t sm" x="180" y="254" text-anchor="middle">' + Ts(L("its screen", "tela dela")) + '</text>' +
+      '<circle class="s-metal" cx="292" cy="277" r="10"/><text class="s-t sm" x="292" y="254" text-anchor="middle">POWER</text>' +
+      '<text class="s-t sm" x="180" y="326" text-anchor="middle">' + Ts(L("front of the cart", "frente do carrinho")) + '</text>' +
+      probe(292, 135, -1, "pos") + probe(68, 135, 1, "neg") + '</g>' +
+      '<text class="s-t b" x="180" y="22" text-anchor="middle">' + Ts(L("Red on POS+, black on NEG−", "Vermelha no POS+, preta no NEG−")) + '</text>' +
+      '<text class="s-t sm" x="180" y="40" text-anchor="middle">' + Ts(L("on the metal of each bolt", "no metal de cada parafuso")) + '</text>';
+    return '<svg viewBox="0 0 360 370" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "The battery from above, with the two probes on its terminals" : "A bateria vista de cima, com as duas pontas nos bornes") + '">' + s + '</svg>';
+  }
+
+  /* ============ practice on screen: what each range shows ============ */
+  var SRC = {
+    aa:  { v: 1.58,   t: L("A small 1.5 V cell", "Uma pilha de 1,5 V") },
+    off: { v: 0,      t: L("The Felicity, switched off", "A Felicity, desligada") },
+    on:  { v: 13.28,  t: L("The Felicity, switched on", "A Felicity, ligada") },
+    rev: { v: -13.28, t: L("Felicity on, probes swapped", "Felicity ligada, pontas trocadas") }
+  };
+  var RNG = [[P_DC200m, "200m"], [P_DC20, "20"], [P_DC200, "200"], [P_DC1000, "1000"]];
+  var sim = { src: "aa", rng: P_DC20 };
+  function reading(v, rng) {
+    var neg = v < 0, a = Math.abs(v), s;
+    if (rng === P_DC200m) { if (a * 1000 > 199.9) return { over: true, txt: (neg ? "-" : "") + "1" }; s = (a * 1000).toFixed(1); while (s.length < 4) s = "0" + s; }
+    else if (rng === P_DC20) s = a.toFixed(2);
+    else if (rng === P_DC200) { s = a.toFixed(1); while (s.length < 4) s = "0" + s; }
+    else { s = String(Math.round(a)); while (s.length < 3) s = "0" + s; }
+    return { over: false, txt: (neg && a > 0 ? "-" : "") + s };
+  }
+  function simSay() {
+    var v = SRC[sim.src].v, r = reading(v, sim.rng), a = [];
+    if (r.over) a.push(L("<b>A lone 1 on the left</b> means: too big for this range. The 200m range only goes up to a fifth of a volt. Nothing broke. Turn the dial to a bigger number.", "<b>Um 1 sozinho à esquerda</b> quer dizer: grande demais para esta faixa. A faixa 200m só vai até um quinto de volt. Nada estragou. Gire o seletor para um número maior."));
+    else if (sim.rng === P_DC20) a.push(L("<b>This is the right range</b> for anything from 2 to 20 volts. You get two decimals.", "<b>Esta é a faixa certa</b> para qualquer coisa entre 2 e 20 volts. Você ganha duas casas depois da vírgula."));
+    else if (sim.rng === P_DC200) a.push(L("It works, but you lose a decimal. Use 200 only when you expect more than 20 volts, like the solar panel.", "Funciona, mas você perde uma casa. Use 200 só quando esperar mais de 20 volts, como no painel solar."));
+    else if (sim.rng === P_DC1000) a.push(L("It works, but with no decimals at all. Far too coarse for a battery.", "Funciona, mas sem casa nenhuma depois da vírgula. Grosso demais para uma bateria."));
+    else a.push(L("This range is for tiny voltages. Zero still shows as zero.", "Esta faixa é para tensões minúsculas. Zero continua aparecendo como zero."));
+    if (!r.over && v === 0) a.push(L("All zeros: there is no voltage between the two points. On the battery, that is the answer you want before you work on it.", "Tudo zero: não há tensão entre os dois pontos. Na bateria, é a resposta que você quer antes de mexer nela."));
+    if (v < 0) a.push(L("The <b>minus sign</b> only says the probes are the other way round: red is on the negative. Harmless.", "O <b>sinal de menos</b> só diz que as pontas estão ao contrário: a vermelha está no negativo. Não faz mal nenhum."));
+    return a.map(function (x) { return "<p>" + T(x) + "</p>"; }).join("");
+  }
+  function simHTML() {
+    var r = reading(SRC[sim.src].v, sim.rng);
+    var fig = dialBig(sim.rng, { alt: "Dial and screen", svg: lcd(100, 352, 160, 62, r.txt, r.over) });
+    var h = '<figure class="fig"><div class="pad">' + fig + '</div></figure>';
+    h += '<div class="block"><span class="optlabel">' + T(L("The probes are on", "As pontas estão em")) + '</span><div class="opts">' + Object.keys(SRC).map(function (k) { return '<button type="button" data-src="' + k + '" aria-pressed="' + (sim.src === k) + '">' + T(SRC[k].t) + '</button>'; }).join("") + '</div>' +
+      '<span class="optlabel">' + T(L("Dial, in the DC volts family", "Seletor, na família de tensão contínua")) + '</span><div class="opts">' + RNG.map(function (x) { return '<button type="button" data-rng="' + x[0] + '" aria-pressed="' + (sim.rng === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="simsay" aria-live="polite">' + simSay() + '</div></div>';
+    return h;
+  }
+
+  /* ============ THE LESSONS — part 1: the first measurement ============ */
+  var PARTS = [
+    [L("The first measurement: DC volts", "A primeira medição: tensão contínua"), true],
+    [L("The beep: is this cable really connected?", "O bip: este cabo está mesmo ligado?"), false],
+    [L("The inverter's outlet: AC volts", "A tomada do inversor: tensão alternada"), false],
+    [L("The solar panel: DC volts on the 200 range", "O painel solar: tensão contínua na faixa 200"), false],
+    [L("The jaw: current in a wire", "A garra: corrente num fio"), false]
+  ];
+  var STEPS = [
+    { t: L("Start here", "Comece por aqui"), nav: L("Start", "Início"),
+      lede: L("This page teaches the Minipa ET-3200 from zero, one small thing per screen. In this first part you learn a single measurement: DC volts. It is the one that tells you whether the battery is off before you work on it.", "Esta página ensina o Minipa ET-3200 do zero, uma coisa pequena por tela. Nesta primeira parte você aprende uma única medição: tensão contínua. É ela que diz se a bateria está desligada antes de você mexer nela."),
+      fig: function () { return [[meter({ idx: 0 }), L("Your meter: a clamp meter (alicate amperímetro). The drawing is simplified; what is printed on your own meter is what counts.", "O seu aparelho: um alicate amperímetro. O desenho é simplificado; o que vale é o que está impresso no seu.")]]; },
+      need: [L("the ET-3200", "o ET-3200"), L("its two probes, red and black", "as duas pontas de prova, vermelha e preta"), L("one small cell: AA or AAA, from a remote control", "uma pilha comum: AA ou AAA, de controle remoto"), L("a dry table, away from the cart", "uma mesa seca, longe do carrinho")],
+      why: [
+        L("<b>Three things, so you can relax.</b>", "<b>Três coisas, para você ficar tranquilo.</b>"),
+        L("In the volts positions the meter only looks. Almost no current goes through it, so it cannot switch anything on, switch anything off, or cause a short.", "Nas posições de tensão o aparelho só olha. Quase nenhuma corrente passa por ele, então ele não liga nada, não desliga nada e não causa curto."),
+        L("Everything in this part is 1.5 V or 13 V. Those voltages do not give a shock.", "Tudo nesta parte é 1,5 V ou 13 V. Essas tensões não dão choque."),
+        L("If the dial is in the wrong place here, you get a number that means nothing. You do not get an accident.", "Se o seletor estiver no lugar errado aqui, aparece um número sem sentido. Não acontece um acidente.")
+      ],
+      note: L("The inverter's outlet is different: 110 or 220 V does give a shock. It has its own part further on, and nothing in this part goes near it.", "A tomada do inversor é diferente: 110 ou 220 V dá choque, sim. Ela tem a sua própria parte mais adiante, e nada desta parte chega perto dela."),
+      toc: true },
+
+    { t: L("Meet the meter", "Conheça o aparelho"), nav: L("The parts", "As partes"),
+      lede: L("Six parts. Today you use three of them: the dial, the screen and the sockets.", "Seis partes. Hoje você usa três delas: o seletor, o visor e as entradas."),
+      fig: function () { return [[meter({ idx: 0, badges: ["jaw", "trig", "hold", "dial", "lcd", "jacks"] }), L("Find each number on your own meter.", "Ache cada número no seu aparelho.")]]; },
+      parts: [
+        L("<b>Jaw.</b> It closes around one wire and measures the current in it. Not used today: leave it closed.", "<b>Garra.</b> Ela abraça um fio e mede a corrente nele. Não se usa hoje: deixe fechada."),
+        L("<b>Trigger.</b> Opens the jaw.", "<b>Gatilho.</b> Abre a garra."),
+        L("<b>PEAK HOLD button</b>, on the side. It belongs to the jaw. Not used: leave it released.", "<b>Botão PEAK HOLD</b>, na lateral. Ele é da garra. Não se usa: deixe solto."),
+        L("<b>Dial.</b> The round switch. It turns the meter on and chooses what to measure.", "<b>Seletor.</b> A chave redonda. Ela liga o aparelho e escolhe o que medir."),
+        L("<b>Screen.</b> Shows the number.", "<b>Visor.</b> Mostra o número."),
+        L("<b>Three sockets</b> for the probes: VΩ, COM and EXT.", "<b>Três entradas</b> para as pontas de prova: VΩ, COM e EXT.")
+      ],
+      do: [L("Pick the meter up and find each of the six parts. Do not plug anything in yet.", "Pegue o aparelho e ache cada uma das seis partes. Não encaixe nada ainda.")],
+      done: L("I found the six parts", "Achei as seis partes") },
+
+    { t: L("On and off", "Ligar e desligar"), nav: L("On / off", "Ligar"),
+      lede: L("There is no power button. The dial is the switch.", "Não existe botão de ligar. O seletor é a chave."),
+      fig: function () { return [[meter({ idx: 17, lcd: "000", badges: ["dial", "lcd"] }), L("One click away from OFF, the screen comes on.", "A um clique do OFF, o visor acende.")]]; },
+      do: [
+        L("Leave the probes aside for now.", "Deixe as pontas de prova de lado por enquanto."),
+        L("Look at the dial. With its mark on <b>OFF</b>, at the top, the screen is blank.", "Olhe o seletor. Com a marca dele em <b>OFF</b>, em cima, o visor fica apagado."),
+        L("Turn it one click to either side. You feel each click.", "Gire um clique para qualquer lado. Dá para sentir cada clique."),
+        L("Turn it back to OFF.", "Volte para OFF.")
+      ],
+      see: [
+        L("One click away: digits on the screen. Zeros, or a lone 1 on the left. Any of these is fine: it is on.", "A um clique: números no visor. Zeros, ou um 1 sozinho à esquerda. Qualquer um serve: está ligado."),
+        L("Back on OFF: blank screen.", "De volta em OFF: visor apagado.")
+      ],
+      ifnot: [
+        L("<b>The screen stays blank:</b> the meter's own 9 V battery is flat or missing. It sits behind a cover on the back.", "<b>O visor continua apagado:</b> a bateria de 9 V do próprio aparelho acabou ou não está lá. Ela fica atrás de uma tampa nas costas."),
+        L("<b>A small battery symbol on the screen:</b> that 9 V battery is weak. Change it, because the readings stop being trustworthy.", "<b>Um desenho de bateria no visor:</b> essa bateria de 9 V está fraca. Troque, porque as leituras deixam de ser confiáveis.")
+      ],
+      why: [L("When you finish, always go back to OFF, so the 9 V battery lasts.", "Quando terminar, volte sempre para OFF, para a bateria de 9 V durar.")],
+      done: L("The screen came on and went off", "O visor acendeu e apagou") },
+
+    { t: L("The two probes", "As duas pontas de prova"), nav: L("Probes", "Pontas"),
+      lede: L("Two cables, three sockets. One socket always stays empty.", "Dois cabos, três entradas. Uma entrada fica sempre vazia."),
+      fig: function () { return [[meter({ idx: 0, leads: true, noext: true, badges: ["jacks"] }), L("Black in the middle, red on the left, nothing on the right.", "Preta no meio, vermelha na esquerda, nada na direita.")], [probeFig(), L("Hold a probe like a pen, fingers behind the guard.", "Segure a ponta como uma caneta, com os dedos atrás da aba.")]]; },
+      do: [
+        L("Meter on OFF.", "Aparelho em OFF."),
+        L("<b>Black probe</b> into the middle socket, marked <b>COM</b>. Push until it stops.", "<b>Ponta preta</b> na entrada do meio, marcada <b>COM</b>. Empurre até parar."),
+        L("<b>Red probe</b> into the left socket, marked <b>VΩ</b>. Push until it stops.", "<b>Ponta vermelha</b> na entrada da esquerda, marcada <b>VΩ</b>. Empurre até parar."),
+        L("The right socket, <b>EXT</b>, stays empty. Always. It is for an accessory you do not have.", "A entrada da direita, <b>EXT</b>, fica vazia. Sempre. Ela é para um acessório que você não tem."),
+        L("Pick up one probe in each hand, like a pen, with your fingers behind the guard. Only the metal tip touches things.", "Pegue uma ponta em cada mão, como uma caneta, com os dedos atrás da aba. Só a ponta de metal encosta nas coisas.")
+      ],
+      see: [L("Both plugs fully in, with no metal showing at the socket.", "Os dois plugues encaixados até o fim, sem metal aparecendo na entrada.")],
+      why: [
+        L("COM means common: the black probe always lives there. Red in VΩ is right for everything you will measure with the probes.", "COM quer dizer comum: a ponta preta mora sempre ali. A vermelha em VΩ serve para tudo que você vai medir com as pontas."),
+        L("Can the two tips touch each other? In the volts positions, yes. Nothing happens; the screen just shows zero.", "As duas pontas podem encostar uma na outra? Nas posições de tensão, podem. Não acontece nada; o visor só mostra zero.")
+      ],
+      done: L("Black in COM, red in VΩ, EXT empty", "Preta no COM, vermelha no VΩ, EXT vazia") },
+
+    { t: L("The dial: DC volts, 20", "O seletor: tensão contínua, 20"), nav: L("Dial", "Seletor"),
+      lede: L("The dial has four families. Today you need one position in one family.", "O seletor tem quatro famílias. Hoje você precisa de uma posição de uma família."),
+      fig: function () { return [[dialBig(P_DC20), L("The dial alone, enlarged. The family in green is DC volts; the mark points at its 20.", "O seletor sozinho, ampliado. A família em verde é a tensão contínua; a marca aponta para o 20 dela.")]]; },
+      kv: [
+        [K("A~"), L("Current, through the jaw. Not today.", "Corrente, pela garra. Hoje não.")],
+        [K("V~"), L("AC volts: wall outlets and the inverter's outlet. Not today.", "Tensão alternada: tomadas e a saída do inversor. Hoje não.")],
+        [K(VDC), L("<b>DC volts: batteries and the solar panel. This one.</b> Its sign is a straight line over a dashed line.", "<b>Tensão contínua: baterias e o painel solar. É esta.</b> O sinal dela é um traço reto sobre um traço pontilhado.")],
+        [K("Ω"), L("Resistance and the beep. A later part.", "Resistência e o bip. Uma parte mais adiante.")]
+      ],
+      why: [
+        L("The numbers inside a family are <b>ranges</b>: the biggest value that fits. On 20, the meter reads up to 19.99 volts.", "Os números dentro de uma família são <b>faixas</b>: o maior valor que cabe. No 20, o aparelho lê até 19,99 volts."),
+        L("The rule: choose the range just above what you expect. A 12 V battery sits around 13 V, so the range is 20.", "A regra: escolha a faixa logo acima do que você espera. Uma bateria de 12 V fica por volta de 13 V, então a faixa é 20.")
+      ],
+      do: [
+        L("Find the sign " + K(VDC) + " printed on your meter.", "Ache o sinal " + K(VDC) + " impresso no seu aparelho."),
+        L("Turn the dial until its mark points at the <b>20</b> next to that sign.", "Gire o seletor até a marca dele apontar para o <b>20</b> ao lado desse sinal.")
+      ],
+      see: [L("The screen shows " + LCD("0.00") + ". With the probes in the air it may flicker by a few hundredths. That is normal.", "O visor mostra " + LCD("0.00") + ". Com as pontas no ar ele pode oscilar algumas centésimas. É normal.")],
+      note: L("Careful: the dial has more than one 20, more than one 200 and more than one 1000. The one you want is the 20 of the " + VDC + " family, not the 20 of the A~ family.", "Atenção: o seletor tem mais de um 20, mais de um 200 e mais de um 1000. O que você quer é o 20 da família " + VDC + ", não o 20 da família A~."),
+      done: L("The dial is on the 20 of DC volts", "O seletor está no 20 da tensão contínua") },
+
+    { t: L("First practice: a small cell", "Primeiro treino: uma pilha"), nav: L("A cell", "Pilha"),
+      lede: L("The safest thing in the house to measure. Nothing you do here can go wrong.", "A coisa mais segura da casa para medir. Nada do que você fizer aqui pode dar errado."),
+      fig: function () { return [[cellFig(), L("The + end of a cell is the one with the small bump.", "O lado + da pilha é o que tem o biquinho.")]]; },
+      do: [
+        L("Dial on " + VDC20 + ". Black in COM, red in VΩ.", "Seletor em " + VDC20 + ". Preta no COM, vermelha no VΩ."),
+        L("Lay the cell on the table.", "Deite a pilha na mesa."),
+        L("<b>Red tip</b> on the + end, the one with the bump. <b>Black tip</b> on the − end, the flat one.", "<b>Ponta vermelha</b> no lado +, o do biquinho. <b>Ponta preta</b> no lado −, o chato."),
+        L("Press both tips firmly, hold still for two seconds, and read the screen.", "Aperte as duas pontas com firmeza, segure parado por dois segundos e leia o visor."),
+        L("Now swap the tips: red on −, black on +. Read again.", "Agora troque as pontas: vermelha no −, preta no +. Leia de novo.")
+      ],
+      kv: [
+        [LCD("1.58"), L("Between 1.50 and 1.65: a new cell.", "Entre 1,50 e 1,65: pilha nova.")],
+        [LCD("1.31"), L("Between 1.2 and 1.4: a used cell that still works.", "Entre 1,2 e 1,4: pilha usada que ainda funciona.")],
+        [LCD("-1.58"), L("The same number with a minus sign: the probes are swapped. This is how the meter tells you. Nothing is harmed.", "O mesmo número com sinal de menos: as pontas estão trocadas. É assim que o aparelho avisa. Nada estraga.")]
+      ],
+      ifnot: [
+        L("<b>It stays at 0.00:</b> a tip is not touching metal, or a plug is not fully in.", "<b>Fica em 0,00:</b> uma ponta não está encostando no metal, ou um plugue não entrou até o fim."),
+        L("<b>The digits jump around:</b> press harder and hold still.", "<b>Os números ficam pulando:</b> aperte mais e segure parado.")
+      ],
+      done: L("I read the cell both ways round", "Li a pilha dos dois jeitos") },
+
+    { t: L("Practice on the screen: the range", "Treino na tela: a faixa"), nav: L("Ranges", "Faixas"),
+      lede: L("Before the big battery, see here what each range shows. Tap the buttons and watch the screen of the drawing.", "Antes da bateria grande, veja aqui o que cada faixa mostra. Toque nos botões e observe o visor do desenho."),
+      sim: true,
+      why: [
+        L("Try every combination. Three things are worth seeing: the lone 1 on the 200m range, the zeros with the battery off, and the minus sign with the probes swapped.", "Experimente todas as combinações. Três coisas valem a pena ver: o 1 sozinho na faixa 200m, os zeros com a bateria desligada e o sinal de menos com as pontas trocadas.")
+      ],
+      done: L("I know what the lone 1, the zeros and the minus sign mean", "Sei o que significam o 1 sozinho, os zeros e o sinal de menos") },
+
+    { t: L("The real one: is the battery off?", "A de verdade: a bateria está desligada?"), nav: L("Battery", "Bateria"),
+      lede: L("The same measurement you made on the cell, now on the Felicity. This is the check you repeat every time, just before a spanner goes near its terminals.", "A mesma medição que você fez na pilha, agora na Felicity. É a conferência que você repete toda vez, logo antes de uma chave chegar perto dos bornes."),
+      fig: function () { return [[battFig(), L("The battery from above. The two terminals are along the back edge.", "A bateria vista de cima. Os dois bornes ficam na borda do fundo.")]]; },
+      warn: L("Take off rings, watch and bracelets first. A piece of metal bridging the two terminals is the one way to cause a short here. The probes cannot do it.", "Tire antes anéis, relógio e pulseiras. Um metal fazendo ponte entre os dois bornes é o único jeito de causar um curto aqui. As pontas de prova não conseguem."),
+      do: [
+        L("Dial on " + VDC20 + ". Black in COM, red in VΩ.", "Seletor em " + VDC20 + ". Preta no COM, vermelha no VΩ."),
+        L("<b>Red tip</b> on the POS+ bolt, back right. <b>Black tip</b> on the NEG− bolt, back left. On the bare metal of the bolt.", "<b>Ponta vermelha</b> no parafuso do POS+, atrás à direita. <b>Ponta preta</b> no parafuso do NEG−, atrás à esquerda. No metal do parafuso."),
+        L("Hold still for two seconds and read.", "Segure parado por dois segundos e leia.")
+      ],
+      kv: [
+        [LCD("0.00"), L("<b>Off.</b> Zero, or a few hundredths. You can work on the terminals.", "<b>Desligada.</b> Zero, ou algumas centésimas. Pode mexer nos bornes.")],
+        [LCD("13.28"), L("<b>On.</b> Anything around 13. Hold the POWER button for about 3 seconds, until the battery's own screen goes dark. Measure again.", "<b>Ligada.</b> Qualquer coisa por volta de 13. Segure o botão POWER por uns 3 segundos, até a tela da própria bateria apagar. Meça de novo.")],
+        [LCD("-13.28"), L("<b>On</b>, and the probes are swapped.", "<b>Ligada</b>, e as pontas estão trocadas.")],
+        [LCD("4.61"), L("<b>Something in between</b>, often drifting. Treat the battery as on. Check that its screen is dark, hold POWER again, measure again. If it stays, tell me the number before you continue.", "<b>Um número no meio do caminho</b>, muitas vezes mudando. Trate a bateria como ligada. Confira se a tela dela está apagada, segure POWER de novo, meça de novo. Se continuar, me diga o número antes de seguir.")]
+      ],
+      why: [
+        L("<b>See both answers once.</b> With nothing bolted to the terminals yet: press POWER to switch the battery on and measure, about 13. Hold POWER to switch it off and measure, zero. Now you have seen both, and you know the meter tells the truth.", "<b>Veja as duas respostas uma vez.</b> Ainda sem nada parafusado nos bornes: aperte POWER para ligar a bateria e meça, uns 13. Segure POWER para desligar e meça, zero. Agora você viu as duas, e sabe que o aparelho fala a verdade.")
+      ],
+      done: L("I measured the battery off and on", "Medi a bateria desligada e ligada") },
+
+    { t: L("Put it away, and the pocket card", "Guardar, e o resumo de bolso"), nav: L("Card", "Resumo"),
+      lede: L("That was the whole first measurement. Everything else on this meter is a variation of it.", "Essa foi a primeira medição inteira. Todo o resto deste aparelho é uma variação dela."),
+      fig: function () { return [[meter({ idx: 0, leads: true, noext: true }), L("Finished: dial back on OFF.", "Terminou: seletor de volta em OFF.")]]; },
+      do: [
+        L("Dial back to <b>OFF</b>.", "Seletor de volta em <b>OFF</b>."),
+        L("Coil the probe cables loosely. No tight bends near the plugs.", "Enrole os cabos das pontas sem apertar. Sem dobra fechada perto dos plugues.")
+      ],
+      kv: [
+        [L("Probes", "Pontas"), L("Black in COM, red in VΩ, EXT empty.", "Preta no COM, vermelha no VΩ, EXT vazia.")],
+        [L("Dial", "Seletor"), L(VDC20 + " for a 12 V battery.", VDC20 + " para bateria de 12 V.")],
+        [L("Touch", "Encostar"), L("Red on +, black on −, on bare metal.", "Vermelha no +, preta no −, no metal.")],
+        [LCD("0.00"), L("No voltage: the battery is off.", "Sem tensão: a bateria está desligada.")],
+        [LCD("13.28"), L("The battery is on.", "A bateria está ligada.")],
+        [LCD("-13.28"), L("Probes swapped. Harmless.", "Pontas trocadas. Não faz mal.")],
+        [LCD("1"), L("A lone 1: the range is too small. Go up one.", "Um 1 sozinho: a faixa é pequena. Suba uma.")]
+      ],
+      kvTitle: L("Pocket card", "Resumo de bolso"),
+      next: true,
+      done: L("Meter off and put away", "Aparelho desligado e guardado") }
+  ];
+
+  /* ============ page ============ */
+  var KEY = "solar-multimetro-v1", LANG_KEY = "solar-resumo-lang";
+  var store = { done: {}, last: 0 };
+  try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && raw.done) store = raw; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  var cur = 0, app = document.getElementById("app");
+  function fromHash() { var m = /^#p(\d+)$/.exec(location.hash); if (!m) return null; var n = +m[1]; return n >= 0 && n < STEPS.length ? n : null; }
+
+  function list(tag, items) { return "<" + tag + ">" + items.map(function (x) { return "<li>" + T(x) + "</li>"; }).join("") + "</" + tag + ">"; }
+  function block(cls, title, inner) { return '<section class="block' + (cls ? " " + cls : "") + '">' + (title ? "<h2>" + T(title) + "</h2>" : "") + inner + "</section>"; }
+  function kvHTML(rows) { return '<dl class="kv">' + rows.map(function (r) { return "<dt>" + T(r[0]) + "</dt><dd>" + T(r[1]) + "</dd>"; }).join("") + "</dl>"; }
+
+  function render() {
+    var st = STEPS[cur], h = '<article class="step"><header><span class="eyebrow">' + T(L("Part 1 · DC volts", "Parte 1 · tensão contínua")) + (cur ? " · " + cur + " / " + (STEPS.length - 1) : "") + '</span><h1>' + T(st.t) + '</h1><p class="lede">' + T(st.lede) + '</p></header><div class="cols"><div class="views" id="views">';
+    if (st.sim) h += '<div id="sim" style="display:grid;gap:12px">' + simHTML() + '</div>';
+    else (st.fig ? st.fig() : []).forEach(function (f) { h += '<figure class="fig"><div class="pad">' + f[0] + '</div><figcaption>' + T(f[1]) + '</figcaption></figure>'; });
+    h += '</div><div class="text">';
+    if (st.warn) h += block("warn", null, "<p>" + T(st.warn) + "</p>");
+    if (st.need) h += block("", L("You will need", "Você vai precisar"), '<div class="chips">' + st.need.map(function (x) { return "<span>" + T(x) + "</span>"; }).join("") + "</div>");
+    if (st.parts) h += block("", L("The six parts", "As seis partes"), '<ol class="parts">' + st.parts.map(function (x, i) { return '<li><span class="n">' + (i + 1) + "</span><span>" + T(x) + "</span></li>"; }).join("") + "</ol>");
+    if (st.kv && !st.do) h += block("", st.kvTitle || null, kvHTML(st.kv));
+    if (st.kv && st.do && cur === 4) h += block("", L("The four families", "As quatro famílias"), kvHTML(st.kv));
+    if (st.why && (cur === 0 || cur === 4)) h += block("why", null, st.why.map(function (x) { return "<p>" + T(x) + "</p>"; }).join(""));
+    if (st.do) h += block("", L("Do this now", "Faça agora"), list("ol", st.do));
+    if (st.see) h += block("check", L("What you should see", "O que você deve ver"), list("ul", st.see));
+    if (st.kv && st.do && cur !== 4) h += block("check", st.kvTitle || L("What the screen tells you", "O que o visor diz"), kvHTML(st.kv));
+    if (st.ifnot) h += block("", L("If it is not that", "Se não for isso"), list("ul", st.ifnot));
+    if (st.why && cur !== 0 && cur !== 4) h += block("why", null, st.why.map(function (x) { return "<p>" + T(x) + "</p>"; }).join(""));
+    if (st.note) h += block("note", null, "<p>" + T(st.note) + "</p>");
+    if (st.toc) {
+      h += block("", L("The parts of this page", "As partes desta página"), "<ol>" + PARTS.map(function (p) { return "<li" + (p[1] ? "" : ' class="soon"') + ">" + T(p[0]) + '<span class="tag ' + (p[1] ? "ready" : "later") + '">' + T(p[1] ? L("ready", "pronta") : L("later", "depois")) + "</span></li>"; }).join("") + "</ol>");
+      h += '<nav class="toc" aria-label="Lições">' + STEPS.slice(1).map(function (s, i) { return '<a href="#p' + (i + 1) + '" class="' + (store.done[i + 1] ? "done" : "") + '"><span class="n">' + (i + 1) + "</span><span>" + T(s.t) + "</span></a>"; }).join("") + "</nav>";
+    }
+    if (st.next) h += block("", L("What comes next", "O que vem depois"), "<p>" + T(L("The other parts are not written yet: the beep, the inverter's outlet, the panel and the jaw. Until then, the cart assembly page tells you at each step where this measurement is needed: ", "As outras partes ainda não estão escritas: o bip, a tomada do inversor, o painel e a garra. Até lá, a página de montagem do carrinho diz em cada etapa onde esta medição é necessária: ")) + '<a href="solar-montagem.html#e9">' + T(L("connect the battery", "ligar a bateria")) + "</a>.</p>");
+    if (st.done) h += block("check", null, '<label class="donebox"><input type="checkbox" id="donebox"' + (store.done[cur] ? " checked" : "") + "><span>" + T(st.done) + "</span></label>");
+    h += "</div></div></article>";
+    app.innerHTML = h;
+    stepper();
+    document.getElementById("prev").disabled = cur === 0;
+    document.getElementById("next").disabled = cur === STEPS.length - 1;
+    document.getElementById("count").textContent = cur + " / " + (STEPS.length - 1);
+  }
+  function stepper() {
+    document.getElementById("stepper").innerHTML = STEPS.map(function (s, i) {
+      return '<button type="button" data-go="' + i + '" class="' + (store.done[i] ? "done" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '>' + (i === 0 ? T(s.nav) : i + " · " + T(s.nav)) + "</button>";
+    }).join("");
+    var c = document.querySelector('#stepper [aria-current="step"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  function go(n, push) {
+    if (n < 0 || n >= STEPS.length) return;
+    cur = n; store.last = n; save(); render();
+    if (push !== false) { try { history.replaceState(null, "", "#p" + n); } catch (e) { location.hash = "#p" + n; } window.scrollTo(0, 0); }
+  }
+
+  app.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button") : null;
+    if (b && (b.hasAttribute("data-src") || b.hasAttribute("data-rng"))) {
+      if (b.hasAttribute("data-src")) sim.src = b.getAttribute("data-src"); else sim.rng = +b.getAttribute("data-rng");
+      document.getElementById("sim").innerHTML = simHTML(); return;
+    }
+    var a = ev.target.closest ? ev.target.closest('a[href^="#p"]') : null;
+    if (a) { ev.preventDefault(); go(+a.getAttribute("href").slice(2)); }
+  });
+  app.addEventListener("change", function (ev) { if (ev.target && ev.target.id === "donebox") { store.done[cur] = ev.target.checked; save(); stepper(); } });
+  document.getElementById("stepper").addEventListener("click", function (ev) { var b = ev.target.closest("button[data-go]"); if (b) go(+b.getAttribute("data-go")); });
+  document.getElementById("prev").addEventListener("click", function () { go(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { go(cur + 1); });
+  window.addEventListener("hashchange", function () { var n = fromHash(); if (n != null && n !== cur) go(n, false); });
+  document.addEventListener("keydown", function (ev) { if (ev.target && /input|textarea|select/i.test(ev.target.tagName)) return; if (ev.key === "ArrowRight") go(cur + 1); else if (ev.key === "ArrowLeft") go(cur - 1); });
+
+  function setLang(l) {
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    document.getElementById("lang-pt").setAttribute("aria-pressed", l === "pt");
+    document.getElementById("lang-en").setAttribute("aria-pressed", l === "en");
+    document.title = l === "pt" ? "Alicate Amperímetro do Zero" : "Clamp Meter From Zero";
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  }
+  document.getElementById("lang-pt").addEventListener("click", function () { setLang("pt"); });
+  document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+  var saved = null; try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+  setLang(saved === "en" ? "en" : "pt");
+
+  var h0 = fromHash();
+  go(h0 != null ? h0 : (store.last || 0), h0 != null);
+})();
+</script>
+</body>
+</html>

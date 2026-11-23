@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solar do Escritório no Morro</title>
+<meta name="description" content="Resumo para o instalador: equipamento comprado por modelo, o que falta, como tudo se liga e as decisões já tomadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a schematic sheet. One 1120px column, sections split by hairlines, the wiring diagram is the hero; polarity red/black is semantic, teal is the brand. */
+:root {
+  --bg: #f3f5f1;
+  --surface: #ffffff;
+  --surface-2: #eaede7;
+  --ink: #16201f;
+  --ink-2: #4a5553;
+  --muted: #7b8684;
+  --line: #d7dcd5;
+  --line-2: #c2c9c1;
+  --accent: #0f6e73;
+  --accent-ink: #ffffff;
+  --accent-soft: #d9eeee;
+  --sun: #d98a00;
+  --sun-soft: #fbefd6;
+  --pos: #c8322b;
+  --neg: #16201f;
+  --earth: #2f8a3a;
+  --ok: #0c8c0c;      --ok-soft: #dff3df;
+  --info: #2a78d6;    --info-soft: #e0ecfa;
+  --warn: #b86f00;    --warn-soft: #fdefd3;
+  --crit: #c93a3a;    --crit-soft: #fae2e2;
+  --bar: #1192a0;
+  --font-display: "Bricolage Grotesque", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(22,32,31,.06), 0 6px 20px -12px rgba(22,32,31,.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+    --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+    --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --earth: #5cc46a;
+    --ok: #22ad22; --ok-soft: #173a17; --info: #3987e5; --info-soft: #172c47; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+    --bar: #2aa5ab;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+  --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+  --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --earth: #5cc46a;
+  --ok: #22ad22; --ok-soft: #173a17; --info: #3987e5; --info-soft: #172c47; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+  --bar: #2aa5ab;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 0 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+[data-lang="pt"] .i-en { display: none !important; }
+[data-lang="en"] .i-pt { display: none !important; }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--font-mono); font-size: .92em; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 3.4rem); font-weight: 800; }
+h2 { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2rem); font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 700; }
+p { margin: 0; }
+.lede { font-size: 1.1rem; color: var(--ink-2); max-width: 62ch; }
+.eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--accent); font-weight: 500; }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+.wrap { max-width: 1120px; margin-inline: auto; }
+section { padding-block: 44px; border-top: 1px solid var(--line); }
+section > .wrap > header { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; max-width: 70ch; }
+section > .wrap > header p { color: var(--ink-2); }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: -.01em; min-width: 0; }
+.brand svg { flex: none; }
+.brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topnav { display: none; gap: 18px; font-size: .9rem; }
+.topnav a { color: var(--ink-2); text-decoration: none; }
+.topnav a:hover { color: var(--ink); }
+@media (min-width: 900px) { .topnav { display: flex; } }
+.lang { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; background: var(--surface); flex: none; }
+.lang button { font: inherit; font-size: .8rem; font-weight: 600; font-family: var(--font-mono); background: none; border: 0; color: var(--ink-2); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* hero */
+.hero { padding-block: 44px 36px; }
+.hero .wrap { display: grid; gap: 28px; }
+.hero-text { display: grid; gap: 14px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .9rem; color: var(--ink-2); }
+.hero-meta b { color: var(--ink); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; box-shadow: var(--shadow); }
+.tile .v { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; line-height: 1; color: var(--ink); }
+.tile .l { font-size: .85rem; color: var(--ink-2); }
+.tile .k { display: flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.ok { background: var(--ok); } .dot.info { background: var(--info); } .dot.warn { background: var(--warn); } .dot.crit { background: var(--crit); } .dot.acc { background: var(--bar); }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px 3px 8px; font-size: .78rem; font-weight: 600; line-height: 1.4; white-space: nowrap; border: 1px solid transparent; }
+.chip svg { width: 12px; height: 12px; }
+.chip.ok { background: var(--ok-soft); color: var(--ink); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.chip.info { background: var(--info-soft); color: var(--ink); border-color: color-mix(in srgb, var(--info) 35%, transparent); }
+.chip.warn { background: var(--warn-soft); color: var(--ink); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.chip.crit { background: var(--crit-soft); color: var(--ink); border-color: color-mix(in srgb, var(--crit) 40%, transparent); }
+.chip.ghost { background: var(--surface-2); color: var(--ink-2); }
+.chip .dot { width: 8px; height: 8px; }
+
+/* diagram */
+.figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.figure .scroll { overflow-x: auto; padding: 18px 14px 8px; }
+.figure svg { display: block; width: 100%; min-width: 980px; height: auto; }
+.figure figcaption { padding: 12px 18px 16px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+.key { display: inline-flex; align-items: center; gap: 8px; }
+.key i { display: inline-block; width: 26px; height: 0; border-top: 3px solid; }
+.key i.pos { border-color: var(--pos); } .key i.neg { border-color: var(--neg); } .key i.earth { border-color: var(--earth); border-top-style: dashed; } .key i.ac { border-color: var(--accent); }
+.figure.site svg { min-width: 0; }
+.figure.site .scroll { padding: 10px 10px 0; }
+/* svg classes */
+.s-box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+.s-box.hi { fill: var(--accent-soft); stroke: var(--accent); }
+.s-box.sun { fill: var(--sun-soft); stroke: var(--sun); }
+.s-ink { stroke: var(--ink); fill: none; stroke-width: 1.5; }
+.s-ink2 { stroke: var(--ink-2); fill: none; stroke-width: 1.2; }
+.s-fill { fill: var(--ink); }
+.s-fill2 { fill: var(--ink-2); }
+.s-pos { stroke: var(--pos); fill: none; stroke-width: 3; stroke-linecap: round; }
+.s-neg { stroke: var(--neg); fill: none; stroke-width: 3; stroke-linecap: round; }
+.s-ac { stroke: var(--accent); fill: none; stroke-width: 3; stroke-linecap: round; }
+.s-earth { stroke: var(--earth); fill: none; stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
+.s-earthf { fill: var(--earth); }
+.s-sunf { fill: var(--sun); }
+.s-accf { fill: var(--accent); }
+.s-posf { fill: var(--pos); }
+.s-t { font-family: var(--font-body); font-size: 12px; fill: var(--ink); }
+.s-t.b { font-weight: 600; font-size: 13px; }
+.s-t.m { fill: var(--ink-2); font-size: 11px; }
+.s-t.mono { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-2); }
+.s-t.pos { fill: var(--pos); font-weight: 600; }
+.s-t.earth { fill: var(--earth); }
+.s-t.sun { fill: var(--sun); font-weight: 600; }
+.s-t.acc { fill: var(--accent); font-weight: 600; }
+.s-screen { fill: var(--surface); stroke: var(--ink-2); }
+.s-ground { fill: var(--surface-2); }
+.s-dirt { fill: color-mix(in srgb, var(--sun) 18%, var(--surface-2)); }
+.s-wood { fill: color-mix(in srgb, var(--sun) 55%, var(--ink-2)); }
+.s-conc { fill: var(--line-2); }
+
+/* controller → battery close-up: two models side by side */
+.sub { display: grid; gap: 8px; max-width: 70ch; margin: 36px 0 16px; }
+.sub h3 { font-size: 1.25rem; }
+.sub p { color: var(--ink-2); }
+.models { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 900px) { .models { grid-template-columns: 1fr 1fr; } }
+.figure.model { display: flex; flex-direction: column; }
+.figure.model.pick { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.figure.model svg { min-width: 500px; }
+.figure.model .scroll { padding: 4px 10px 0; }
+.figure.model figcaption { margin-top: auto; }
+.figure.model figcaption b { color: var(--ink); font-weight: 600; }
+.mhead { padding: 16px 18px 0; display: grid; gap: 4px; }
+.mhead p { color: var(--ink-2); font-size: .9rem; }
+.cuts { list-style: none; margin: 0; padding: 6px 18px 16px; display: grid; gap: 8px; font-size: .9rem; color: var(--ink-2); }
+.cuts li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.cuts .n { width: 22px; height: 22px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; font-family: var(--font-body); font-size: .75rem; font-weight: 600; color: var(--ink); }
+.cuts .n.pos { border-color: var(--pos); } .cuts .n.neg { border-color: var(--neg); }
+.cuts .ends { display: inline-block; background: var(--surface-2); border-radius: 6px; padding: 1px 7px; font-size: .78rem; white-space: nowrap; }
+.mkey { margin-top: 14px; }
+.mkey .key { align-items: flex-start; gap: 12px; }
+.mkey .gk { flex: none; width: 34px; height: 18px; margin-top: 3px; }
+.g-tube { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
+.g-collar { fill: var(--ink-2); }
+.g-sleeve { fill: var(--sun); }
+.g-ring { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.g-badge { fill: var(--surface); stroke-width: 2; }
+.g-badge.pos { stroke: var(--pos); } .g-badge.neg { stroke: var(--neg); }
+
+/* future project: parts with photos or drawings */
+.fut-tiles { max-width: 560px; }
+.fut-tiles .tile .v { font-size: 1.7rem; white-space: nowrap; }
+.s-sig { stroke: var(--ink-2); fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.key i.sig { border-color: var(--ink-2); border-top-style: dashed; border-top-width: 2px; }
+.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.rules.fut-rules { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.pcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+.pcard .ph { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.pcard .ph img, .pcard .ph svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pcard .kind { position: absolute; left: 10px; top: 10px; font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+.pcard .body { padding: 14px 16px 16px; display: grid; gap: 6px; align-content: start; }
+.pcard .role { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.pcard h3 { font-size: 1.02rem; }
+.pcard p { font-size: .88rem; color: var(--ink-2); }
+.pcard p.note { font-size: .8rem; color: var(--muted); }
+.pcard .price { font-family: var(--font-mono); font-size: .85rem; font-weight: 500; color: var(--accent); }
+.credits { margin-top: 18px; }
+@media print { .pcard { break-inside: avoid; box-shadow: none; } }
+
+/* tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 640px; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; background: var(--surface-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .mono { white-space: nowrap; }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.kv .row { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
+.kv .row b { font-weight: 600; }
+.kv .row .val { font-family: var(--font-mono); font-weight: 500; color: var(--accent); white-space: nowrap; }
+.kv .row small { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; }
+
+/* equipment cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 10px; box-shadow: var(--shadow); align-content: start; }
+.card .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card .ic { width: 56px; height: 56px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; flex: none; color: var(--ink); }
+.card .ic svg { width: 40px; height: 40px; }
+.card .role { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.card h3 { font-size: 1.05rem; }
+.card .model { font-family: var(--font-mono); font-size: .8rem; color: var(--ink-2); }
+.specs { display: flex; flex-wrap: wrap; gap: 6px; }
+.specs span { font-family: var(--font-mono); font-size: .76rem; background: var(--surface-2); border-radius: 6px; padding: 3px 7px; color: var(--ink-2); white-space: nowrap; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .88rem; color: var(--ink-2); padding-top: 8px; border-top: 1px dashed var(--line); }
+.check svg { flex: none; width: 16px; height: 16px; margin-top: 3px; }
+.check.flag { color: var(--ink); }
+.check.flag svg { color: var(--warn); }
+.check.ok svg { color: var(--accent); }
+.aside { background: var(--surface-2); border-radius: var(--radius); padding: 14px 18px; font-size: .92rem; color: var(--ink-2); display: grid; gap: 6px; }
+.aside b { color: var(--ink); font-weight: 600; }
+
+/* missing list */
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+.group header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.group header .n { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); flex: none; }
+.group header.hot .n { background: var(--warn); color: #1a1200; }
+.group header h3 { font-size: 1rem; }
+.group header small { color: var(--muted); display: block; font-size: .8rem; font-family: var(--font-body); font-weight: 400; }
+.group ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.group li { padding: 11px 16px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.group li:first-child { border-top: 0; }
+.group li .name { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 600; font-size: .95rem; }
+.group li .qty { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); white-space: nowrap; }
+.group li .why { color: var(--ink-2); font-size: .86rem; }
+.search { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.search code { background: var(--surface-2); padding: 2px 7px; border-radius: 5px; color: var(--ink-2); user-select: all; }
+.search button { font: inherit; font-size: .74rem; font-family: var(--font-mono); background: none; border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 7px; color: var(--ink-2); cursor: pointer; }
+.search button:hover { border-color: var(--accent); color: var(--accent); }
+.tag { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+
+/* power-up stepper */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: s; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 8px; position: relative; }
+.step .n { font-family: var(--font-display); font-size: 2rem; font-weight: 800; line-height: 1; color: var(--accent); }
+.step h3 { font-size: 1rem; }
+.step p { font-size: .86rem; color: var(--ink-2); }
+.step.off { border-style: dashed; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-top: 18px; }
+.rule { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 14px; }
+.rule.crit { border-left-color: var(--crit); }
+.rule svg { flex: none; width: 22px; height: 22px; color: var(--ink-2); margin-top: 2px; }
+.rule b { display: block; font-weight: 600; margin-bottom: 2px; }
+.rule p { font-size: .86rem; color: var(--ink-2); }
+
+/* flags */
+.flags { display: grid; gap: 10px; counter-reset: f; }
+.flag { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; }
+.flag .n { font-family: var(--font-mono); font-size: .8rem; color: var(--warn); font-weight: 500; background: var(--warn-soft); border-radius: 6px; padding: 3px 7px; margin-top: 2px; }
+.flag h3 { font-size: 1rem; }
+.flag p { grid-column: 2; font-size: .9rem; color: var(--ink-2); }
+.flag p b { color: var(--ink); font-weight: 600; }
+
+/* two-col */
+.two { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+@media (min-width: 860px) { .two { grid-template-columns: 1.2fr 1fr; } }
+.list { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); }
+.list li::marker { color: var(--accent); }
+.list b { color: var(--ink); font-weight: 600; }
+
+/* chart */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 10px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.c-bar { fill: var(--bar); }
+.c-bar.ghost { fill: color-mix(in srgb, var(--bar) 35%, var(--surface)); }
+.c-base { stroke: var(--line-2); stroke-width: 1; }
+.c-grid { stroke: var(--line); stroke-width: 1; }
+.c-lab { font-family: var(--font-body); font-size: 12px; fill: var(--ink); }
+.c-val { font-family: var(--font-body); font-size: 12px; fill: var(--ink-2); font-weight: 600; }
+.c-tick { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+.loads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; margin-top: 12px; }
+.load { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: .82rem; }
+.load b { font-family: var(--font-mono); font-weight: 500; color: var(--ink-2); font-size: .78rem; white-space: nowrap; }
+
+/* decisions */
+.decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 10px; }
+.decision { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: .9rem; color: var(--ink-2); }
+.decision svg { flex: none; width: 18px; height: 18px; color: var(--accent); margin-top: 3px; }
+.decision b { color: var(--ink); font-weight: 600; }
+
+footer.foot { padding-block: 28px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; display: grid; gap: 10px; }
+footer.foot ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: .85rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 30; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media print { .top, .toast { display: none; } body { background: #fff; } section { break-inside: auto; } .card, .group, .figure { break-inside: avoid; box-shadow: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ic-panel" viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.7 9v22M25.3 9v22M4 20h32" stroke="currentColor" stroke-width="1.5"/><path d="M12 35h16M20 31v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-mppt" viewBox="0 0 40 40"><rect x="8" y="3" width="24" height="31" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="12" y="8" width="16" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="24" r="1.6" fill="currentColor"/><circle cx="20" cy="24" r="1.6" fill="currentColor"/><circle cx="26" cy="24" r="1.6" fill="currentColor"/><path d="M12 34v4M17 34v4M23 34v4M28 34v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-batt" viewBox="0 0 40 40"><rect x="3" y="12" width="31" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="34" y="17" width="3" height="7" rx="1" fill="currentColor"/><rect x="7" y="16" width="18" height="9" rx="1.5" fill="currentColor" opacity=".55"/><path d="M11 7h4M13 5v4M26 7h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="ic-inv" viewBox="0 0 40 40"><rect x="3" y="9" width="34" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="20" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 13.5v13M7.5 20h13M9.4 15.4l9.2 9.2M18.6 15.4l-9.2 9.2" stroke="currentColor" stroke-width="1.2"/><rect x="25" y="15" width="8" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M27.5 18v2M30.5 18v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="ic-breaker" viewBox="0 0 40 40"><rect x="11" y="3" width="18" height="34" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="15" y="13" width="10" height="12" rx="1.5" fill="currentColor" opacity=".6"/><path d="M20 3v-1M20 37v1M15 8h10M15 32h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="ic-fuse" viewBox="0 0 40 40"><rect x="9" y="15" width="22" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 20h7M31 20h7M14 20h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5" cy="20" r="2.4" fill="currentColor"/><circle cx="35" cy="20" r="2.4" fill="currentColor"/></symbol>
+    <symbol id="ic-cable" viewBox="0 0 40 40"><circle cx="7" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="33" cy="20" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 20c6 0 6-6 12-6s6 6 10 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-meter" viewBox="0 0 40 40"><rect x="9" y="4" width="22" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="8" width="14" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="26" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 26l3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-warn" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="ic-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="ic-cart" viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h10l2-7H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="10" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="ic-hand" viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 013 0v5M10 10V4.5a1.5 1.5 0 013 0V11M13 10.5V6a1.5 1.5 0 013 0v7M7 11l-2.2 1.4A1.5 1.5 0 005 15l3 4.5c.6.9 1.6 1.5 2.7 1.5H15a4 4 0 004-4v-4a1.5 1.5 0 00-3 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+
+<div class="top">
+  <div class="wrap">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 40 40" aria-hidden="true"><use href="#ic-sun" style="color:var(--sun)"/></svg><span><span class="i-pt">Solar do Escritório no Morro</span><span class="i-en">Hillside Office Solar</span></span></div>
+    <nav class="topnav" aria-label="Seções">
+      <a href="solar-montagem.html"><b><span class="i-pt">Montagem passo a passo</span><span class="i-en">Step-by-step assembly</span></b></a>
+      <a href="solar-multimetro.html"><span class="i-pt">Multímetro</span><span class="i-en">Meter</span></a>
+      <a href="#ligacao"><span class="i-pt">Ligação</span><span class="i-en">Wiring</span></a>
+      <a href="#equipamento"><span class="i-pt">Equipamento</span><span class="i-en">Equipment</span></a>
+      <a href="#falta"><span class="i-pt">O que falta</span><span class="i-en">Missing</span></a>
+      <a href="#ligar"><span class="i-pt">Ligar</span><span class="i-en">Power-up</span></a>
+      <a href="#decidir"><span class="i-pt">Decidir</span><span class="i-en">Decide</span></a>
+      <a href="#local"><span class="i-pt">Local</span><span class="i-en">Site</span></a>
+      <a href="#energia"><span class="i-pt">Energia</span><span class="i-en">Energy</span></a>
+      <a href="#futuro"><span class="i-pt">Futuro</span><span class="i-en">Future</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" id="lang-pt" aria-pressed="true">PT</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <span class="eyebrow"><span class="i-pt">Resumo para o instalador · 21 nov 2026</span><span class="i-en">Installer brief · 21 Nov 2026</span></span>
+      <h1><span class="i-pt">Solar do Escritório no Morro</span><span class="i-en">Hillside Office Solar</span></h1>
+      <p class="lede"><span class="i-pt">Sistema off-grid de 12 V para um escritório em casa: um painel de 630 W (já sobre os moirões na encosta, a 15 m de cabo da eletrônica), bateria de lítio de 3,6 kWh e inversor senoidal de 1000 W. Esta página mostra o que já está comprado (por modelo), o que falta, como tudo se liga e o que o instalador ainda precisa decidir.</span><span class="i-en">A 12 V off-grid system for a home office: one 630 W panel (already up on its posts on the hillside, 15 m of cable from the electronics), a 3.6 kWh lithium battery and a 1000 W pure-sine inverter. This page shows what is already bought (by model), what is missing, how it all connects and what the installer still has to decide.</span></p>
+      <div class="hero-meta">
+        <span><b><span class="i-pt">Cargas</span><span class="i-en">Loads</span></b> · MacBook Pro · Starlink Mini · Dell 27″ · Makita 18 V</span>
+        <span><b><span class="i-pt">Consumo</span><span class="i-en">Use</span></b> ≈ <span class="i-pt">1,3</span><span class="i-en">1.3</span> kWh/<span class="i-pt">dia</span><span class="i-en">day</span></span>
+        <span><b><span class="i-pt">Geração</span><span class="i-en">Yield</span></b> ≈ <span class="i-pt">2,1</span><span class="i-en">2.1</span> kWh/<span class="i-pt">dia</span><span class="i-en">day</span></span>
+        <span><b><span class="i-pt">Autonomia</span><span class="i-en">Autonomy</span></b> ≈ <span class="i-pt">2,5 dias sem sol</span><span class="i-en">2.5 days without sun</span></span>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</header>
+
+<section id="ligacao">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Esquema</span><span class="i-en">Schematic</span></span>
+      <h2><span class="i-pt">Como tudo se liga</span><span class="i-en">How it all connects</span></h2>
+      <p><span class="i-pt">Da esquerda para a direita: o painel carrega a bateria através do controlador MPPT; o inversor puxa da bateria e alimenta a mesa. O disjuntor PV e o disjuntor da bateria (CC 63 A) cortam os dois polos; o fusível MEGA fica só no cabo positivo.</span><span class="i-en">Left to right: the panel charges the battery through the MPPT controller; the inverter draws from the battery and feeds the desk. The PV breaker and the battery breaker (DC 63 A) cut both poles; the MEGA fuse sits on the positive cable only.</span></p>
+    </header>
+    <figure class="figure">
+      <div class="scroll">
+<svg viewBox="0 0 1280 420" role="img" aria-label="Diagrama de ligação: painel, disjuntor PV, controlador MPPT, disjuntor CC de 63 A bipolar, bateria, fusível MEGA, inversor e mesa do escritório">
+  <!-- category eyebrows -->
+  <text class="s-t mono" x="76" y="112" text-anchor="middle"><tspan class="i-pt">PAINEL</tspan><tspan class="i-en">PANEL</tspan></text>
+  <text class="s-t mono" x="260" y="112" text-anchor="middle"><tspan class="i-pt">PROTEÇÃO PV</tspan><tspan class="i-en">PV PROTECTION</tspan></text>
+  <text class="s-t mono" x="445" y="112" text-anchor="middle"><tspan class="i-pt">CONTROLADOR</tspan><tspan class="i-en">CONTROLLER</tspan></text>
+  <text class="s-t mono" x="745" y="112" text-anchor="middle"><tspan class="i-pt">BATERIA</tspan><tspan class="i-en">BATTERY</tspan></text>
+  <text class="s-t mono" x="1025" y="112" text-anchor="middle"><tspan class="i-pt">INVERSOR</tspan><tspan class="i-en">INVERTER</tspan></text>
+  <text class="s-t mono" x="1205" y="112" text-anchor="middle"><tspan class="i-pt">ESCRITÓRIO</tspan><tspan class="i-en">OFFICE</tspan></text>
+
+  <!-- sun -->
+  <g class="s-sunf"><circle cx="40" cy="60" r="9"/><g class="s-ink" style="stroke:var(--sun)"><path d="M40 42v-6M40 78v6M22 60h-6M58 60h6M27 47l-4-4M53 73l4 4M27 73l-4 4M53 47l4-4"/></g></g>
+
+  <!-- bus lines: + (red) and − (black) -->
+  <path class="s-pos" d="M128 190H230M290 190H370M520 190H580M630 190H680M810 190H850M900 190H960"/>
+  <path class="s-neg" d="M128 220H230M290 220H370M520 220H580M630 220H680M810 220H960"/>
+  <path class="s-ac" d="M1090 205H1150"/>
+  <path class="s-ac" d="M1138 199l8 6-8 6" stroke-linejoin="round"/>
+
+  <!-- panel -->
+  <rect class="s-box sun" x="24" y="128" width="104" height="132" rx="3"/>
+  <path class="s-ink2" d="M50 128v132M76 128v132M102 128v132M24 161h104M24 194h104M24 227h104" style="opacity:.55"/>
+  <circle class="s-posf" cx="128" cy="190" r="4.5"/><circle class="s-fill" cx="128" cy="220" r="4.5"/>
+  <text class="s-t b" x="76" y="284" text-anchor="middle">Helius 630 W bifacial</text>
+  <text class="s-t mono" x="76" y="300" text-anchor="middle">HMB132T12R-630CB</text>
+  <text class="s-t mono" x="76" y="315" text-anchor="middle"><tspan class="i-pt">Voc 48,9 V · Isc 16,3 A</tspan><tspan class="i-en">Voc 48.9 V · Isc 16.3 A</tspan></text>
+  <!-- ground -->
+  <path class="s-earth" d="M44 260V336"/>
+  <path class="s-ink" style="stroke:var(--earth);stroke-width:2.5" d="M44 336v44M30 384h28M35 391h18M40 398h8"/>
+  <text class="s-t earth" x="56" y="350"><tspan class="i-pt">haste 2,4 m</tspan><tspan class="i-en">2.4 m rod</tspan></text>
+  <text class="s-t m" x="56" y="365"><tspan class="i-pt">se a moldura for metálica</tspan><tspan class="i-en">if the frame is metal</tspan></text>
+
+  <!-- segment 1 labels -->
+  <text class="s-t mono" x="179" y="176" text-anchor="middle">6 mm² · 15 m</text>
+  <text class="s-t mono" x="179" y="240" text-anchor="middle"><tspan class="i-pt">15,6 A · MC4</tspan><tspan class="i-en">15.6 A · MC4</tspan></text>
+
+  <!-- PV breaker 2P -->
+  <rect class="s-box" x="230" y="158" width="60" height="92" rx="4"/>
+  <path class="s-ink" d="M234 190h12M246 190l20-12M268 190h18M234 220h12M246 220l20-12M268 220h18"/>
+  <circle class="s-posf" cx="230" cy="190" r="4.5"/><circle class="s-fill" cx="230" cy="220" r="4.5"/>
+  <circle class="s-posf" cx="290" cy="190" r="4.5"/><circle class="s-fill" cx="290" cy="220" r="4.5"/>
+  <text class="s-t b" x="260" y="274" text-anchor="middle"><tspan class="i-pt">Disjuntor CC</tspan><tspan class="i-en">DC breaker</tspan></text>
+  <text class="s-t mono" x="260" y="290" text-anchor="middle">2P 25 A · 1000 V</text>
+  <text class="s-t m" x="260" y="305" text-anchor="middle"><tspan class="i-pt">os dois polos</tspan><tspan class="i-en">both poles</tspan></text>
+
+  <!-- segment 2 labels -->
+  <text class="s-t mono" x="330" y="164" text-anchor="middle">6 mm²</text>
+  <text class="s-t mono" x="330" y="177" text-anchor="middle">30–50 cm</text>
+
+  <!-- controller -->
+  <rect class="s-box hi" x="370" y="120" width="150" height="150" rx="8"/>
+  <rect class="s-screen" x="400" y="136" width="90" height="40" rx="3"/>
+  <text class="s-t mono" x="445" y="161" text-anchor="middle" style="font-size:13px">MPPT 60 A</text>
+  <circle class="s-fill2" cx="410" cy="196" r="4"/><circle class="s-fill2" cx="430" cy="196" r="4"/><circle class="s-fill2" cx="450" cy="196" r="4"/><circle class="s-fill2" cx="470" cy="196" r="4"/>
+  <text class="s-t mono" x="376" y="186" style="font-size:9px">PV+</text><text class="s-t mono" x="376" y="216" style="font-size:9px">PV−</text>
+  <text class="s-t mono" x="514" y="186" text-anchor="end" style="font-size:9px">BAT+</text><text class="s-t mono" x="514" y="216" text-anchor="end" style="font-size:9px">BAT−</text>
+  <text class="s-t mono" x="445" y="256" text-anchor="middle" style="font-size:9px"><tspan class="i-pt">LOAD 6 A: nunca o inversor</tspan><tspan class="i-en">LOAD 6 A: never the inverter</tspan></text>
+  <circle class="s-posf" cx="370" cy="190" r="4.5"/><circle class="s-fill" cx="370" cy="220" r="4.5"/>
+  <circle class="s-posf" cx="520" cy="190" r="4.5"/><circle class="s-fill" cx="520" cy="220" r="4.5"/>
+  <text class="s-t b" x="445" y="294" text-anchor="middle">PowMr POW-M60-PRO</text>
+  <text class="s-t mono" x="445" y="310" text-anchor="middle">PV 20–80 V · ≤ 720 W (12 V)</text>
+  <text class="s-t m" x="445" y="325" text-anchor="middle"><tspan class="i-pt">bateria antes, PV depois</tspan><tspan class="i-en">battery first, PV after</tspan></text>
+
+  <!-- battery breaker, DC 63 A, 2 poles -->
+  <rect class="s-box" x="580" y="170" width="50" height="64" rx="4"/>
+  <path class="s-ink" d="M584 190h10M594 190l18-11M614 190h12M584 220h10M594 220l18-11M614 220h12"/>
+  <text class="s-t b" x="605" y="162" text-anchor="middle"><tspan class="i-pt">CC 63 A · 2 polos</tspan><tspan class="i-en">DC 63 A · 2 poles</tspan></text>
+  <text class="s-t mono" x="600" y="252" text-anchor="middle"><tspan class="i-pt">6 mm² · ≤ 50 cm · ~45 A</tspan><tspan class="i-en">6 mm² · ≤ 50 cm · ~45 A</tspan></text>
+
+  <!-- battery -->
+  <rect class="s-box" x="680" y="138" width="130" height="124" rx="8"/>
+  <rect class="s-ink2" x="715" y="158" width="52" height="26" rx="3"/><rect class="s-fill2" x="767" y="166" width="5" height="10" rx="1"/>
+  <rect class="s-accf" x="719" y="162" width="36" height="18" rx="2"/>
+  <text class="s-t mono" x="745" y="212" text-anchor="middle">LiFePO4 · BMS</text>
+  <text class="s-t mono" x="745" y="228" text-anchor="middle" style="font-size:9px"><tspan class="i-pt">− esq. · + dir.</tspan><tspan class="i-en">− left · + right</tspan></text>
+  <circle class="s-posf" cx="680" cy="190" r="4.5"/><circle class="s-fill" cx="680" cy="220" r="4.5"/>
+  <circle class="s-posf" cx="810" cy="190" r="4.5"/><circle class="s-fill" cx="810" cy="220" r="4.5"/>
+  <text class="s-t b" x="745" y="284" text-anchor="middle">Felicity FLA12280</text>
+  <text class="s-t mono" x="745" y="300" text-anchor="middle"><tspan class="i-pt">12,8 V · 280 Ah · 3,6 kWh</tspan><tspan class="i-en">12.8 V · 280 Ah · 3.6 kWh</tspan></text>
+  <text class="s-t m" x="745" y="315" text-anchor="middle"><tspan class="i-pt">botão, disjuntor e fusível próprios</tspan><tspan class="i-en">own switch, breaker and fuse</tspan></text>
+
+  <!-- MEGA fuse on + -->
+  <rect class="s-box" x="850" y="180" width="50" height="20" rx="10"/>
+  <path class="s-ink" d="M858 190h34"/>
+  <text class="s-t b" x="875" y="166" text-anchor="middle"><tspan class="i-pt">MEGA 100 A · só no +</tspan><tspan class="i-en">MEGA 100 A · + only</tspan></text>
+  <text class="s-t m" x="875" y="152" text-anchor="middle"><tspan class="i-pt">ao lado do quadro DIN</tspan><tspan class="i-en">beside the breaker box</tspan></text>
+  <text class="s-t mono" x="885" y="240" text-anchor="middle"><tspan class="i-pt">jumper 16 mm² 30 cm +</tspan><tspan class="i-en">16 mm² 30 cm jumper +</tspan></text>
+  <text class="s-t mono" x="885" y="254" text-anchor="middle"><tspan class="i-pt">cabos Felicity 35 mm²</tspan><tspan class="i-en">Felicity 35 mm² cables</tspan></text>
+
+  <!-- inverter -->
+  <rect class="s-box" x="960" y="138" width="130" height="124" rx="8"/>
+  <circle class="s-ink2" cx="1000" cy="200" r="22"/><circle class="s-ink2" cx="1000" cy="200" r="5"/>
+  <path class="s-ink2" d="M1000 178v44M978 200h44M984.4 184.4l31.2 31.2M1015.6 184.4l-31.2 31.2"/>
+  <rect class="s-screen" x="1040" y="185" width="30" height="30" rx="4"/><path class="s-ink2" d="M1050 196v8M1060 196v8"/>
+  <text class="s-t mono" x="1025" y="162" text-anchor="middle" style="font-size:9px"><tspan class="i-pt">senoidal pura · USB</tspan><tspan class="i-en">pure sine · USB</tspan></text>
+  <circle class="s-posf" cx="960" cy="190" r="4.5"/><circle class="s-fill" cx="960" cy="220" r="4.5"/>
+  <circle class="s-accf" cx="1090" cy="205" r="4.5"/>
+  <text class="s-t b" x="1025" y="284" text-anchor="middle">Knup KP-584 / KP-584A</text>
+  <text class="s-t mono" x="1025" y="300" text-anchor="middle"><tspan class="i-pt">1000 W · pico 2000 W</tspan><tspan class="i-en">1000 W · 2000 W peak</tspan></text>
+  <text class="s-t m" x="1025" y="315" text-anchor="middle"><tspan class="i-pt">desligado à noite</tspan><tspan class="i-en">off at night</tspan></text>
+
+  <!-- AC labels -->
+  <text class="s-t acc" x="1120" y="190" text-anchor="middle" style="font-size:11px"><tspan class="i-pt">CA 110 ou 220 V</tspan><tspan class="i-en">AC 110 or 220 V</tspan></text>
+  <text class="s-t mono" x="1120" y="226" text-anchor="middle"><tspan class="i-pt">extensão 10 A</tspan><tspan class="i-en">10 A extension</tspan></text>
+
+  <!-- desk -->
+  <rect class="s-box" x="1170" y="158" width="70" height="46" rx="3"/>
+  <rect class="s-fill2" x="1158" y="204" width="94" height="6" rx="2"/>
+  <path class="s-ink2" d="M1180 170h50M1180 180h36M1180 190h44"/>
+  <text class="s-t b" x="1205" y="284" text-anchor="middle"><tspan class="i-pt">Mesa do escritório</tspan><tspan class="i-en">Office desk</tspan></text>
+  <text class="s-t m" x="1205" y="300" text-anchor="middle">MacBook · Starlink Mini</text>
+  <text class="s-t m" x="1205" y="314" text-anchor="middle"><tspan class="i-pt">monitor · carregador</tspan><tspan class="i-en">monitor · charger</tspan></text>
+  <text class="s-t m" x="1205" y="328" text-anchor="middle"><tspan class="i-pt">extensão de 5 m</tspan><tspan class="i-en">5 m extension</tspan></text>
+</svg>
+      </div>
+      <figcaption>
+        <span class="key"><i class="pos"></i><span class="i-pt">positivo (+)</span><span class="i-en">positive (+)</span></span>
+        <span class="key"><i class="neg"></i><span class="i-pt">negativo (−)</span><span class="i-en">negative (−)</span></span>
+        <span class="key"><i class="earth"></i><span class="i-pt">aterramento</span><span class="i-en">earth</span></span>
+        <span class="key"><i class="ac"></i><span class="i-pt">corrente alternada</span><span class="i-en">alternating current</span></span>
+        <span class="muted"><span class="i-pt">Valores das fichas técnicas dos fabricantes (links no rodapé).</span><span class="i-en">Values from the manufacturers' datasheets (links in the footer).</span></span>
+      </figcaption>
+    </figure>
+    <div style="margin-top:18px" class="table-wrap">
+      <table id="cables"></table>
+    </div>
+    <div class="sub" id="modelos">
+      <span class="eyebrow"><span class="i-pt">Detalhe</span><span class="i-en">Close-up</span></span>
+      <h3><span class="i-pt">Controlador → bateria: os dois modelos, lado a lado</span><span class="i-en">Controller → battery: the two models, side by side</span></h3>
+      <p><span class="i-pt">O disjuntor da bateria fica no quadro DIN, ao lado do disjuntor PV, entre os bornes BAT do controlador e a bateria. O cabo é o mesmo nos dois modelos (solar 6 mm², do rolo de 5 m + 5 m); muda o número de pedaços e de ilhós. Cada número no desenho é um pedaço de cabo a cortar. O disjuntor que chegou é de 2 polos e já está no quadro: vale o Modelo B.</span><span class="i-en">The battery breaker sits in the DIN box, next to the PV breaker, between the controller's BAT terminals and the battery. The cable is the same in both models (6 mm² solar, from the 5 m + 5 m roll); what changes is the number of pieces and ferrules. Each number on the drawing is one piece of cable to cut. The breaker that arrived has 2 poles and is already in the box: follow Model B.</span></p>
+    </div>
+    <div class="models">
+      <figure class="figure model">
+        <div class="mhead"><span class="tag"><span class="i-pt">Modelo A · reserva</span><span class="i-en">Model A · fallback</span></span><h3><span class="i-pt">Disjuntor de 1 polo</span><span class="i-en">1-pole breaker</span></h3><p><span class="i-pt">Só se o Fame 60 A, que ficou de reserva, precisar voltar ao lugar do CC 63 A.</span><span class="i-en">Only if the Fame 60 A, now the spare, ever has to take the place of the DC 63 A.</span></p></div>
+        <div class="scroll">
+<svg viewBox="0 0 560 292" role="img" aria-label="Modelo A: disjuntor de 1 polo no cabo positivo entre o controlador e a bateria; o cabo negativo vai direto">
+  <text class="s-t mono" x="71" y="40" text-anchor="middle"><tspan class="i-pt">CONTROLADOR</tspan><tspan class="i-en">CONTROLLER</tspan></text>
+  <text class="s-t mono" x="276" y="40" text-anchor="middle"><tspan class="i-pt">QUADRO DIN</tspan><tspan class="i-en">DIN BOX</tspan></text>
+  <text class="s-t mono" x="487" y="40" text-anchor="middle"><tspan class="i-pt">BATERIA</tspan><tspan class="i-en">BATTERY</tspan></text>
+  <path class="s-pos" d="M126 130H252M300 130H430"/>
+  <path class="s-neg" d="M126 220H430"/>
+  <rect class="s-box hi" x="16" y="54" width="110" height="214" rx="8"/>
+  <text class="s-t b" x="71" y="84" text-anchor="middle">PowMr</text>
+  <text class="s-t mono" x="71" y="100" text-anchor="middle">MPPT 60 A</text>
+  <text class="s-t mono" x="116" y="134" text-anchor="end" style="font-size:10px">BAT+</text>
+  <text class="s-t mono" x="116" y="224" text-anchor="end" style="font-size:10px">BAT−</text>
+  <text class="s-t m" x="71" y="252" text-anchor="middle" style="font-size:10px"><tspan class="i-pt">bornes de aperto</tspan><tspan class="i-en">clamp terminals</tspan></text>
+  <circle class="s-posf" cx="126" cy="130" r="4.5"/><circle class="s-fill" cx="126" cy="220" r="4.5"/>
+  <rect class="s-box" x="430" y="54" width="114" height="214" rx="8"/>
+  <text class="s-t b" x="487" y="84" text-anchor="middle">Felicity</text>
+  <text class="s-t mono" x="487" y="100" text-anchor="middle"><tspan class="i-pt">12,8 V · 280 Ah</tspan><tspan class="i-en">12.8 V · 280 Ah</tspan></text>
+  <text class="s-t pos" x="444" y="134" style="font-size:13px">+</text>
+  <text class="s-t b" x="444" y="224">−</text>
+  <text class="s-t m" x="487" y="252" text-anchor="middle" style="font-size:10px"><tspan class="i-pt">bornes M8</tspan><tspan class="i-en">M8 studs</tspan></text>
+  <text class="s-t b" x="276" y="92" text-anchor="middle"><tspan class="i-pt">Disjuntor de 1 polo</tspan><tspan class="i-en">1-pole breaker</tspan></text>
+  <rect class="s-box" x="252" y="108" width="48" height="44" rx="4"/>
+  <path class="s-ink" d="M256 130h10M266 130l18-11M286 130h10"/>
+  <text class="s-t mono" x="276" y="170" text-anchor="middle">Fame 60 A</text>
+  <text class="s-t m" x="276" y="185" text-anchor="middle"><tspan class="i-pt">corta só o +</tspan><tspan class="i-en">cuts + only</tspan></text>
+  <text class="s-t m" x="276" y="262" text-anchor="middle"><tspan class="i-pt">o − vai direto,</tspan><tspan class="i-en">the − goes straight,</tspan></text>
+  <text class="s-t m" x="276" y="277" text-anchor="middle"><tspan class="i-pt">por fora do quadro</tspan><tspan class="i-en">outside the box</tspan></text>
+  <rect class="g-collar" x="138" y="124.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="128" y="127.5" width="10" height="5"/>
+  <text class="s-t m" x="130" y="112"><tspan class="i-pt">ilhós*</tspan><tspan class="i-en">ferrule*</tspan></text>
+  <rect class="g-collar" x="232" y="124.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="240" y="127.5" width="10" height="5"/>
+  <text class="s-t m" x="248" y="112" text-anchor="end"><tspan class="i-pt">ilhós</tspan><tspan class="i-en">ferrule</tspan></text>
+  <rect class="g-collar" x="312" y="124.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="302" y="127.5" width="10" height="5"/>
+  <text class="s-t m" x="304" y="112"><tspan class="i-pt">ilhós</tspan><tspan class="i-en">ferrule</tspan></text>
+  <rect class="g-sleeve" x="407" y="125.5" width="15" height="9" rx="2"/><circle class="g-ring" cx="430" cy="130" r="7.5"/><circle class="s-fill2" cx="430" cy="130" r="3"/>
+  <text class="s-t m" x="420" y="112" text-anchor="end"><tspan class="i-pt">olhal M8</tspan><tspan class="i-en">M8 lug</tspan></text>
+  <circle class="g-badge pos" cx="189" cy="130" r="9"/><text class="s-t b" x="189" y="134" text-anchor="middle" style="font-size:11px">1</text>
+  <circle class="g-badge pos" cx="365" cy="130" r="9"/><text class="s-t b" x="365" y="134" text-anchor="middle" style="font-size:11px">2</text>
+  <rect class="g-collar" x="138" y="214.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="128" y="217.5" width="10" height="5"/>
+  <text class="s-t m" x="130" y="242"><tspan class="i-pt">ilhós*</tspan><tspan class="i-en">ferrule*</tspan></text>
+  <rect class="g-sleeve" x="407" y="215.5" width="15" height="9" rx="2"/><circle class="g-ring" cx="430" cy="220" r="7.5"/><circle class="s-fill2" cx="430" cy="220" r="3"/>
+  <text class="s-t m" x="420" y="242" text-anchor="end"><tspan class="i-pt">olhal M8</tspan><tspan class="i-en">M8 lug</tspan></text>
+  <circle class="g-badge neg" cx="189" cy="220" r="9"/><text class="s-t b" x="189" y="224" text-anchor="middle" style="font-size:11px">3</text>
+</svg>
+        </div>
+        <ul class="cuts">
+          <li><span class="n pos">1</span><span><span class="i-pt">Vermelho: controlador BAT+ → disjuntor.</span><span class="i-en">Red: controller BAT+ → breaker.</span> <span class="mono ends"><span class="i-pt">ilhós* + ilhós</span><span class="i-en">ferrule* + ferrule</span></span></span></li>
+          <li><span class="n pos">2</span><span><span class="i-pt">Vermelho: disjuntor → bateria +.</span><span class="i-en">Red: breaker → battery +.</span> <span class="mono ends"><span class="i-pt">ilhós + olhal M8</span><span class="i-en">ferrule + M8 lug</span></span></span></li>
+          <li><span class="n neg">3</span><span><span class="i-pt">Preto: controlador BAT− → bateria −, peça única.</span><span class="i-en">Black: controller BAT− → battery −, one piece.</span> <span class="mono ends"><span class="i-pt">ilhós* + olhal M8</span><span class="i-en">ferrule* + M8 lug</span></span></span></li>
+        </ul>
+        <figcaption><span class="i-pt"><b>3 pedaços</b> de cabo 6 mm² · <b>4 ilhós</b> · <b>2 olhais M8</b></span><span class="i-en"><b>3 pieces</b> of 6 mm² cable · <b>4 ferrules</b> · <b>2 M8 lugs</b></span></figcaption>
+      </figure>
+      <figure class="figure model pick">
+        <div class="mhead"><span class="tag"><span class="i-pt">Modelo B · seguir este</span><span class="i-en">Model B · follow this one</span></span><h3><span class="i-pt">Disjuntor CC 63 A de 2 polos</span><span class="i-en">2-pole DC 63 A breaker</span></h3><p><span class="i-pt">O disjuntor que chegou e já está no quadro, ao lado do disjuntor PV. Um polo para o vermelho, outro para o preto.</span><span class="i-en">The breaker that arrived and is already in the box, next to the PV breaker. One pole for the red, one for the black.</span></p></div>
+        <div class="scroll">
+<svg viewBox="0 0 560 292" role="img" aria-label="Modelo B: disjuntor CC de 2 polos entre o controlador e a bateria, cortando o cabo positivo e o negativo">
+  <text class="s-t mono" x="71" y="40" text-anchor="middle"><tspan class="i-pt">CONTROLADOR</tspan><tspan class="i-en">CONTROLLER</tspan></text>
+  <text class="s-t mono" x="276" y="40" text-anchor="middle"><tspan class="i-pt">QUADRO DIN</tspan><tspan class="i-en">DIN BOX</tspan></text>
+  <text class="s-t mono" x="487" y="40" text-anchor="middle"><tspan class="i-pt">BATERIA</tspan><tspan class="i-en">BATTERY</tspan></text>
+  <path class="s-pos" d="M126 130H252M300 130H430"/>
+  <path class="s-neg" d="M126 220H252M300 220H430"/>
+  <rect class="s-box hi" x="16" y="54" width="110" height="214" rx="8"/>
+  <text class="s-t b" x="71" y="84" text-anchor="middle">PowMr</text>
+  <text class="s-t mono" x="71" y="100" text-anchor="middle">MPPT 60 A</text>
+  <text class="s-t mono" x="116" y="134" text-anchor="end" style="font-size:10px">BAT+</text>
+  <text class="s-t mono" x="116" y="224" text-anchor="end" style="font-size:10px">BAT−</text>
+  <text class="s-t m" x="71" y="252" text-anchor="middle" style="font-size:10px"><tspan class="i-pt">bornes de aperto</tspan><tspan class="i-en">clamp terminals</tspan></text>
+  <circle class="s-posf" cx="126" cy="130" r="4.5"/><circle class="s-fill" cx="126" cy="220" r="4.5"/>
+  <rect class="s-box" x="430" y="54" width="114" height="214" rx="8"/>
+  <text class="s-t b" x="487" y="84" text-anchor="middle">Felicity</text>
+  <text class="s-t mono" x="487" y="100" text-anchor="middle"><tspan class="i-pt">12,8 V · 280 Ah</tspan><tspan class="i-en">12.8 V · 280 Ah</tspan></text>
+  <text class="s-t pos" x="444" y="134" style="font-size:13px">+</text>
+  <text class="s-t b" x="444" y="224">−</text>
+  <text class="s-t m" x="487" y="252" text-anchor="middle" style="font-size:10px"><tspan class="i-pt">bornes M8</tspan><tspan class="i-en">M8 studs</tspan></text>
+  <text class="s-t b" x="276" y="92" text-anchor="middle"><tspan class="i-pt">Disjuntor CC 2 polos</tspan><tspan class="i-en">2-pole DC breaker</tspan></text>
+  <rect class="s-box" x="252" y="108" width="48" height="134" rx="4"/>
+  <path class="s-ink" d="M256 130h10M266 130l18-11M286 130h10M256 220h10M266 220l18-11M286 220h10"/>
+  <path class="s-ink2" stroke-dasharray="3 3" d="M276 126V213"/>
+  <text class="s-t mono" x="276" y="262" text-anchor="middle"><tspan class="i-pt">CC 63 A · DIN</tspan><tspan class="i-en">DC 63 A · DIN</tspan></text>
+  <text class="s-t m" x="276" y="277" text-anchor="middle"><tspan class="i-pt">corta + e −</tspan><tspan class="i-en">cuts + and −</tspan></text>
+  <rect class="g-collar" x="138" y="124.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="128" y="127.5" width="10" height="5"/>
+  <text class="s-t m" x="130" y="112"><tspan class="i-pt">ilhós*</tspan><tspan class="i-en">ferrule*</tspan></text>
+  <rect class="g-collar" x="232" y="124.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="240" y="127.5" width="10" height="5"/>
+  <text class="s-t m" x="248" y="112" text-anchor="end"><tspan class="i-pt">ilhós</tspan><tspan class="i-en">ferrule</tspan></text>
+  <rect class="g-collar" x="312" y="124.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="302" y="127.5" width="10" height="5"/>
+  <text class="s-t m" x="304" y="112"><tspan class="i-pt">ilhós</tspan><tspan class="i-en">ferrule</tspan></text>
+  <rect class="g-sleeve" x="407" y="125.5" width="15" height="9" rx="2"/><circle class="g-ring" cx="430" cy="130" r="7.5"/><circle class="s-fill2" cx="430" cy="130" r="3"/>
+  <text class="s-t m" x="420" y="112" text-anchor="end"><tspan class="i-pt">olhal M8</tspan><tspan class="i-en">M8 lug</tspan></text>
+  <circle class="g-badge pos" cx="189" cy="130" r="9"/><text class="s-t b" x="189" y="134" text-anchor="middle" style="font-size:11px">1</text>
+  <circle class="g-badge pos" cx="365" cy="130" r="9"/><text class="s-t b" x="365" y="134" text-anchor="middle" style="font-size:11px">2</text>
+  <rect class="g-collar" x="138" y="214.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="128" y="217.5" width="10" height="5"/>
+  <text class="s-t m" x="130" y="242"><tspan class="i-pt">ilhós*</tspan><tspan class="i-en">ferrule*</tspan></text>
+  <rect class="g-sleeve" x="407" y="215.5" width="15" height="9" rx="2"/><circle class="g-ring" cx="430" cy="220" r="7.5"/><circle class="s-fill2" cx="430" cy="220" r="3"/>
+  <text class="s-t m" x="420" y="242" text-anchor="end"><tspan class="i-pt">olhal M8</tspan><tspan class="i-en">M8 lug</tspan></text>
+  <rect class="g-collar" x="232" y="214.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="240" y="217.5" width="10" height="5"/>
+  <text class="s-t m" x="248" y="242" text-anchor="end"><tspan class="i-pt">ilhós</tspan><tspan class="i-en">ferrule</tspan></text>
+  <rect class="g-collar" x="312" y="214.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="302" y="217.5" width="10" height="5"/>
+  <text class="s-t m" x="304" y="242"><tspan class="i-pt">ilhós</tspan><tspan class="i-en">ferrule</tspan></text>
+  <circle class="g-badge neg" cx="189" cy="220" r="9"/><text class="s-t b" x="189" y="224" text-anchor="middle" style="font-size:11px">3</text>
+  <circle class="g-badge neg" cx="365" cy="220" r="9"/><text class="s-t b" x="365" y="224" text-anchor="middle" style="font-size:11px">4</text>
+</svg>
+        </div>
+        <ul class="cuts">
+          <li><span class="n pos">1</span><span><span class="i-pt">Vermelho: controlador BAT+ → polo 1.</span><span class="i-en">Red: controller BAT+ → pole 1.</span> <span class="mono ends"><span class="i-pt">ilhós* + ilhós</span><span class="i-en">ferrule* + ferrule</span></span></span></li>
+          <li><span class="n pos">2</span><span><span class="i-pt">Vermelho: polo 1 → bateria +.</span><span class="i-en">Red: pole 1 → battery +.</span> <span class="mono ends"><span class="i-pt">ilhós + olhal M8</span><span class="i-en">ferrule + M8 lug</span></span></span></li>
+          <li><span class="n neg">3</span><span><span class="i-pt">Preto: controlador BAT− → polo 2.</span><span class="i-en">Black: controller BAT− → pole 2.</span> <span class="mono ends"><span class="i-pt">ilhós* + ilhós</span><span class="i-en">ferrule* + ferrule</span></span></span></li>
+          <li><span class="n neg">4</span><span><span class="i-pt">Preto: polo 2 → bateria −.</span><span class="i-en">Black: pole 2 → battery −.</span> <span class="mono ends"><span class="i-pt">ilhós + olhal M8</span><span class="i-en">ferrule + M8 lug</span></span></span></li>
+        </ul>
+        <figcaption><span class="i-pt"><b>4 pedaços</b> de cabo 6 mm² · <b>6 ilhós</b> · <b>2 olhais M8</b></span><span class="i-en"><b>4 pieces</b> of 6 mm² cable · <b>6 ferrules</b> · <b>2 M8 lugs</b></span></figcaption>
+      </figure>
+    </div>
+    <div class="aside mkey">
+      <p><span class="key"><svg class="gk" viewBox="0 0 34 14" aria-hidden="true"><path class="s-neg" d="M22 7H34"/><rect class="g-collar" x="14" y="1.5" width="8" height="11" rx="1.5"/><rect class="g-tube" x="4" y="4.5" width="10" height="5"/></svg><span><b><span class="i-pt">Ilhós (terminal tubular) E6012:</span><span class="i-en">Ferrule (terminal tubular) E6012:</span></b> <span class="i-pt">em todo borne de aperto, ou seja, nos disjuntores e no controlador. Alicate HSC8 6-4A.</span><span class="i-en">in every clamp terminal, that is, the breakers and the controller. HSC8 6-4A crimper.</span></span></span></p>
+      <p><span class="key"><svg class="gk" viewBox="0 0 34 18" aria-hidden="true"><path class="s-neg" d="M0 9H6"/><rect class="g-sleeve" x="4" y="4.5" width="15" height="9" rx="2"/><circle class="g-ring" cx="26" cy="9" r="7.5"/><circle class="s-fill2" cx="26" cy="9" r="3"/></svg><span><b><span class="i-pt">Olhal amarelo RV5.5-8 (4–6 mm², furo M8):</span><span class="i-en">Yellow ring lug RV5.5-8 (4–6 mm², M8 hole):</span></b> <span class="i-pt">só nas duas pontas que vão nos bornes da bateria. Alicate 30J.</span><span class="i-en">only on the two ends that go on the battery studs. 30J crimper.</span></span></span></p>
+      <p><span class="i-pt"><b>*</b> No controlador o ilhós só vale se entrar inteiro no borne. Se não entrar, cobre nu, decapado na profundidade do borne, com todos os fios dentro (ponto 8).</span><span class="i-en"><b>*</b> At the controller the ferrule only counts if it goes all the way into the terminal. If it does not, bare copper, stripped to the depth of the terminal, with every strand inside (point 8).</span></p>
+      <p><span class="i-pt"><b>Comprimento:</b> os pedaços de cada cor, somados, ficam em 50 cm no máximo. <b>Polaridade:</b> se o disjuntor CC tiver + e − marcados nos bornes, o vermelho passa pelo polo +, o preto pelo polo −. <b>Corrente:</b> 60 ou 63 A, nunca menos.</span><span class="i-en"><b>Length:</b> the pieces of each colour, added up, stay at 50 cm at most. <b>Polarity:</b> if the DC breaker has + and − marked on its terminals, red goes through the + pole and black through the − pole. <b>Rating:</b> 60 or 63 A, never less.</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="equipamento">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Comprado</span><span class="i-en">Bought</span></span>
+      <h2><span class="i-pt">Equipamento em mãos</span><span class="i-en">Equipment on hand</span></h2>
+      <p><span class="i-pt">Por modelo, com os números que importam na instalação e o que ainda precisa ser conferido na peça.</span><span class="i-en">By model, with the numbers that matter for the install and what still has to be checked on the unit.</span></p>
+    </header>
+    <div class="cards" id="equip"></div>
+  </div>
+</section>
+
+<section id="falta">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">A comprar</span><span class="i-en">To buy</span></span>
+      <h2><span class="i-pt">O que falta</span><span class="i-en">What is missing</span></h2>
+      <p><span class="i-pt">Agrupado na ordem em que será usado. Os termos em código são buscas prontas para o Mercado Livre. Itens marcados como opcionais são recomendações, não exigências.</span><span class="i-en">Grouped in the order it will be used. The code terms are ready-made Mercado Livre searches. Items marked optional are recommendations, not requirements.</span></p>
+    </header>
+    <div class="groups" id="missing"></div>
+  </div>
+</section>
+
+<section id="ligar">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Sequência</span><span class="i-en">Sequence</span></span>
+      <h2><span class="i-pt">Ordem de ligação</span><span class="i-en">Power-up order</span></h2>
+      <p><span class="i-pt">A regra que protege o controlador: a bateria sempre entra antes do painel e sai depois dele. Tudo começa desligado: botão da bateria, os dois disjuntores, a chave do inversor, e o fusível MEGA fora do porta-fusível.</span><span class="i-en">The rule that protects the controller: the battery always comes in before the panel and goes out after it. Everything starts off: battery button, both breakers, the inverter switch, and the MEGA fuse out of its holder.</span></p>
+    </header>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3><span class="i-pt">Bateria</span><span class="i-en">Battery</span></h3><p><span class="i-pt">Botão da bateria ligado. Arme o disjuntor da bateria (63 A). A tela do controlador acende e mostra 12 V.</span><span class="i-en">Battery button on. Close the battery breaker (63 A). The controller screen lights up and shows 12 V.</span></p></div>
+      <div class="step"><span class="n">2</span><h3><span class="i-pt">Ajustes</span><span class="i-en">Settings</span></h3><p><span class="i-pt">Perfil USER: boost 14,4 V, flutuação 13,8 V, reconexão 12,6 V, desconexão 11,5 V.</span><span class="i-en">USER profile: boost 14.4 V, float 13.8 V, reconnect 12.6 V, disconnect 11.5 V.</span></p></div>
+      <div class="step"><span class="n">3</span><h3><span class="i-pt">Painel</span><span class="i-en">Panel</span></h3><p><span class="i-pt">Arme o disjuntor PV com luz do dia. Aparecem a tensão PV e a corrente de carga.</span><span class="i-en">Close the PV breaker in daylight. PV voltage and charging current appear.</span></p></div>
+      <div class="step"><span class="n">4</span><h3><span class="i-pt">Inversor</span><span class="i-en">Inverter</span></h3><p><span class="i-pt">Encaixe o fusível MEGA (faísca pequena é normal). Inversor ligado sem carga. Meça a tomada.</span><span class="i-en">Seat the MEGA fuse (a small spark is normal). Inverter on with no load. Measure the outlet.</span></p></div>
+      <div class="step"><span class="n">5</span><h3><span class="i-pt">Cargas</span><span class="i-en">Loads</span></h3><p><span class="i-pt">Extensão e depois uma carga por vez: Starlink, MacBook, monitor. Observe a corrente e a ventoinha.</span><span class="i-en">Extension, then one load at a time: Starlink, MacBook, monitor. Watch the current and the fan.</span></p></div>
+      <div class="step off"><span class="n">↺</span><h3><span class="i-pt">Desligar</span><span class="i-en">Shutdown</span></h3><p><span class="i-pt">O inverso: inversor, disjuntor PV, disjuntor da bateria, botão da bateria. À noite, só a chave do inversor.</span><span class="i-en">The reverse: inverter, PV breaker, battery breaker, battery button. At night, only the inverter switch.</span></p></div>
+    </div>
+    <div class="aside" style="margin-top:14px"><p><span class="i-pt"><b>Enquanto o cabo de 15 m não chega:</b> o carrinho pode ser montado e ligado sem o painel (<a href="solar-montagem.html">montagem passo a passo</a>). Faça os passos 1, 2, 4 e 5 e deixe o disjuntor PV desligado, sem nada nos bornes de cima. A bateria alimenta o controlador e o inversor normalmente, mas não recarrega: ela vem com carga parcial, então acompanhe a porcentagem no LCD. Quando o cabo chegar: disjuntor PV desligado, ilhós nos bornes de cima, MC4 no painel por último, e só então o passo 3.</span><span class="i-en"><b>Until the 15 m cable arrives:</b> the cart can be assembled and powered without the panel (<a href="solar-montagem.html">step-by-step assembly</a>). Do steps 1, 2, 4 and 5 and leave the PV breaker off, with nothing in its top terminals. The battery feeds the controller and the inverter normally but does not recharge: it ships partly charged, so watch the percentage on its LCD. When the cable arrives: PV breaker off, ferrules into its top terminals, MC4 at the panel last, and only then step 3.</span></p></div>
+    <div class="rules">
+      <div class="rule crit"><svg aria-hidden="true"><use href="#ic-batt"/></svg><div><b><span class="i-pt">Bateria primeiro, painel por último</span><span class="i-en">Battery first, panel last</span></b><p><span class="i-pt">PV num controlador sem bateria destrói o controlador. O manual da PowMr diz isso em maiúsculas.</span><span class="i-en">PV into a controller with no battery destroys the controller. The PowMr manual says it in capitals.</span></p></div></div>
+      <div class="rule crit"><svg aria-hidden="true"><use href="#ic-sun"/></svg><div><b><span class="i-pt">Nunca abra um MC4 ao sol</span><span class="i-en">Never open an MC4 in the sun</span></b><p><span class="i-pt">49 V CC puxa arco. Desligue o disjuntor PV ou cubra o vidro antes.</span><span class="i-en">49 V DC draws an arc. Open the PV breaker or cover the glass first.</span></p></div></div>
+      <div class="rule crit"><svg aria-hidden="true"><use href="#ic-breaker"/></svg><div><b><span class="i-pt">Disjuntores ficam armados à noite</span><span class="i-en">Breakers stay armed at night</span></b><p><span class="i-pt">A chave do inversor é o único liga/desliga diário. Disjuntor da bateria aberto ao amanhecer manda PV num controlador vazio.</span><span class="i-en">The inverter switch is the only daily on/off. A battery breaker left open at sunrise puts PV into an empty controller.</span></p></div></div>
+      <div class="rule"><svg aria-hidden="true"><use href="#ic-cable"/></svg><div><b><span class="i-pt">Olhal nos bornes, ilhós nos bornes de aperto</span><span class="i-en">Lugs on studs, ferrules in clamps</span></b><p><span class="i-pt">Olhal na bateria, no inversor e no porta-fusível. Ilhós (terminal tubular) nos disjuntores e no controlador; cobre nu só onde o ilhós não couber. Nada de jacaré.</span><span class="i-en">Lugs on the battery, inverter and fuse holder. Ferrules in the breakers and the controller; bare copper only where a ferrule does not fit. No alligator clips.</span></p></div></div>
+      <div class="rule"><svg aria-hidden="true"><use href="#ic-meter"/></svg><div><b><span class="i-pt">Vermelho é +, preto é −</span><span class="i-en">Red is +, black is −</span></b><p><span class="i-pt">Meça a polaridade antes de apertar qualquer coisa. O disjuntor PV é polarizado: + e − marcados nos bornes de cima.</span><span class="i-en">Measure polarity before tightening anything. The PV breaker is polarized: + and − marked on its top terminals.</span></p></div></div>
+      <div class="rule"><svg aria-hidden="true"><use href="#ic-mppt"/></svg><div><b><span class="i-pt">Ar ao redor da eletrônica</span><span class="i-en">Air around the electronics</span></b><p><span class="i-pt">Controlador na vertical, bornes para baixo, 75 mm livres, nunca acima da bateria. Inversor em pé com espaço para a ventoinha.</span><span class="i-en">Controller vertical, terminals down, 75 mm clear, never above the battery. Inverter upright with room for its fan.</span></p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="ajustes">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">PowMr · perfil USER</span><span class="i-en">PowMr · USER profile</span></span>
+      <h2><span class="i-pt">Ajustes do controlador</span><span class="i-en">Controller settings</span></h2>
+      <p><span class="i-pt">O preset de lítio L04 da PowMr faz boost a 14,5 V, acima do máximo de 14,4 V do guia da Felicity. Por isso o perfil USER. A PowMr exige boost &gt; flutuação &gt; reconexão &gt; desconexão.</span><span class="i-en">PowMr's lithium preset L04 boosts to 14.5 V, above the 14.4 V maximum in Felicity's guide. Hence the USER profile. PowMr enforces boost &gt; float &gt; reconnect &gt; disconnect.</span></p>
+    </header>
+    <div class="kv" id="settings"></div>
+  </div>
+</section>
+
+<section id="decidir">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Em aberto</span><span class="i-en">Open</span></span>
+      <h2><span class="i-pt">Para o instalador decidir</span><span class="i-en">For the installer to settle</span></h2>
+      <p><span class="i-pt">Pontos que as fichas técnicas não resolvem ou que dependem de medir a peça e o local. Cada um vem com os dados que já temos.</span><span class="i-en">Points the datasheets do not settle or that depend on measuring the unit and the site. Each comes with the data we already have.</span></p>
+    </header>
+    <div class="flags" id="flags"></div>
+  </div>
+</section>
+
+<section id="local">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Estrutura</span><span class="i-en">Structure</span></span>
+      <h2><span class="i-pt">O lugar do painel</span><span class="i-en">Where the panel goes</span></h2>
+      <p><span class="i-pt">Atualização de 17 nov 2026: o painel já está sobre quatro moirões de eucalipto na encosta, a 15 m de cabo da eletrônica; o que falta conferir na estrutura está no ponto 1 de “Para o instalador decidir”. Os desenhos abaixo são a proposta inicial do dono: painel a sudeste da casa (que dá de frente para o leste), na encosta, sobre moirões de eucalipto tratado, voltado para o norte geográfico, com uns 20°, para aproveitar também o sol da tarde no verão. O que não muda são os limites do próprio painel e do cabo. A eletrônica fica dentro de casa no começo e depois vai para uma caixa IP65 embaixo da casa.</span><span class="i-en">Update of 17 Nov 2026: the panel is now up on four eucalyptus posts on the hillside, 15 m of cable from the electronics; what is still to check on the structure is point 1 under “For the installer to settle”. The sketches below are the owner's starting proposal: panel to the southeast of the house (which fronts east), on the hillside, on treated eucalyptus posts, facing geographic north at about 20°, so it also catches the summer afternoon sun. What does not change are the panel's own limits and the cable run. The electronics start indoors and later move to an IP65 box under the house.</span></p>
+    </header>
+    <div class="two">
+      <figure class="figure site">
+        <div class="scroll">
+<svg viewBox="0 0 720 340" role="img" aria-label="Corte esquemático da encosta: painel inclinado a 20° sobre quatro moirões concretados, haste de aterramento ao lado, cabo de 15 metros até a casa">
+  <polygon class="s-dirt" points="0,340 0,310 140,310 380,100 720,100 720,340"/>
+  <path class="s-ink2" d="M0 310H140L380 100H720"/>
+  <!-- sun & north -->
+  <g class="s-sunf"><circle cx="70" cy="70" r="12"/></g>
+  <path class="s-ink" style="stroke:var(--sun)" d="M70 48v-8M70 92v8M48 70h-8M92 70h8M54 54l-5-5M86 86l5 5M54 86l-5 5M86 54l5-5"/>
+  <!-- footings -->
+  <rect class="s-conc" x="186" y="262" width="28" height="42" rx="2"/>
+  <rect class="s-conc" x="286" y="176" width="28" height="42" rx="2"/>
+  <!-- posts -->
+  <rect class="s-wood" x="196" y="186" width="8" height="112" rx="1"/>
+  <rect class="s-wood" x="296" y="150" width="8" height="62" rx="1"/>
+  <path class="s-ink2" d="M200 248L300 156" style="stroke-dasharray:3 3"/>
+  <!-- panel -->
+  <polygon class="s-box sun" points="172,196 328,141 331,150 175,205"/>
+  <path class="s-ink2" d="M211 182l3 9M250 168l3 9M289 154l3 9" style="opacity:.6"/>
+  <!-- tilt arc -->
+  <path class="s-ink2" d="M232 196a40 40 0 0 0-3-14" />
+  <path class="s-ink2" d="M172 196H240" style="stroke-dasharray:3 3"/>
+  <text class="s-t m" x="244" y="192">20°</text>
+  <!-- rod -->
+  <path class="s-ink" style="stroke:var(--earth);stroke-width:3" d="M352 126v52"/>
+  <path class="s-earth" d="M331 150l21-24"/>
+  <text class="s-t earth" x="360" y="172"><tspan class="i-pt">haste 2,4 m</tspan><tspan class="i-en">2.4 m rod</tspan></text>
+  <!-- cable to house -->
+  <path class="s-ink2" d="M330 158L392 104H500" style="stroke-dasharray:5 4;stroke:var(--pos)"/>
+  <text class="s-t mono" x="400" y="128"><tspan class="i-pt">cabo 6 mm² · 15 m</tspan><tspan class="i-en">6 mm² cable · 15 m</tspan></text>
+  <!-- house -->
+  <rect class="s-box" x="500" y="32" width="140" height="68"/>
+  <polygon class="s-box" points="488,34 570,8 652,34"/>
+  <rect class="s-box hi" x="516" y="52" width="66" height="36" rx="3"/>
+  <text class="s-t mono" x="549" y="68" text-anchor="middle" style="font-size:9px">MPPT + INV</text>
+  <text class="s-t mono" x="549" y="80" text-anchor="middle" style="font-size:9px"><tspan class="i-pt">+ bateria</tspan><tspan class="i-en">+ battery</tspan></text>
+  <text class="s-t m" x="570" y="118" text-anchor="middle"><tspan class="i-pt">casa · eletrônica dentro (provisório)</tspan><tspan class="i-en">house · electronics inside (provisional)</tspan></text>
+  <!-- labels -->
+  <text class="s-t m" x="60" y="332"><tspan class="i-pt">4 moirões Ø ≥ 12 cm · 80–100 cm enterrados · sapatas de concreto · travamento em X</tspan><tspan class="i-en">4 posts Ø ≥ 12 cm · 80–100 cm buried · concrete footings · X-bracing</tspan></text>
+  <text class="s-t m" x="60" y="250" text-anchor="start"><tspan class="i-pt">encosta ~45°</tspan><tspan class="i-en">~45° slope</tspan></text>
+</svg>
+<svg viewBox="0 0 720 262" role="img" aria-label="Planta esquemática: a casa dá de frente para o leste; o painel fica a sudeste da casa, voltado para o norte; o sol nasce a leste, passa pelo norte e se põe a oeste" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+  <defs><marker id="arrPlan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="s-fill"/></marker><marker id="arrPlanAcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker></defs>
+  <text class="s-t mono" x="12" y="18"><tspan class="i-pt">PLANTA · VISTA DE CIMA</tspan><tspan class="i-en">PLAN · TOP VIEW</tspan></text>
+  <!-- north -->
+  <path class="s-ink" d="M60 130V62" marker-end="url(#arrPlan)"/>
+  <text class="s-t b" x="60" y="52" text-anchor="middle">N</text>
+  <!-- sun path -->
+  <path class="s-ink2" d="M640 150A280 112 0 0 0 80 150" style="stroke-dasharray:5 5;stroke:var(--sun)"/>
+  <g class="s-sunf"><circle cx="640" cy="150" r="7"/><circle cx="360" cy="38" r="9"/><circle cx="80" cy="150" r="7"/></g>
+  <text class="s-t m" x="652" y="154"><tspan class="i-pt">nascer · leste</tspan><tspan class="i-en">sunrise · east</tspan></text>
+  <text class="s-t m" x="360" y="24" text-anchor="middle"><tspan class="i-pt">meio-dia · norte</tspan><tspan class="i-en">noon · north</tspan></text>
+  <text class="s-t m" x="68" y="154" text-anchor="end"><tspan class="i-pt">pôr · oeste</tspan><tspan class="i-en">sunset · west</tspan></text>
+  <text class="s-t m" x="560" y="70" text-anchor="middle" style="fill:var(--sun)"><tspan class="i-pt">manhã</tspan><tspan class="i-en">morning</tspan></text>
+  <text class="s-t m" x="160" y="70" text-anchor="middle" style="fill:var(--sun)"><tspan class="i-pt">tarde</tspan><tspan class="i-en">afternoon</tspan></text>
+  <!-- house -->
+  <rect class="s-box" x="300" y="100" width="120" height="90"/>
+  <path class="s-ink2" d="M360 100V190" style="stroke-dasharray:3 3"/>
+  <path class="s-ink" style="stroke:var(--accent);stroke-width:4" d="M420 118V172"/>
+  <path class="s-ink" style="stroke:var(--accent)" d="M426 130H466" marker-end="url(#arrPlanAcc)"/>
+  <text class="s-t acc" x="474" y="134" style="font-size:11px"><tspan class="i-pt">frente da casa · leste</tspan><tspan class="i-en">house front · east</tspan></text>
+  <text class="s-t b" x="360" y="150" text-anchor="middle"><tspan class="i-pt">casa</tspan><tspan class="i-en">house</tspan></text>
+  <!-- SE link -->
+  <path class="s-ink2" d="M424 194L466 212" style="stroke-dasharray:3 3"/>
+  <text class="s-t mono" x="436" y="220" text-anchor="end" style="font-size:10px">SE</text>
+  <!-- panel -->
+  <rect class="s-box sun" x="470" y="208" width="96" height="30" rx="2"/>
+  <path class="s-ink2" d="M494 208v30M518 208v30M542 208v30" style="opacity:.6"/>
+  <path class="s-ink" d="M518 206V176" marker-end="url(#arrPlan)"/>
+  <text class="s-t m" x="530" y="170"><tspan class="i-pt">voltado para o norte · ~20°</tspan><tspan class="i-en">facing north · ~20°</tspan></text>
+  <text class="s-t b" x="518" y="256" text-anchor="middle"><tspan class="i-pt">painel · a sudeste da casa</tspan><tspan class="i-en">panel · southeast of the house</tspan></text>
+</svg>
+        </div>
+        <figcaption><span class="i-pt">Proposta inicial, sem escala. Em cima, o corte pela linha casa–painel: o painel é mais plano que a encosta, então os moirões de baixo ficam mais altos acima do solo. Embaixo, a planta: a casa dá de frente para o leste e o painel fica a sudeste dela, voltado para o norte.</span><span class="i-en">Starting proposal, not to scale. Top, the section along the house–panel line: the panel is flatter than the slope, so the downhill posts stand taller above ground. Bottom, the plan: the house fronts east and the panel sits to its southeast, facing north.</span></figcaption>
+      </figure>
+      <ul class="list">
+        <li><span class="i-pt"><b>Posição e orientação (proposta):</b> a sudeste da casa, voltado para o norte geográfico (bússola do celular em norte verdadeiro). Fixo: sem sombra das 9h às 15h.</span><span class="i-en"><b>Position and orientation (proposal):</b> southeast of the house, facing geographic north (phone compass set to true north). Fixed: unshaded 9h–15h.</span></li>
+        <li><span class="i-pt"><b>Inclinação (proposta):</b> ~20°. Fixo: a Helius aceita 10–75°; ≥ 100 mm livres atrás e as costas abertas, porque o painel é bifacial.</span><span class="i-en"><b>Tilt (proposal):</b> ~20°. Fixed: Helius allows 10–75°; ≥ 100 mm clear behind and the back open, because the panel is bifacial.</span></li>
+        <li><span class="i-pt"><b>Fixação:</b> parafusos inox M8 com arruela lisa e de pressão pelos furos de fábrica (Ø 9 mm), 15–20 N·m, no mínimo 4 pontos, 8 em lugar de muito vento. Nunca furar a moldura.</span><span class="i-en"><b>Fixing:</b> M8 stainless bolts with flat and spring washers through the factory holes (Ø 9 mm), 15–20 N·m, at least 4 points, 8 in a windy spot. Never drill the frame.</span></li>
+        <li><span class="i-pt"><b>Travessas:</b> deitado, 2 travessas ≥ 2,5 m a 1093 mm entre si (fileiras de furos); em pé, 2 travessas ≥ 1,3 m a 1,1–1,4 m entre si. Juntas com parafusos passantes M10.</span><span class="i-en"><b>Rails:</b> landscape, 2 rails ≥ 2.5 m spaced 1093 mm (hole rows); portrait, 2 crossbars ≥ 1.3 m spaced 1.1–1.4 m. Joints with M10 through-bolts.</span></li>
+        <li><span class="i-pt"><b>Moirões (proposta):</b> eucalipto tratado em autoclave, Ø ≥ 12 cm, 80–100 cm enterrados em sapatas de ~30 × 30 × 90 cm, parte enterrada pintada com tinta asfáltica, 7 dias de cura antes de carregar.</span><span class="i-en"><b>Posts (proposal):</b> autoclave-treated eucalyptus, Ø ≥ 12 cm, 80–100 cm buried in ~30 × 30 × 90 cm footings, buried part sealed with asphalt paint, 7 days of curing before loading.</span></li>
+        <li><span class="i-pt"><b>Cabos:</b> extensão Sulbel de 6 mm² e 15 m (vermelho + preto) encaixada nos cabos de 35 cm do painel, emendas MC4 amarradas na moldura, trajeto em eletroduto corrugado, pingadeira antes de entrar na parede. A ponta interna já vem com terminal tubular (ilhós) crimpado de fábrica e entra direto no disjuntor.</span><span class="i-en"><b>Cables:</b> 15 m Sulbel 6 mm² extension (red + black) clicked onto the panel's 35 cm leads, MC4 joints tied to the frame, run in corrugated conduit, drip loop before the wall entry. The indoor end comes with factory-crimped ferrules and goes straight into the breaker.</span></li>
+        <li><span class="i-pt"><b>Dentro de casa (provisório):</b> um carrinho de madeira com rodízios, feito pelo dono, leva os disjuntores, o controlador, o inversor e a bateria. Controlador na vertical sobre tábuas, com uma placa não inflamável atrás dele, nunca acima da bateria. Placa cerâmica sob a bateria, rodízios calçados e os cabos PV e CA presos ao carrinho.</span><span class="i-en"><b>Indoors (provisional):</b> a wooden cart on casters, built by the owner, carries the breakers, controller, inverter and battery. Controller vertical on boards, with a non-flammable sheet behind it, never above the battery. Ceramic plate under the battery, casters chocked and the PV and AC cables clamped to the cart.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="energia">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Dimensionamento</span><span class="i-en">Sizing</span></span>
+      <h2><span class="i-pt">Balanço de energia</span><span class="i-en">Energy budget</span></h2>
+      <p><span class="i-pt">Um dia típico de trabalho consome cerca de 1,3 kWh. O painel entrega cerca de 2,1 kWh com 4,5 horas de sol pleno e 25 % de perdas. A bateria guarda 3,2 kWh utilizáveis: uns 2,5 dias sem sol.</span><span class="i-en">A typical workday uses about 1.3 kWh. The panel delivers about 2.1 kWh with 4.5 peak-sun hours and 25 % losses. The battery holds 3.2 kWh usable: about 2.5 days without sun.</span></p>
+    </header>
+    <div class="two">
+      <div class="chart" id="chart"></div>
+      <div>
+        <h3 style="margin-bottom:8px"><span class="i-pt">Cargas no dia</span><span class="i-en">Loads per day</span></h3>
+        <div class="loads" id="loads"></div>
+        <p class="small muted" style="margin-top:10px"><span class="i-pt">Ganho bifacial pela parte de trás não contado; o controlador limita o PV a 720 W de qualquer forma.</span><span class="i-en">Bifacial rear gain not counted; the controller caps PV at 720 W anyway.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="decisoes">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Fechado</span><span class="i-en">Settled</span></span>
+      <h2><span class="i-pt">Decisões já tomadas</span><span class="i-en">Decisions already made</span></h2>
+      <p><span class="i-pt">Escolhas feitas no projeto, com o motivo. Mudar alguma delas significa trocar equipamento.</span><span class="i-en">Choices made in the design, with the reason. Changing any of them means swapping equipment.</span></p>
+    </header>
+    <div class="decisions" id="decisions"></div>
+  </div>
+</section>
+
+<section id="futuro">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow"><span class="i-pt">Projeto futuro</span><span class="i-en">Future project</span></span>
+      <h2><span class="i-pt">Monitor próprio, em tempo real</span><span class="i-en">A home-built real-time monitor</span></h2>
+      <p><span class="i-pt">Para mais tarde, não para a primeira ligação. Um aparelho montado em casa mede o que o painel entrega e o que entra e sai da bateria, e publica os números na rede de casa para um aplicativo próprio. Até lá, a tela da bateria e a do controlador já mostram tensão, corrente e carga.</span><span class="i-en">For later, not for the first power-up. A home-built device measures what the panel delivers and what goes in and out of the battery, and publishes the numbers on the home network for an app of your own. Until then, the battery and controller screens already show voltage, current and charge.</span></p>
+    </header>
+    <div class="tiles fut-tiles">
+      <div class="tile"><span class="v">R$ 250–400</span><span class="l"><span class="i-pt">em peças, para um painel + bateria</span><span class="i-en">in parts, for one panel + battery</span></span></div>
+      <div class="tile"><span class="v">R$ 100–150</span><span class="l"><span class="i-pt">por painel a mais (um sensor cada)</span><span class="i-en">per extra panel (one sensor each)</span></span></div>
+    </div>
+    <p class="small muted" style="margin:10px 0 22px"><span class="i-pt">Estimativas de memória, sem conferir anúncios (nov 2026). Servem como ordem de grandeza.</span><span class="i-en">Estimates from memory, not checked against listings (Nov 2026). Good as an order of magnitude.</span></p>
+    <figure class="figure">
+      <div class="scroll">
+<svg viewBox="0 0 1040 510" role="img" aria-label="Esquema do monitor: um shunt e um PZEM-017 no cabo do painel, um shunt e um INA226 no negativo da bateria, um ESP32 que lê os dois e envia os dados pelo Wi-Fi para um aplicativo">
+  <text class="s-t mono" x="70" y="24" text-anchor="middle"><tspan class="i-pt">PAINEL</tspan><tspan class="i-en">PANEL</tspan></text>
+  <text class="s-t mono" x="390" y="24" text-anchor="middle"><tspan class="i-pt">CONTROLADOR</tspan><tspan class="i-en">CONTROLLER</tspan></text>
+  <text class="s-t mono" x="660" y="24" text-anchor="middle"><tspan class="i-pt">BATERIA</tspan><tspan class="i-en">BATTERY</tspan></text>
+  <text class="s-t mono" x="920" y="24" text-anchor="middle"><tspan class="i-pt">INVERSOR</tspan><tspan class="i-en">INVERTER</tspan></text>
+  <path class="s-pos" d="M120 60H330M450 60H600M720 60H860"/>
+  <path class="s-neg" d="M120 152H215M265 152H330M450 152H860M660 96V112M660 136V152"/>
+  <rect class="s-box sun" x="20" y="36" width="100" height="134" rx="3"/>
+  <path class="s-ink2" d="M53 36v134M87 36v134M20 81h100M20 125h100" style="opacity:.5"/>
+  <rect class="s-box" x="330" y="36" width="120" height="134" rx="8"/>
+  <text class="s-t b" x="390" y="100" text-anchor="middle">PowMr</text>
+  <text class="s-t mono" x="390" y="116" text-anchor="middle">MPPT 60 A</text>
+  <rect class="s-box" x="600" y="36" width="120" height="60" rx="8"/>
+  <text class="s-t b" x="660" y="62" text-anchor="middle">Felicity</text>
+  <text class="s-t mono" x="660" y="78" text-anchor="middle"><tspan class="i-pt">12,8 V · 280 Ah</tspan><tspan class="i-en">12.8 V · 280 Ah</tspan></text>
+  <rect class="s-box" x="860" y="36" width="120" height="134" rx="8"/>
+  <text class="s-t b" x="920" y="100" text-anchor="middle">Knup</text>
+  <text class="s-t mono" x="920" y="116" text-anchor="middle">1000 W</text>
+  <circle class="s-posf" cx="120" cy="60" r="4.5"/>
+  <circle class="s-posf" cx="330" cy="60" r="4.5"/>
+  <circle class="s-posf" cx="450" cy="60" r="4.5"/>
+  <circle class="s-posf" cx="600" cy="60" r="4.5"/>
+  <circle class="s-posf" cx="720" cy="60" r="4.5"/>
+  <circle class="s-posf" cx="860" cy="60" r="4.5"/>
+  <circle class="s-fill" cx="120" cy="152" r="4.5"/>
+  <circle class="s-fill" cx="330" cy="152" r="4.5"/>
+  <circle class="s-fill" cx="450" cy="152" r="4.5"/>
+  <circle class="s-fill" cx="860" cy="152" r="4.5"/>
+  <circle class="s-fill" cx="660" cy="152" r="4.5"/>
+  <rect class="s-box sun" x="215" y="140" width="50" height="24" rx="3"/><circle class="s-fill2" cx="225" cy="152" r="3"/><circle class="s-fill2" cx="255" cy="152" r="3"/>
+  <text class="s-t sun" x="240" y="130" text-anchor="middle">shunt 50 A</text>
+  <rect class="s-box sun" x="646" y="112" width="28" height="24" rx="3"/>
+  <text class="s-t sun" x="638" y="128" text-anchor="end">shunt 200 A</text>
+  <path class="s-sig" d="M160 60V250H180M240 164V220M240 280V330M290 352H380M674 124H700V220M745 60V220M700 280V345H540M845 280V372H540M820 60V220"/>
+  <circle class="s-fill2" cx="160" cy="60" r="3"/><circle class="s-fill2" cx="745" cy="60" r="3"/><circle class="s-fill2" cx="820" cy="60" r="3"/>
+  <rect class="s-box hi" x="180" y="220" width="120" height="60" rx="6"/>
+  <text class="s-t b" x="240" y="246" text-anchor="middle">PZEM-017</text>
+  <text class="s-t mono" x="240" y="264" text-anchor="middle">V · A · W · Wh</text>
+  <rect class="s-box hi" x="640" y="220" width="120" height="60" rx="6"/>
+  <text class="s-t b" x="700" y="246" text-anchor="middle">INA226</text>
+  <text class="s-t mono" x="700" y="264" text-anchor="middle">± A · V</text>
+  <rect class="s-box hi" x="790" y="220" width="110" height="60" rx="6"/>
+  <text class="s-t b" x="845" y="246" text-anchor="middle">12 V → 5 V</text>
+  <text class="s-t mono" x="845" y="264" text-anchor="middle">step-down</text>
+  <rect class="s-box hi" x="190" y="330" width="100" height="44" rx="6"/>
+  <text class="s-t b" x="240" y="357" text-anchor="middle" style="font-size:12px">RS485 ↔ TTL</text>
+  <rect class="s-box hi" x="380" y="318" width="160" height="72" rx="8"/>
+  <text class="s-t b" x="460" y="348" text-anchor="middle" style="font-size:15px">ESP32</text>
+  <text class="s-t m" x="460" y="368" text-anchor="middle"><tspan class="i-pt">lê os sensores · Wi-Fi</tspan><tspan class="i-en">reads the sensors · Wi-Fi</tspan></text>
+  <text class="s-t mono" x="248" y="310">RS485</text>
+  <text class="s-t mono" x="335" y="345" text-anchor="middle">serial</text>
+  <text class="s-t mono" x="615" y="338" text-anchor="middle">I²C</text>
+  <text class="s-t mono" x="770" y="365" text-anchor="middle">5 V</text>
+  <text class="s-t mono" x="152" y="200" text-anchor="end"><tspan class="i-pt">tensão</tspan><tspan class="i-en">voltage</tspan></text>
+  <path class="s-ac" d="M460 390V432M540 465H612M790 465H862"/>
+  <path class="s-ac" d="M454 426l6 8 6-8M606 459l8 6-8 6M856 459l8 6-8 6" stroke-linejoin="round"/>
+  <rect class="s-box" x="380" y="440" width="160" height="50" rx="8"/>
+  <text class="s-t b" x="460" y="470" text-anchor="middle"><tspan class="i-pt">Wi-Fi de casa</tspan><tspan class="i-en">Home Wi-Fi</tspan></text>
+  <rect class="s-box" x="620" y="440" width="170" height="50" rx="8"/>
+  <text class="s-t b" x="705" y="462" text-anchor="middle"><tspan class="i-pt">API + banco de dados</tspan><tspan class="i-en">API + database</tspan></text>
+  <text class="s-t mono" x="705" y="478" text-anchor="middle"><tspan class="i-pt">MQTT ou HTTP · JSON</tspan><tspan class="i-en">MQTT or HTTP · JSON</tspan></text>
+  <rect class="s-box hi" x="870" y="440" width="130" height="50" rx="8"/>
+  <text class="s-t b" x="935" y="470" text-anchor="middle"><tspan class="i-pt">Seu aplicativo</tspan><tspan class="i-en">Your app</tspan></text>
+</svg>
+      </div>
+      <figcaption>
+        <span class="key"><i class="pos"></i><span class="i-pt">positivo (+)</span><span class="i-en">positive (+)</span></span>
+        <span class="key"><i class="neg"></i><span class="i-pt">negativo (−)</span><span class="i-en">negative (−)</span></span>
+        <span class="key"><i class="sig"></i><span class="i-pt">fios finos de medição e dados</span><span class="i-en">thin sensing and data wires</span></span>
+        <span class="key"><i class="ac"></i><span class="i-pt">dados pela rede</span><span class="i-en">data over the network</span></span>
+        <span class="muted"><span class="i-pt">Em azul-esverdeado, as peças novas. Disjuntores e fusível do sistema omitidos para o desenho ficar legível.</span><span class="i-en">In teal, the new parts. The system's breakers and fuse are left out to keep the drawing readable.</span></span>
+      </figcaption>
+    </figure>
+    <div class="sub">
+      <h3><span class="i-pt">As peças</span><span class="i-en">The parts</span></h3>
+      <p><span class="i-pt">Fotos de exemplo do mesmo tipo de peça, de licença livre; não são os anúncios. Onde não existe foto livre, a peça está desenhada.</span><span class="i-en">Example photos of the same kind of part, freely licensed; they are not the listings. Where no free photo exists, the part is drawn.</span></p>
+    </div>
+    <div class="pcards">
+      <article class="pcard">
+        <div class="ph"><img src="img/monitor/esp32.jpg" width="640" height="480" loading="lazy" alt="Placa ESP32 DevKit"><span class="kind"><span class="i-pt">Foto de exemplo</span><span class="i-en">Example photo</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Cérebro</span><span class="i-en">Brain</span></div>
+          <h3>ESP32 DevKit (ESP-WROOM-32)</h3>
+          <p><span class="i-pt">Lê os dois sensores e publica os números pelo Wi-Fi. Roda ESPHome ou firmware próprio.</span><span class="i-en">Reads both sensors and publishes the numbers over Wi-Fi. Runs ESPHome or your own firmware.</span></p>
+          <div class="price">R$ 35–60</div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>esp32 devkit wroom 32</code><button type="button" data-copy="esp32 devkit wroom 32"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><svg viewBox="0 0 320 240" aria-hidden="true">
+  <rect class="s-box hi" x="60" y="48" width="200" height="128" rx="8"/>
+  <text class="s-t b" x="160" y="96" text-anchor="middle" style="font-size:17px">PZEM-017</text>
+  <text class="s-t mono" x="160" y="116" text-anchor="middle">DC 0–300 V · RS485</text>
+  <rect class="s-screen" x="78" y="134" width="24" height="28" rx="2"/><circle class="s-ink2" cx="90" cy="148" r="6"/><path class="s-ink2" d="M86 144l8 8"/>
+  <rect class="s-screen" x="108" y="134" width="24" height="28" rx="2"/><circle class="s-ink2" cx="120" cy="148" r="6"/><path class="s-ink2" d="M116 144l8 8"/>
+  <rect class="s-screen" x="138" y="134" width="24" height="28" rx="2"/><circle class="s-ink2" cx="150" cy="148" r="6"/><path class="s-ink2" d="M146 144l8 8"/>
+  <rect class="s-screen" x="168" y="134" width="24" height="28" rx="2"/><circle class="s-ink2" cx="180" cy="148" r="6"/><path class="s-ink2" d="M176 144l8 8"/>
+  <rect class="s-fill2" x="216" y="138" width="30" height="20" rx="2"/>
+  <path class="s-ink2" d="M90 176v30M120 176v30M150 176v30M180 176v30"/>
+</svg><span class="kind"><span class="i-pt">Desenho</span><span class="i-en">Drawing</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Sensor do painel</span><span class="i-en">Panel sensor</span></div>
+          <h3><span class="i-pt">PZEM-017 (medidor CC, RS485)</span><span class="i-en">PZEM-017 (DC meter, RS485)</span></h3>
+          <p><span class="i-pt">Mede tensão, corrente, potência e energia do painel, até 300 V CC. Um por painel.</span><span class="i-en">Measures the panel's voltage, current, power and energy, up to 300 V DC. One per panel.</span></p>
+          <div class="price"><span class="i-pt">R$ 90–150 com o shunt</span><span class="i-en">R$ 90–150 with the shunt</span></div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>pzem-017 shunt 50a</code><button type="button" data-copy="pzem-017 shunt 50a"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><img src="img/monitor/shunt-50a.jpg" width="640" height="480" loading="lazy" alt="Shunt de 50 A com dois cabos ligados"><span class="kind"><span class="i-pt">Foto de exemplo</span><span class="i-en">Example photo</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Vem com o PZEM-017</span><span class="i-en">Comes with the PZEM-017</span></div>
+          <h3>Shunt 50 A / 75 mV</h3>
+          <p><span class="i-pt">Barra de metal calibrada, em série no cabo do painel. O PZEM mede a pequena tensão sobre ela e calcula a corrente.</span><span class="i-en">A calibrated metal bar in series on the panel cable. The PZEM measures the small voltage across it and works out the current.</span></p>
+          <div class="price"><span class="i-pt">incluído</span><span class="i-en">included</span></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><svg viewBox="0 0 320 240" aria-hidden="true">
+  <rect class="s-box hi" x="76" y="62" width="168" height="116" rx="6"/>
+  <rect class="s-fill2" x="136" y="96" width="48" height="48" rx="3"/>
+  <path class="s-ink2" d="M126 104h10M126 116h10M126 128h10M126 138h10M184 104h10M184 116h10M184 128h10M184 138h10"/>
+  <rect class="s-screen" x="212" y="92" width="26" height="56" rx="2"/><circle class="s-ink2" cx="225" cy="106" r="6"/><circle class="s-ink2" cx="225" cy="134" r="6"/>
+  <path class="s-ink2" d="M238 106h44M238 134h44"/>
+  <circle class="s-fill2" cx="92" cy="96" r="4"/>
+  <circle class="s-fill2" cx="92" cy="112" r="4"/>
+  <circle class="s-fill2" cx="92" cy="128" r="4"/>
+  <circle class="s-fill2" cx="92" cy="144" r="4"/>
+  <text class="s-t mono" x="292" y="110">A</text>
+  <text class="s-t mono" x="292" y="138">B</text>
+  <text class="s-t mono" x="160" y="166" text-anchor="middle">MAX485</text>
+</svg><span class="kind"><span class="i-pt">Desenho</span><span class="i-en">Drawing</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Ponte de dados</span><span class="i-en">Data bridge</span></div>
+          <h3><span class="i-pt">Adaptador RS485 ↔ TTL (MAX485)</span><span class="i-en">RS485 ↔ TTL adapter (MAX485)</span></h3>
+          <p><span class="i-pt">Liga o PZEM-017 ao ESP32. Um só atende vários PZEM no mesmo par de fios.</span><span class="i-en">Connects the PZEM-017 to the ESP32. One serves several PZEMs on the same wire pair.</span></p>
+          <div class="price">R$ 10–15</div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>modulo rs485 ttl max485</code><button type="button" data-copy="modulo rs485 ttl max485"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><svg viewBox="0 0 320 240" aria-hidden="true">
+  <rect class="s-box hi" x="90" y="56" width="140" height="128" rx="6"/>
+  <rect class="s-fill2" x="144" y="96" width="32" height="32" rx="2"/>
+  <path class="s-ink2" d="M136 102h8M136 112h8M136 122h8M176 102h8M176 112h8M176 122h8"/>
+  <rect class="s-screen" x="136" y="144" width="48" height="18" rx="2"/>
+  <text class="s-t mono" x="160" y="157" text-anchor="middle" style="font-size:10px">R100</text>
+  <circle class="s-fill2" cx="110" cy="72" r="4"/>
+  <circle class="s-fill2" cx="130" cy="72" r="4"/>
+  <circle class="s-fill2" cx="150" cy="72" r="4"/>
+  <circle class="s-fill2" cx="170" cy="72" r="4"/>
+  <circle class="s-fill2" cx="190" cy="72" r="4"/>
+  <circle class="s-fill2" cx="210" cy="72" r="4"/>
+  <text class="s-t mono" x="160" y="204" text-anchor="middle">INA226 · I²C</text>
+</svg><span class="kind"><span class="i-pt">Desenho</span><span class="i-en">Drawing</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Sensor da bateria</span><span class="i-en">Battery sensor</span></div>
+          <h3><span class="i-pt">Módulo INA226</span><span class="i-en">INA226 module</span></h3>
+          <p><span class="i-pt">Mede a corrente nos dois sentidos (carga e descarga) e a tensão da bateria. Limite de 36 V: serve na bateria, não no painel.</span><span class="i-en">Measures current in both directions (charge and discharge) and the battery voltage. 36 V limit: fine at the battery, not at the panel.</span></p>
+          <div class="price">R$ 15–30</div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>modulo ina226</code><button type="button" data-copy="modulo ina226"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><img src="img/monitor/shunt-500a.jpg" width="640" height="480" loading="lazy" alt="Shunt de 500 A com parafusos grandes"><span class="kind"><span class="i-pt">Foto de exemplo</span><span class="i-en">Example photo</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Com o INA226</span><span class="i-en">With the INA226</span></div>
+          <h3>Shunt 200 A / 75 mV</h3>
+          <p><span class="i-pt">Entra no cabo negativo da bateria: o jumper de 16 mm² reserva vai do borne − ao shunt, e todo o resto liga do outro lado dele.</span><span class="i-en">Goes on the battery negative cable: the spare 16 mm² jumper runs from the − stud to the shunt, and everything else connects on its far side.</span></p>
+          <p class="note"><span class="i-pt">Na foto, um de 500 A do mesmo tipo. Conferir se os parafusos aceitam olhal M8.</span><span class="i-en">Pictured: a 500 A one of the same kind. Check that its bolts take M8 lugs.</span></p>
+          <div class="price">R$ 45–80</div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>shunt 200a 75mv</code><button type="button" data-copy="shunt 200a 75mv"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><img src="img/monitor/step-down.jpg" width="640" height="480" loading="lazy" alt="Três módulos conversores de tensão"><span class="kind"><span class="i-pt">Foto de exemplo</span><span class="i-en">Example photo</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Alimentação</span><span class="i-en">Power</span></div>
+          <h3><span class="i-pt">Conversor step-down 12 V → 5 V</span><span class="i-en">12 V → 5 V step-down converter</span></h3>
+          <p><span class="i-pt">Alimenta o ESP32 a partir da bateria.</span><span class="i-en">Powers the ESP32 from the battery.</span></p>
+          <p class="note"><span class="i-pt">Na foto, um LM2596 (em cima) e dois módulos menores.</span><span class="i-en">Pictured: an LM2596 (top) and two smaller modules.</span></p>
+          <div class="price">R$ 10–20</div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>step down lm2596</code><button type="button" data-copy="step down lm2596"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><img src="img/monitor/fusiveis.jpg" width="640" height="480" loading="lazy" alt="Fusíveis de lâmina de várias cores"><span class="kind"><span class="i-pt">Foto de exemplo</span><span class="i-en">Example photo</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Proteção</span><span class="i-en">Protection</span></div>
+          <h3><span class="i-pt">Fusíveis de lâmina + porta-fusível</span><span class="i-en">Blade fuses + holders</span></h3>
+          <p><span class="i-pt">Um fusível pequeno (1–2 A) em cada fio fino que encosta num cabo de potência, o mais perto possível do ponto de ligação.</span><span class="i-en">A small fuse (1–2 A) on every thin wire that taps a power cable, as close as possible to the tap.</span></p>
+          <div class="price"><span class="i-pt">R$ 30–50 com caixa e fios</span><span class="i-en">R$ 30–50 with box and wire</span></div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>porta fusivel lamina</code><button type="button" data-copy="porta fusivel lamina"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="ph"><svg viewBox="0 0 320 240" aria-hidden="true">
+  <rect class="s-box" x="30" y="52" width="160" height="124" rx="10"/>
+  <rect class="s-screen" x="44" y="66" width="132" height="96" rx="4"/>
+  <text class="s-t mono" x="110" y="94" text-anchor="middle" style="font-size:15px"><tspan class="i-pt">13,2 V</tspan><tspan class="i-en">13.2 V</tspan></text>
+  <text class="s-t mono" x="110" y="118" text-anchor="middle" style="font-size:15px"><tspan class="i-pt">−12,4 A</tspan><tspan class="i-en">−12.4 A</tspan></text>
+  <text class="s-t acc" x="110" y="146" text-anchor="middle" style="font-size:17px">87 %</text>
+  <path class="s-sig" d="M190 114H222"/>
+  <rect class="s-box sun" x="222" y="92" width="78" height="44" rx="4"/><circle class="s-fill2" cx="238" cy="114" r="6"/><circle class="s-fill2" cx="284" cy="114" r="6"/>
+  <text class="s-t sun" x="261" y="160" text-anchor="middle">shunt 400 A</text>
+</svg><span class="kind"><span class="i-pt">Desenho</span><span class="i-en">Drawing</span></span></div>
+        <div class="body">
+          <div class="role"><span class="i-pt">Alternativa pronta</span><span class="i-en">Ready-made alternative</span></div>
+          <h3>Junctek KG140F (400 A)</h3>
+          <p><span class="i-pt">A metade da bateria já montada e calibrada: shunt, visor e Bluetooth. O mesmo ESP32 lê a porta RS485 dela.</span><span class="i-en">The battery half already built and calibrated: shunt, display and Bluetooth. The same ESP32 reads its RS485 port.</span></p>
+          <div class="price"><span class="i-pt">≈ € 42 no exterior (KG110F) · Brasil a conferir</span><span class="i-en">≈ € 42 abroad (KG110F) · Brazil to be checked</span></div>
+          <div class="search"><span><span class="i-pt">buscar</span><span class="i-en">search</span></span><code>junctek kg140f</code><button type="button" data-copy="junctek kg140f"><span class="i-pt">copiar</span><span class="i-en">copy</span></button></div>
+        </div>
+      </article>
+    </div>
+    <div class="rules fut-rules">
+      <div class="rule"><svg aria-hidden="true"><use href="#ic-meter"/></svg><div><b><span class="i-pt">Por que dois sensores diferentes</span><span class="i-en">Why two different sensors</span></b><p><span class="i-pt">No painel a tensão chega a 49 V e a corrente só vai num sentido: PZEM-017. Na bateria a corrente vai e volta e passa de 85 A: INA226 com shunt externo, ou o Junctek pronto.</span><span class="i-en">At the panel the voltage reaches 49 V and current only flows one way: PZEM-017. At the battery current goes both ways and passes 85 A: INA226 with an external shunt, or the ready-made Junctek.</span></p></div></div>
+      <div class="rule"><svg aria-hidden="true"><use href="#ic-panel"/></svg><div><b><span class="i-pt">“Cada painel” é um sensor por painel</span><span class="i-en">“Each panel” means one sensor per panel</span></b><p><span class="i-pt">Um sensor só enxerga o que passa pelo próprio cabo, antes de os painéis se juntarem. Com este controlador o sistema fica em um painel; a conta volta se houver um segundo sistema.</span><span class="i-en">A sensor only sees what flows through its own cable, before the panels are joined. With this controller the system stays at one panel; the question returns if there is ever a second system.</span></p></div></div>
+      <div class="rule"><svg aria-hidden="true"><use href="#ic-hand"/></svg><div><b><span class="i-pt">O aplicativo é a parte que é sua</span><span class="i-en">The app is the part you own</span></b><p><span class="i-pt">O ESP32 publica JSON por MQTT ou HTTP a cada poucos segundos, um serviço pequeno com banco de dados guarda, e o aplicativo lê dali. A energia do dia é a potência somada no tempo; a própria placa calcula.</span><span class="i-en">The ESP32 publishes JSON over MQTT or HTTP every few seconds, a small service with a database stores it, and the app reads from there. Energy per day is power added up over time; the board works it out itself.</span></p></div></div>
+      <div class="rule crit"><svg aria-hidden="true"><use href="#ic-breaker"/></svg><div><b><span class="i-pt">Resolver antes de montar</span><span class="i-en">Settle before building</span></b><p><span class="i-pt">Se o PowMr tem o negativo comum entre painel e bateria (decide onde os shunts podem ficar). Em que polo o manual do PZEM-017 pede o shunt. O resistor R100 soldado no módulo INA226 sai quando se usa shunt externo. E o protocolo da porta RS485 da Felicity, se der para obter, daria os dados por célula.</span><span class="i-en">Whether the PowMr shares its negative between panel and battery (it decides where the shunts can sit). Which pole the PZEM-017 manual wants the shunt on. The R100 resistor soldered on the INA226 module comes off when an external shunt is used. And the protocol of the Felicity's RS485 port, if it can be obtained, would add per-cell data.</span></p></div></div>
+    </div>
+    <p class="small muted credits"><span class="i-pt">Fotos: Wikimedia Commons, recortadas para 4:3.</span><span class="i-en">Photos: Wikimedia Commons, cropped to 4:3.</span> <a href="https://commons.wikimedia.org/wiki/File:ESP32_Espressif_ESP-WROOM-32_Dev_Board.jpg" target="_blank" rel="noopener"><span class="i-pt">ESP32</span><span class="i-en">ESP32</span></a> (Ubahnverleih, CC0) · <a href="https://commons.wikimedia.org/wiki/File:Shuntresistor50A.jpg" target="_blank" rel="noopener"><span class="i-pt">shunt 50 A</span><span class="i-en">50 A shunt</span></a> (Redecke, <span class="i-pt">domínio público</span><span class="i-en">public domain</span>) · <a href="https://commons.wikimedia.org/wiki/File:SHUNT_-_500A_50mV_-_VICTRON_TYPE_(ISSUED_WITH_BMV602S_and_BMV702_Battery_Monitors)_(500A50MV).JPG" target="_blank" rel="noopener"><span class="i-pt">shunt 500 A</span><span class="i-en">500 A shunt</span></a> (S.J. de Waard, CC BY-SA 3.0) · <a href="https://commons.wikimedia.org/wiki/File:LM2596_buck_converter_module,_MP1584_buck_converter_module,_and_SDB628_boost_converter_module.jpg" target="_blank" rel="noopener"><span class="i-pt">conversores</span><span class="i-en">converters</span></a> (Matthew Berardi, CC BY-SA 4.0) · <a href="https://commons.wikimedia.org/wiki/File:Fuse255.jpg" target="_blank" rel="noopener"><span class="i-pt">fusíveis</span><span class="i-en">fuses</span></a> (Illusive255, CC BY-SA 4.0)</p>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap" style="display:grid;gap:10px">
+    <b style="color:var(--ink)"><span class="i-pt">Fontes</span><span class="i-en">Sources</span></b>
+    <ul>
+      <li><a href="https://he-solar.com/wp-content/uploads/2026/02/English_Datasheet-HMB132T12R-CB.pdf" target="_blank" rel="noopener">Helius HMB132T12R-630CB · datasheet</a></li>
+      <li><a href="https://cdn2.cardume.digital/public/sites/sunodistribuidora/files/posts/312/manual-hmb132t12r-610hl-bifacial-n-type-610wppdf-6909ebc6299b3.pdf" target="_blank" rel="noopener">Helius · <span class="i-pt">manual de instalação (fixação, torque, aterramento)</span><span class="i-en">installation manual (mounting, torque, grounding)</span></a></li>
+      <li><a href="https://cdn.shopify.com/s/files/1/0746/0415/1079/files/POW-M60-PRO_User_Manual_V1.4.0327.pdf" target="_blank" rel="noopener">PowMr POW-M60-PRO · <span class="i-pt">manual</span><span class="i-en">manual</span></a></li>
+      <li><a href="https://doc.felicitysolar.com/manual/Lithium-battery/FLA12280-EU/FLA12280-EU%20User%20Guide%20-%20EN.pdf" target="_blank" rel="noopener">Felicity FLA12280 · <span class="i-pt">guia do usuário</span><span class="i-en">user guide</span></a></li>
+      <li><a href="https://www.dgtec.com.br/energia-solar/inversor-off-grid/inversor-onda-senoidal/inversor-1000w-12v-110v-onda-senoidal-pura-kp-584-knup" target="_blank" rel="noopener">Knup KP-584 / KP-584A · <span class="i-pt">ficha</span><span class="i-en">spec sheet</span></a></li>
+      <li><a href="https://api.fame.com.br/uploads/disjuntor_nema_fnh_2019_3f91ed056c.pdf" target="_blank" rel="noopener">Fame FNH · <span class="i-pt">catálogo</span><span class="i-en">catalogue</span></a></li>
+    </ul>
+    <span><span class="i-pt">Montagem do carrinho, passo a passo: </span><span class="i-en">Cart assembly, step by step: </span><a href="solar-montagem.html">solar-montagem.html</a> · <span class="i-pt">versão detalhada com checklists: </span><span class="i-en">detailed version with checklists: </span><a href="solar-build.html">solar-build.html</a> · <span class="i-pt">plano em texto: </span><span class="i-en">text plan: </span><a href="solar-system.pt-BR.md">solar-system.pt-BR.md</a> / <a href="solar-system.md">solar-system.md</a></span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  /* ============ STATUS — edit here when a box arrives or a part is ordered ============
+     received = in hand · ordered = paid, in transit · missing = not bought yet              */
+  var STATUS = {
+    panel: "received", mppt: "received", batt: "received", inv: "received",
+    pvbrk: "received", batbrk: "received", jump16: "received", batcab35: "received",
+    dcbrk63: "received", jump6: "received", ferr: "received", mega: "received", dinbox: "received",
+    lug6: "received", meter: "received", ext: "received", home: "received",
+    pvcable: "ordered"
+  };
+
+  function L(en, pt) { return { en: en, pt: pt }; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function T(x) { if (x == null) return ""; if (typeof x === "string") return esc(x); return '<span class="i-en">' + esc(x.en) + '</span><span class="i-pt">' + esc(x.pt) + '</span>'; }
+  function Traw(x) { if (typeof x === "string") return x; return '<span class="i-en">' + x.en + '</span><span class="i-pt">' + x.pt + '</span>'; }
+  function Tsvg(x) { if (typeof x === "string") return esc(x); return '<tspan class="i-en">' + esc(x.en) + '</tspan><tspan class="i-pt">' + esc(x.pt) + '</tspan>'; }
+  function num(n) { return '<span class="i-en">' + n.toLocaleString("en-US") + '</span><span class="i-pt">' + n.toLocaleString("pt-BR") + '</span>'; }
+  function icon(id) { return '<svg aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+
+  var STATUS_UI = {
+    received: { cls: "ok", ic: "ic-check", l: L("Received", "Recebido") },
+    ordered: { cls: "info", ic: "ic-truck", l: L("In transit", "A caminho") },
+    missing: { cls: "warn", ic: "ic-cart", l: L("To buy", "A comprar") }
+  };
+
+  var EQUIP = [
+    { id: "panel", ic: "ic-panel", role: L("PV generation", "Geração fotovoltaica"), name: "Painel Helius C.Black Tech 630 W bifacial", model: "HMB132T12R-630CB · N-type TOPCon",
+      specs: ["630 W", L("Voc 48.9 V", "Voc 48,9 V"), L("Isc 16.3 A", "Isc 16,3 A"), L("Imp 15.6 A", "Imp 15,6 A"), "2384 × 1134 × 30 mm", L("33.3 kg", "33,3 kg"), L("series fuse ≤ 30 A", "fusível de série ≤ 30 A")],
+      check: L("Polarity read on the junction boxes (17 Nov): the + lead has the MC4 with the latch and orange ring, the − lead the plain barrel. Frame: the datasheet says “black composite” and a distributor lists it as fibreglass; confirm on the unit before buying any grounding parts (point 5). Mounting holes: 12 × 9 × 14 mm, rows 1093 mm apart.", "Polaridade lida nas caixas de junção (17 nov): o cabo + tem o MC4 com trava e anel laranja, o cabo − tem o MC4 liso. Moldura: o datasheet diz “black composite” e um distribuidor a lista como fibra de vidro; conferir na peça antes de comprar material de aterramento (ponto 5). Furos de fixação: 12 × 9 × 14 mm, fileiras a 1093 mm.") },
+    { id: "mppt", ic: "ic-mppt", role: L("Charge controller", "Controlador de carga"), name: "Controlador PowMr POW-M60-PRO MPPT 60 A", model: "POW-M60-PRO · 12/24/36/48 V",
+      specs: ["PV 20–80 V (12 V)", "≤ 720 W (12 V)", "60 A", L("no fan", "sem ventoinha"), "IP32", L("ambient ≤ 45 °C", "ambiente ≤ 45 °C"), "230 × 165 × 72 mm"],
+      check: L("Check on the label: PV window 20–80 V and 720 W. The BAT terminals take 6 mm² at most (checked by the owner), so the battery cable is the 6 mm² solar cable, at most 50 cm per pole (point 8). The LOAD port is 6 A: never the inverter.", "Conferir na etiqueta: faixa PV 20–80 V e 720 W. Os bornes BAT aceitam no máximo 6 mm² (conferido pelo dono), então o cabo da bateria é o cabo solar de 6 mm², no máximo 50 cm por polo (ponto 8). A saída LOAD é de 6 A: nunca o inversor.") },
+    { id: "batt", ic: "ic-batt", role: L("Storage", "Armazenamento"), name: "Bateria Felicity FLA12280 12,8 V 280 Ah LiFePO4", model: "FLA12280 · BMS",
+      specs: [L("3.6 kWh", "3,6 kWh"), "26 kg", L("charge 14.4 V", "carga 14,4 V"), "≤ 150 A", L("cut-off 12 V", "corte 12 V"), "379 × 241 × 286 mm", L("switch + breaker + fuse", "botão + disjuntor + fusível")],
+      check: L("Studs are M8 (checked). − on the left, + on the right. Parallel only: series is not supported. Felicity's guide: do not stand it on flammable material (point 9).", "Os bornes são M8 (conferido). − à esquerda, + à direita. Só em paralelo: série não é suportado. Guia da Felicity: não apoiar em material inflamável (ponto 9).") },
+    { id: "inv", ic: "ic-inv", role: L("Inverter", "Inversor"), name: "Inversor Knup KP-584 / KP-584A 1000 W 12 V senoidal pura + USB", model: "KP-584 = 110 V · KP-584A = 220 V",
+      specs: ["1000 W", L("2000 W peak", "pico 2000 W"), "60 Hz", L("cut-off 10 V", "corte 10 V"), L("OVP 14.8 ± 0.5 V", "sobretensão 14,8 ± 0,5 V"), L("fan", "ventoinha")],
+      check: L("Read the label: 110 V or 220 V. Studs are M8 and the outlet takes a 3-pin 10 A plug (both checked). The two cables it came with are about 30 cm, unmarked, and look like 6–10 mm²: spares only (point 7).", "Ler a etiqueta: 110 V ou 220 V. Os bornes são M8 e a tomada aceita plugue de 3 pinos de 10 A (conferidos). Os dois cabos que vieram têm uns 30 cm, sem marcação, e parecem de 6–10 mm²: só reserva (ponto 7).") },
+    { id: "pvbrk", ic: "ic-breaker", role: L("PV protection", "Proteção PV"), name: "Disjuntor CC bipolar 25 A 1000 V (string box)", model: "2P · 25 A · 1000 V CC",
+      specs: ["DIN 35 mm", "6 kA", L("polarized", "polarizado"), L("LINE top → LOAD bottom", "LINE em cima → LOAD embaixo")],
+      check: L("Holds the 16–20 A the panel can push and stays under the panel's 30 A fuse limit. + and − are marked on the top terminals.", "Segura os 16–20 A que o painel pode entregar e fica abaixo do limite de 30 A do painel. + e − estão marcados nos bornes de cima.") },
+    { id: "dcbrk63", ic: "ic-breaker", role: L("Controller → battery protection", "Proteção controlador → bateria"), name: "Disjuntor CC 63 A DIN bipolar", model: "CC · 63 A · 2P",
+      specs: ["DIN 35 mm", L("2 poles", "2 polos"), L("already in the box", "já está no quadro")],
+      check: L("Red through one pole, black through the other (Model B in the wiring section). Before wiring, read the front: it must say DC and 63 A; if + and − are marked, red goes through the + pole.", "Vermelho por um polo, preto pelo outro (Modelo B na seção de ligação). Antes de ligar, ler a frente: precisa dizer CC (DC) e 63 A; se houver + e − marcados, o vermelho passa pelo polo +.") },
+    { id: "batbrk", ic: "ic-breaker", role: L("Spare", "Reserva"), name: "Disjuntor Fame NEMA FNH unipolar 60 A", model: "FNH 60 A · curva C",
+      specs: [L("AC thermomagnetic", "termomagnético CA"), "240 V~", L("cage terminal 1.5–35 mm²", "borne de gaiola 1,5–35 mm²"), L("NEMA / DIN clip", "fixação NEMA / DIN")],
+      check: L("Replaced by the DC 63 A breaker. Fame publishes no DC rating, but at 12 V it works as a disconnect and overload trip, so it stays as the spare (Model A).", "Substituído pelo disjuntor CC de 63 A. A Fame não publica especificação em CC, mas em 12 V ele funciona como seccionadora e proteção de sobrecarga; fica de reserva (Modelo A).") },
+    { id: "jump16", ic: "ic-cable", role: L("Battery ↔ inverter links", "Pontes bateria ↔ inversor"), name: "Kit 2 cabos jumper 16 mm² 30 cm com olhais", model: "16 mm² · 30 cm · 2 un.",
+      specs: [L("lugs both ends", "olhais nas duas pontas"), L("M8 lugs (checked)", "olhais M8 (conferido)")],
+      check: L("One goes battery + → MEGA holder. The other is a spare.", "Um vai de bateria + → porta-fusível MEGA. O outro fica de reserva.") },
+    { id: "batcab35", ic: "ic-cable", role: L("Battery ↔ inverter links", "Pontes bateria ↔ inversor"), name: "Cabos Felicity 35 mm² com olhais (vieram com a bateria)", model: "35 mm² · 2 un.",
+      specs: [L("red + black pair", "par vermelho + preto"), L("M8 ring on one end", "olhal M8 numa ponta"), L("fork (Y) on the other", "garfo (Y) na outra")],
+      check: L("Red: MEGA holder → inverter +. Black: battery − → inverter −. Ring on the holder and the battery, fork on the inverter (point 4). The RS485 cable and the battery-to-battery communication cable from the same box are not used.", "Vermelho: porta-fusível MEGA → inversor +. Preto: bateria − → inversor −. Olhal no porta-fusível e na bateria, garfo no inversor (ponto 4). O cabo RS485 e o cabo de comunicação entre baterias da mesma caixa não são usados.") },
+    { id: "pvcable", ic: "ic-cable", role: L("Panel → PV breaker", "Painel → disjuntor PV"), name: "Extensão solar Sulbel 6 mm² 15 m + 15 m (vermelho + preto)", model: "Sulbel · Belcabos · NBR 16612",
+      specs: ["6 mm²", L("15 m each", "15 m cada"), L("MC4 on one end", "MC4 numa ponta"), L("factory ferrule on the other", "ilhós de fábrica na outra"), L("≈ 1.5 V drop (3.7 %)", "queda ≈ 1,5 V (3,7 %)")],
+      check: L("On arrival: the red cable must end in the plain barrel MC4 (it mates with the panel's + lead) and the black one in the latched MC4. Pull-test the factory ferrules.", "Na chegada: o cabo vermelho precisa terminar no MC4 liso (ele encaixa no cabo + do painel) e o preto no MC4 com trava. Puxar os ilhós de fábrica para testar.") },
+    { id: "jump6", ic: "ic-cable", role: L("PV breaker → controller → battery", "Disjuntor PV → controlador → bateria"), name: "Cabo solar 6 mm² 5 m + 5 m (vermelho + preto)", model: "6 mm² · NBR 16612 · 5 m + 5 m",
+      specs: [L("PV jumpers 30–50 cm", "jumpers PV de 30–50 cm"), L("battery run ≤ 50 cm", "trecho bateria ≤ 50 cm")],
+      check: L("Makes the two breaker → controller jumpers and the controller → battery cables, about 1 m per colour in all. The rest and the free MC4 pair that comes with it are spares.", "Faz os dois jumpers disjuntor → controlador e os cabos controlador → bateria, cerca de 1 m por cor no total. O resto e o par MC4 que vem de brinde ficam de reserva.") },
+    { id: "ferr", ic: "ic-cable", role: L("Terminations", "Terminações"), name: "Terminais tubulares (ilhós) 6 mm² × 12 mm, 50 un. + alicate crimpador de catraca", model: "E6012 · DIN 46228/4 · HSC8 6-4A",
+      specs: [L("ratchet crimper", "alicate com catraca"), L("four-sided crimp", "crimpagem em quatro faces"), L("0.25–10 mm²", "0,25–10 mm²")],
+      check: L("For every 6 mm² end that goes into a clamp terminal: the breakers and, if the ferrule enters, the controller. The crimper does not crimp ring lugs.", "Para toda ponta de 6 mm² que entra em borne de aperto: os disjuntores e, se o ilhós entrar, o controlador. O alicate não crimpa terminal olhal.") },
+    { id: "mega", ic: "ic-fuse", role: L("Battery → inverter protection", "Proteção bateria → inversor"), name: "2 porta-fusíveis MEGA + 2 fusíveis MEGA 100 A", model: "MEGA · 2 × 100 A",
+      specs: [L("+ cable only", "só no cabo +"), L("beside the breaker box", "ao lado do quadro DIN"), L("M8 lugs", "olhais M8")],
+      check: L("Fit one 100 A fuse. The second fuse and the second holder are spares. Each cable lug sits on top of the fuse blade.", "Usar um fusível de 100 A. O segundo fusível e o segundo porta-fusível ficam de reserva. O olhal de cada cabo vai sobre a lâmina do fusível.") },
+    { id: "dinbox", ic: "ic-breaker", role: L("Breaker enclosure", "Quadro dos disjuntores"), name: "Quadro de sobrepor DIN 4–6 módulos", model: "DIN 35 mm",
+      specs: [L("holds both breakers", "para os dois disjuntores"), L("room for the DPS later", "espaço para o DPS depois")],
+      check: L("Goes on the vertical boards fixed to the cart.", "Vai nas tábuas verticais presas ao carrinho.") },
+    { id: "lug6", ic: "ic-cable", role: L("Controller → battery terminations", "Terminações controlador → bateria"), name: "Terminais olhal pré-isolados 4–6 mm² M8, 100 un. + alicate crimpador de catraca", model: "RV5.5-8 · 30J",
+      specs: [L("yellow jaw", "mordente amarelo"), L("rated about 48 A", "para uns 48 A")],
+      check: L("Two are used, on the battery ends of the 6 mm² controller cable. They work at their limit at midday: include them in the touch test (point 8).", "Usam-se dois, nas pontas da bateria do cabo de 6 mm² do controlador. Trabalham no limite ao meio-dia: incluir no teste de toque (ponto 8).") },
+    { id: "meter", ic: "ic-meter", role: L("Meter", "Medição"), name: "Alicate amperímetro digital Minipa ET-3200", model: "ET-3200",
+      specs: [L("DC voltage to 1000 V", "tensão CC até 1000 V"), L("continuity beep", "bip de continuidade"), L("clamp: AC current only", "garra: só corrente CA")],
+      check: L("For polarity, voltage and continuity before every connection: 20 V range on the battery, 200 V range on the panel. It does not read DC current; the controller screen and the battery LCD show the currents.", "Para polaridade, tensão e continuidade antes de cada ligação: faixa de 20 V na bateria, 200 V no painel. Não mede corrente CC; a tela do controlador e o LCD da bateria mostram as correntes.") },
+    { id: "ext", ic: "ic-cable", role: L("Inverter → desk", "Inversor → mesa"), name: "Extensão elétrica 5 m 10 A 2P+T", model: "10 A · 5 m · 2P+T",
+      specs: [L("3-pin plug", "plugue de 3 pinos"), L("fits the inverter outlet", "encaixa no inversor")],
+      check: L("The inverter delivers 9 A at most, so 10 A is enough.", "O inversor entrega no máximo 9 A, então 10 A basta.") },
+    { id: "home", ic: "ic-inv", role: L("Outside this system", "Fora deste sistema"), name: "Inversor Tech One 500/1000 W de onda modificada + as cargas", model: "Tech One · MacBook Pro · Starlink Mini · Dell 27″ · Makita 18 V",
+      specs: [L("modified sine", "onda modificada"), L("lights and emergencies only", "só luzes e emergências")],
+      flag: L("Never for the MacBook, the Starlink or the monitor. The loads of this system: MacBook Pro, Starlink Mini, Dell 27″ monitor, Makita 18 V charger (≈ 60 W).", "Nunca para o MacBook, o Starlink ou o monitor. As cargas deste sistema: MacBook Pro, Starlink Mini, monitor Dell 27″, carregador Makita 18 V (≈ 60 W).") }
+  ];
+
+  var MISSING = [
+    { n: 1, hot: true, title: L("Before the first power-up", "Antes da primeira ligação"), sub: L("nothing powers up without these", "sem isto não liga"), items: [
+      { name: "Placas não inflamáveis: uma sob a bateria, uma atrás do controlador", qty: "2", why: L("Ceramic tile, fibre-cement or sheet metal. Felicity's guide: the battery not on flammable material. PowMr's manual: the controller on a non-flammable surface. The cart and its boards are wood (point 9).", "Piso cerâmico, fibrocimento ou chapa de metal. Guia da Felicity: bateria fora de material inflamável. Manual da PowMr: controlador sobre superfície não inflamável. O carrinho e as tábuas são de madeira (ponto 9).") }
+    ]},
+    { n: 2, title: L("Grounding", "Aterramento"), sub: L("only after the frame check (point 5)", "só depois de conferir a moldura (ponto 5)"), items: [
+      { name: "Haste de aterramento cobreada 2,40 m 5/8″ + conector", qty: "1", why: L("Earth for the DPS and, if the frame is metal, for the frame bond. Drive it next to the structure.", "Terra do DPS e, se a moldura for metálica, da moldura. Cravar ao lado da estrutura."), search: "haste aterramento 2,40 5/8 com conector" },
+      { name: "Cabo 6 mm² verde + olhal M5 + parafuso inox M5 com arruelas", qty: L("as needed", "conforme necessário"), why: L("Only if the frame is metal: frame grounding hole → rod (Helius manual: ≥ 4 mm², M5 stainless, 3–7 N·m). A composite frame needs none of this. The datasheet drawing shows the hole at the middle of each long side.", "Só se a moldura for metálica: furo de aterramento da moldura → haste (manual Helius: ≥ 4 mm², inox M5, 3–7 N·m). Moldura de compósito não precisa disto. O desenho do datasheet mostra o furo no meio de cada lado longo."), search: "cabo flexivel 6mm verde" },
+      { name: "DPS CC 600 V 2P fotovoltaico", qty: "1", why: L("Surge protection on the PV line, tied to the rod. Recommended on a hillside.", "Proteção contra surtos na linha PV, ligada à haste. Recomendado em encosta."), search: "dps dc 600v fotovoltaico", optional: true, rec: true }
+    ]},
+    { n: 3, title: L("Structure on the hill", "Estrutura no morro"), sub: L("posts and beam are up (17 Nov) · fixing and conduit still to confirm", "moirões e viga já montados (17 nov) · fixação e eletroduto a confirmar"), items: [
+      { name: "Moirões de eucalipto tratado (autoclave)", qty: "4", why: L("Ø ≥ 12 cm. Length = 1 m buried + height above ground.", "Ø ≥ 12 cm. Comprimento = 1 m enterrado + altura acima do solo."), search: "moirao eucalipto tratado" },
+      { name: "Caibros/vigas tratadas: 2 travessas + 2 diagonais", qty: "4", why: L("Rails carry the panel through its factory holes; the X stops racking on the slope.", "As travessas seguram o painel pelos furos de fábrica; o X impede a estrutura de tombar na encosta.") },
+      { name: "Cimento, areia, brita", qty: L("≈ 2 sacks", "≈ 2 sacos"), why: L("Four footings, about 30 × 30 × 90 cm.", "Quatro sapatas de uns 30 × 30 × 90 cm.") },
+      { name: "Tinta asfáltica (Neutrol / Vedacit)", qty: L("1 can", "1 lata"), why: L("Seals the buried wood.", "Impermeabiliza a madeira enterrada."), search: "tinta asfaltica neutrol" },
+      { name: "Parafusos M8 inox + arruelas lisa e de pressão + porcas", qty: L("4–8 sets", "4–8 conjuntos"), why: L("Panel → rails through the Ø 9 mm factory holes, 15–20 N·m.", "Painel → travessas pelos furos de fábrica (Ø 9 mm), 15–20 N·m."), search: "parafuso sextavado m8 inox" },
+      { name: "Parafusos passantes M10 + arruelas", qty: "8–12", why: L("Rail-to-post and diagonal joints (through-bolts, not lag screws).", "Juntas travessa-moirão e diagonais (passantes, não soberbos).") },
+      { name: "Eletroduto corrugado PEAD 25/32 mm + abraçadeiras nylon UV", qty: L("as needed", "conforme necessário"), why: L("Protects the 6 mm² run; ties the MC4 joints under the panel.", "Protege o trajeto de 6 mm²; prende as emendas MC4 embaixo do painel."), search: "eletroduto corrugado pead 32mm" },
+      { name: "Ferramentas: chave 13 mm, chaves de fenda, alicate de corte e desencapador, trena, nível, cavadeira", qty: "—", why: L("A torque wrench helps for the 15–20 N·m panel bolts.", "Um torquímetro ajuda nos parafusos do painel (15–20 N·m).") }
+    ]},
+    { n: 4, title: L("Later, under the house", "Depois, embaixo da casa"), sub: L("permanent home", "lugar definitivo"), items: [
+      { name: "Quadro de comando IP65 500 × 400 × 200 com placa de montagem", qty: "1", why: L("Enclosure for the electronics in the humid space (Cemar CCP504020OP, Neobox, Rohdbox).", "Caixa para a eletrônica no espaço úmido (Cemar CCP504020OP, Neobox, Rohdbox)."), search: "quadro comando plastico ip65 500x400x200" },
+      { name: "2 × cooler 12 V 120 mm + espuma filtro + grelhas + sílica gel", qty: "2", why: L("Filtered air in low, out high. The controller tolerates 45 °C ambient at most.", "Ar filtrado entra embaixo, sai em cima. O controlador aguenta no máximo 45 °C de ambiente.") },
+      { name: "Tomada de sobrepor 2P+T no escritório", qty: "1", why: L("End of the PP run.", "Fim do trajeto do cabo PP.") },
+      { name: "Painel 12 V com USB-C PD 100 W / USB-A + porta-fusível 20 A", qty: "1", why: L("Phones, MacBook and Starlink Mini straight from 12 V with the inverter off.", "Celulares, MacBook e Starlink Mini direto em 12 V com o inversor desligado."), search: "tomada usb c pd 100w 12v painel", optional: true }
+    ]}
+  ];
+
+  var CABLES = {
+    head: [L("Segment", "Trecho"), L("Cable", "Cabo"), L("Length", "Comprimento"), L("Ends", "Pontas"), L("Protection", "Proteção"), L("Max current", "Corrente máx.")],
+    rows: [
+      [L("Panel → PV breaker", "Painel → disjuntor PV"), L("6 mm² solar (NBR 16612), red + black", "6 mm² solar (NBR 16612), vermelho + preto"), "15 m", L("MC4 at the panel · factory ferrule into the breaker", "MC4 no painel · ilhós de fábrica no disjuntor"), L("DC breaker 2P 25 A", "disjuntor CC 2P 25 A"), L("15.6 A (Isc 16.3 A)", "15,6 A (Isc 16,3 A)")],
+      [L("PV breaker → controller PV", "Disjuntor PV → controlador PV"), L("6 mm² solar (from the 5 m + 5 m)", "6 mm² solar (dos 5 m + 5 m)"), "30–50 cm", L("ferrule both ends", "ilhós nas duas pontas"), "—", L("15.6 A", "15,6 A")],
+      [L("Controller BAT → battery", "Controlador BAT → bateria"), L("6 mm² solar (NBR 16612)", "6 mm² solar (NBR 16612)"), L("≤ 50 cm per pole", "≤ 50 cm por polo"), L("ferrule or bare at the controller · ferrule at the breaker · M8 lug at the battery", "ilhós ou nu no controlador · ilhós no disjuntor · olhal M8 na bateria"), L("DC 63 A, both poles", "CC 63 A, 2 polos"), "~45 A"],
+      [L("Battery + → fuse holder", "Bateria + → porta-fusível"), L("Felicity 35 mm² cable, red (have)", "cabo Felicity 35 mm² vermelho (tem)"), L("as shipped, 1 m", "como veio, 1 m"), L("fork at the battery · M8 ring at the holder", "garfo na bateria · olhal M8 no porta-fusível"), "MEGA 100 A", L("up to 85 A briefly", "até 85 A por pouco tempo")],
+      [L("Fuse holder → inverter +", "Porta-fusível → inversor +"), L("16 mm² jumper (have)", "jumper 16 mm² (tem)"), "30 cm", L("M8 lugs both ends", "olhais M8 nas duas pontas"), "MEGA 100 A", L("up to 85 A (1000 W)", "até 85 A (1000 W)")],
+      [L("Battery − → inverter −", "Bateria − → inversor −"), L("Felicity 35 mm² cable, black (have)", "cabo Felicity 35 mm² preto (tem)"), L("as shipped", "como veio"), L("M8 ring at the battery · fork at the inverter", "olhal M8 na bateria · garfo no inversor"), "—", L("up to 85 A (1000 W)", "até 85 A (1000 W)")],
+      [L("Inverter → desk", "Inversor → mesa"), L("10 A extension, 2P+T", "extensão 10 A, 2P+T"), "5 m", L("3-pin plug into the inverter outlet", "plugue de 3 pinos na tomada do inversor"), L("inverter's own", "do próprio inversor"), L("≤ 9 A at 110 V", "≤ 9 A em 110 V")],
+      [L("Panel frame → rod (metal frame only)", "Moldura → haste (só se for metálica)"), L("≥ 4 mm² green (6 mm² is fine)", "≥ 4 mm² verde (6 mm² serve)"), L("as needed", "conforme necessário"), L("M5 stainless at the frame · clamp at the rod", "inox M5 na moldura · conector na haste"), "—", "—"]
+    ]
+  };
+
+  var SETTINGS = [
+    { l: L("Battery type", "Tipo de bateria"), v: "USER", n: L("The L04 lithium preset boosts to 14.5 V, above Felicity's 14.4 V maximum.", "O preset de lítio L04 faz boost a 14,5 V, acima do máximo de 14,4 V da Felicity.") },
+    { l: L("System voltage", "Tensão do sistema"), v: "12 V", n: L("Set it manually; don't rely on auto-detect with lithium.", "Configurar manualmente; não confiar na detecção automática com lítio.") },
+    { l: L("Boost / absorb voltage", "Tensão de boost / absorção"), v: L("14.4 V", "14,4 V"), n: L("Felicity's max charging voltage. Drop to 14.2 V if the Knup alarms over-voltage.", "Tensão máxima de carga da Felicity. Baixar para 14,2 V se o Knup alarmar sobretensão.") },
+    { l: L("Float voltage", "Tensão de flutuação"), v: L("13.8 V", "13,8 V"), n: L("PowMr's lithium default. Gentler than Felicity's 14.4 V and still full.", "Padrão de lítio da PowMr. Mais suave que os 14,4 V da Felicity e ainda enche.") },
+    { l: L("Boost duration", "Duração do boost"), v: "30 min", n: L("Fixed in PowMr's 3-stage algorithm.", "Fixa no algoritmo de 3 estágios da PowMr.") },
+    { l: L("Low-voltage reconnect", "Reconexão por baixa tensão"), v: L("12.6 V", "12,6 V"), n: L("Load port only.", "Só a saída LOAD.") },
+    { l: L("Low-voltage disconnect", "Desconexão por baixa tensão"), v: L("11.5 V", "11,5 V"), n: L("Load port only. Felicity recommends 12 V; the BMS protects the pack.", "Só a saída LOAD. A Felicity recomenda 12 V; o BMS protege o pack.") },
+    { l: L("Max charge current", "Corrente máxima de carga"), v: "60 A", n: L("The battery accepts up to 150 A.", "A bateria aceita até 150 A.") },
+    { l: L("Equalization", "Equalização"), v: L("none", "nenhuma"), n: L("Not offered in USER; never for LiFePO4.", "Não existe no USER; nunca para LiFePO4.") },
+    { l: L("Temperature compensation", "Compensação de temperatura"), v: L("none", "nenhuma"), n: L("No external probe on this model. No lithium charging below 0 °C.", "Este modelo não tem sensor externo. Não carregar lítio abaixo de 0 °C.") },
+    { l: L("Battery capacity", "Capacidade da bateria"), v: "280 Ah", n: L("For the SOC estimate, if asked.", "Para a estimativa de SOC, se pedir.") }
+  ];
+
+  var FLAGS = [
+    { t: L("Panel structure as built", "Estrutura do painel como ficou"), p: L("The panel is up on four eucalyptus posts with a cross beam on the hillside (photos of 17 Nov). In the photos it is held by wooden cleats, no bolts are visible, and the post tops rise above the glass. <b>Confirm:</b> fixing through the factory holes (Ø 9 mm, M8 stainless, 15–20 N·m, at least 4 points) or with frame clamps, as the Helius manual asks; post tops cut below the plane of the glass, so they cast no shadow on the cells; tilt within 10–75°, ≥ 100 mm clear behind, unshaded 9h–15h.", "O painel está sobre quatro moirões de eucalipto com uma viga, na encosta (fotos de 17 nov). Nas fotos ele está preso por calços de madeira, não aparece nenhum parafuso, e as pontas dos moirões passam acima do vidro. <b>Confirmar:</b> fixação pelos furos de fábrica (Ø 9 mm, inox M8, 15–20 N·m, no mínimo 4 pontos) ou com grampos na moldura, como pede o manual da Helius; pontas dos moirões cortadas abaixo do plano do vidro, para não fazer sombra nas células; inclinação entre 10 e 75°, ≥ 100 mm livres atrás, sem sombra das 9h às 15h.") },
+    { t: L("Battery breaker: DC 63 A in, Fame out", "Disjuntor da bateria: entra o CC 63 A, sai o Fame"), p: L("The DC 63 A 2-pole breaker has arrived and is in the box; it replaces the Fame FNH 60 A, which has no DC rating (Fame only publishes 240 V~). <b>Check before wiring:</b> DC and 63 A printed on the front; red through one pole, black through the other (Model B); if + and − are marked, red goes through the + pole. The Fame stays as a spare.", "O disjuntor CC de 63 A bipolar chegou e está no quadro; ele substitui o Fame FNH 60 A, que não tem especificação em CC (a Fame só publica 240 V~). <b>Conferir antes de ligar:</b> CC (DC) e 63 A impressos na frente; vermelho por um polo, preto pelo outro (Modelo B); se houver + e − marcados, o vermelho passa pelo polo +. O Fame fica de reserva.") },
+    { t: L("Knup over-voltage cut-out vs. 14.4 V charging", "Sobretensão do Knup vs. carga a 14,4 V"), p: L("The inverter cuts out at 14.8 ± 0.5 V, so it may alarm at midday while the battery absorbs at 14.4 V. If so, set boost to 14.2 V. <b>Also confirm:</b> the house voltage and the SKU on the label (KP-584 = 110 V, KP-584A = 220 V).", "O inversor corta a 14,8 ± 0,5 V, então pode alarmar ao meio-dia enquanto a bateria absorve a 14,4 V. Se acontecer, ajustar o boost para 14,2 V. <b>Confirmar também:</b> a tensão da casa e o SKU na etiqueta (KP-584 = 110 V, KP-584A = 220 V).") },
+    { t: L("Studs are M8; fork terminals on the inverter", "Bornes M8; terminais garfo no inversor"), p: L("Checked on the parts: the battery studs, the inverter studs and every lugged cable are M8. The Felicity 35 mm² cables end in a fork (Y) terminal on the inverter side. <b>Do:</b> seat each fork fully around the stud, put a flat washer on top, tighten firmly and re-check after the first week, because a fork can slide out if its nut loosens. At most two lugs per battery stud: the inverter cable against the terminal, the controller cable on top.", "Conferido nas peças: os bornes da bateria, os do inversor e todos os cabos com olhal são M8. Os cabos Felicity de 35 mm² terminam em garfo (Y) no lado do inversor. <b>Fazer:</b> encaixar cada garfo inteiro em volta do borne, pôr uma arruela lisa por cima, apertar firme e conferir de novo depois da primeira semana, porque um garfo pode escapar se a porca afrouxar. No máximo dois olhais por borne da bateria: o cabo do inversor encostado no terminal, o do controlador por cima.") },
+    { t: L("Panel frame: metal or composite?", "Moldura do painel: metálica ou de compósito?"), p: L("Helius's datasheet for this model lists the frame as “black composite” and a distributor lists it as fibreglass, which would mean nothing to ground. On the unit it looks like metal, so it has to be checked. <b>Check:</b> look at the inside edge of an oval mounting hole on the back: bare silver metal means aluminium; black or grey material with fibres means composite. With the meter, continuity between the inside of two holes confirms metal. If it is metal, the datasheet drawing shows a small hole at the middle of each long side: bond there (M5 stainless bolt, flat washer, ring lug, cup washer, serrated nut; green cable ≥ 4 mm²; 3–7 N·m) to a rod beside the posts. If it is composite, buy no grounding parts.", "O datasheet da Helius para este modelo lista a moldura como “black composite” e um distribuidor a lista como fibra de vidro, o que significaria nada para aterrar. Na peça ela parece metálica, então precisa ser conferida. <b>Conferir:</b> olhar a borda interna de um furo oval de fixação, atrás: metal prateado aparente é alumínio; material preto ou cinza com fibras é compósito. Com o multímetro, continuidade entre o interior de dois furos confirma metal. Se for metálica, o desenho do datasheet mostra um furo pequeno no meio de cada lado longo: aterrar ali (parafuso inox M5, arruela lisa, olhal, arruela côncava, porca dentada; cabo verde ≥ 4 mm²; 3–7 N·m) até uma haste ao lado dos moirões. Se for de compósito, não comprar material de aterramento.") },
+    { t: L("PV cable: 15 m of 6 mm²", "Cabo PV: 15 m de 6 mm²"), p: L("Bought: Sulbel 15 m + 15 m, MC4 on the panel end and factory-crimped ferrules on the breaker end, so no plug is cut. The drop is ≈ 1.5 V (3.7 %) at 15.6 A, accepted. <b>Polarity:</b> the panel's + lead has the MC4 with the latch and orange ring, so the red cable must end in the plain barrel MC4. Confirm with the meter at the breaker end (red = +, 40–49 V in sun) before clamping. If the route ever passes about 18 m, go to 10 mm².", "Comprado: Sulbel 15 m + 15 m, MC4 na ponta do painel e ilhós crimpados de fábrica na ponta do disjuntor, então nenhum plugue é cortado. A queda é ≈ 1,5 V (3,7 %) a 15,6 A, aceita. <b>Polaridade:</b> o cabo + do painel tem o MC4 com trava e anel laranja, então o cabo vermelho precisa terminar no MC4 liso. Confirmar no multímetro na ponta do disjuntor (vermelho = +, 40–49 V ao sol) antes de apertar. Se o trajeto um dia passar de uns 18 m, subir para 10 mm².") },
+    { t: L("Inverter cables and the fuse", "Cabos do inversor e o fusível"), p: L("Battery + → red Felicity 35 mm² → MEGA holder → 16 mm² jumper → inverter +. Battery − → black Felicity 35 mm² → inverter −. The positive always passes through the fuse. <b>Fuse:</b> 100 A, because one 16 mm² jumper is still on that path; the second 100 A fuse and the second holder are spares. The cables that came with the Knup (about 30 cm, unmarked, they look like 6–10 mm²) and the second 16 mm² jumper are spares too.", "Bateria + → Felicity 35 mm² vermelho → porta-fusível MEGA → jumper de 16 mm² → inversor +. Bateria − → Felicity 35 mm² preto → inversor −. O positivo sempre passa pelo fusível. <b>Fusível:</b> 100 A, porque ainda há um jumper de 16 mm² nesse trecho; o segundo fusível de 100 A e o segundo porta-fusível ficam de reserva. Os cabos que vieram com o Knup (uns 30 cm, sem marcação, parecem de 6–10 mm²) e o segundo jumper de 16 mm² também ficam de reserva.") },
+    { t: L("Controller → battery on 6 mm²", "Controlador → bateria em 6 mm²"), p: L("The owner checked the controller: even 6 mm² is a tight fit in its battery terminals, so 16 mm² is out. This run uses the 6 mm² NBR 16612 solar cable, at most 50 cm per pole, for the 45–50 A the single panel can deliver. The weak point is the terminal, not the cable. <b>Do:</b> strip the full depth of the terminal and get every strand in (ferrule only if it enters); tighten firmly; re-tighten after the first day and the first week; touch-test at midday on the first sunny days. Never go below the DC 63 A breaker: a smaller one that trips in the sun leaves the controller on the panel without a battery. Battery ends: pre-insulated M8 ring lugs for 4–6 mm² (RV5.5-8), rated about 48 A, so they belong in the touch test too.", "O dono conferiu o controlador: mesmo 6 mm² entra justo nos bornes de bateria, então 16 mm² está descartado. Este trecho usa o cabo solar de 6 mm² NBR 16612, no máximo 50 cm por polo, para os 45–50 A que o único painel consegue entregar. O ponto fraco é o borne, não o cabo. <b>Fazer:</b> desencapar a profundidade inteira do borne e colocar todos os fios (ilhós só se entrar); apertar firme; reapertar depois do primeiro dia e da primeira semana; tocar os bornes ao meio-dia nos primeiros dias de sol. Nunca usar um disjuntor menor que o CC de 63 A: um menor que desarme ao sol deixa o controlador no painel sem bateria. Pontas da bateria: olhais pré-isolados M8 para 4–6 mm² (RV5.5-8), para uns 48 A, então também entram no teste de toque.") },
+    { t: L("Provisional wooden cart", "Carrinho provisório de madeira"), p: L("For now the breakers, controller, inverter and battery go on a wooden cart on casters, with solid wood boards as the vertical panel (two side by side, since the controller is 16.5 cm wide). Felicity's guide says not to mount the battery on flammable construction materials, and PowMr's manual asks for a non-flammable surface behind the controller. <b>Do:</b> a ceramic plate under the battery; fibre-cement, sheet metal or tile behind the controller, a few centimetres larger than it all round; controller vertical, terminals down, 75 mm clear, not above the battery; the inverter not resting on the battery; casters chocked; PV and AC cables clamped to the cart, so that moving it cannot pull on a terminal.", "Por enquanto os disjuntores, o controlador, o inversor e a bateria vão num carrinho de madeira com rodízios, com tábuas de madeira maciça como painel vertical (duas lado a lado, porque o controlador tem 16,5 cm de largura). O guia da Felicity pede para não montar a bateria sobre material de construção inflamável, e o manual da PowMr pede superfície não inflamável atrás do controlador. <b>Fazer:</b> placa cerâmica sob a bateria; fibrocimento, chapa de metal ou piso cerâmico atrás do controlador, alguns centímetros maior que ele em toda a volta; controlador na vertical, bornes para baixo, 75 mm livres, nunca acima da bateria; o inversor sem ficar apoiado na bateria; rodízios calçados; cabos PV e CA presos ao carrinho, para que movê-lo não puxe nenhum borne.") },
+    { t: L("Felicity “PV awake wire”", "“PV awake wire” da Felicity"), p: L("Felicity's guide says that in a pure off-grid system charged only by solar panels, the “PV awake wire” must be connected to the MPPT controller (the RJ45 port on the battery; pins 1 and 2 are Trigger GND and Trigger VCC; it is not Ethernet). The guide gives no voltage for it and it is not in the box list. <b>Ask Felicity or the seller</b> before wiring anything to the RJ45. The PowMr has no RJ45 or data port. Without the wire, a battery that has shut itself down is switched back on with its On/Off button.", "O guia da Felicity diz que, num sistema off-grid carregado só por painéis, o “PV awake wire” deve ser ligado ao controlador MPPT (a porta RJ45 da bateria; os pinos 1 e 2 são Trigger GND e Trigger VCC; não é Ethernet). O guia não informa a tensão desse fio e ele não está na lista da caixa. <b>Perguntar à Felicity ou ao vendedor</b> antes de ligar qualquer coisa no RJ45. O PowMr não tem RJ45 nem porta de dados. Sem o fio, uma bateria que se desligou sozinha é religada pelo botão On/Off.") }
+  ];
+
+  var DECISIONS = [
+    L("<b>12 V bank.</b> Felicity documents parallel only (up to 16 packs); series is treated as unsupported.", "<b>Banco de 12 V.</b> A Felicity documenta só paralelo (até 16 packs); série é tratado como não suportado."),
+    L("<b>One 630 W panel is the ceiling.</b> The controller's 12 V PV window is 20–80 V and 720 W; a second panel in series (98 V) or parallel (1260 W) is out of range.", "<b>Um painel de 630 W é o teto.</b> A faixa PV do controlador em 12 V é 20–80 V e 720 W; um segundo painel em série (98 V) ou em paralelo (1260 W) fica fora da faixa."),
+    L("<b>Provisional setup indoors first.</b> Everything except the panel inside the house, on a wooden cart; inverter off at night; both breakers stay armed.", "<b>Montagem provisória dentro de casa.</b> Tudo menos o painel dentro da casa, num carrinho de madeira; inversor desligado à noite; os dois disjuntores ficam armados."),
+    L("<b>Panel location:</b> on four eucalyptus posts on the hillside, 15 m of cable from the electronics (built in November 2026). Fixing is always through the factory holes only.", "<b>Local do painel:</b> sobre quatro moirões de eucalipto na encosta, a 15 m de cabo da eletrônica (montado em novembro de 2026). A fixação é sempre só pelos furos de fábrica."),
+    L("<b>Indoor end of the solar extension:</b> factory-crimped ferrules straight into the breaker. No MC4 indoors, no adaptors.", "<b>Ponta interna da extensão solar:</b> ilhós crimpados de fábrica direto no disjuntor. Sem MC4 dentro de casa, sem adaptadores."),
+    L("<b>Later:</b> electronics in an IP65 box under the house, battery outside the box on a block, filtered fans, DPS tied to the rod.", "<b>Depois:</b> eletrônica numa caixa IP65 embaixo da casa, bateria fora da caixa sobre um bloco, ventoinhas com filtro, DPS ligado à haste."),
+    L("<b>The old Tech One modified-sine inverter</b> never feeds the MacBook, the Starlink or the monitor.", "<b>O velho inversor Tech One de onda modificada</b> nunca alimenta o MacBook, o Starlink ou o monitor."),
+    L("<b>Controller on the USER profile</b> (14.4 / 13.8 / 12.6 / 11.5 V), not the L04 lithium preset, which boosts above Felicity's 14.4 V maximum.", "<b>Controlador no perfil USER</b> (14,4 / 13,8 / 12,6 / 11,5 V), não no preset de lítio L04, que faz boost acima do máximo de 14,4 V da Felicity.")
+  ];
+
+  var LOADS = [
+    { n: "Starlink Mini", w: 30, h: 10 }, { n: "MacBook Pro", w: 45, h: 10 }, { n: L("Dell 27″ monitor", "Monitor Dell 27″"), w: 25, h: 8 },
+    { n: L("Makita 18 V charger", "Carregador Makita 18 V"), w: 60, h: 1 }, { n: L("Phones, headset, speaker", "Celulares, headset, caixa de som"), w: 15, h: 8 }, { n: L("Inverter standby", "Inversor em repouso"), w: 12, h: 12 }
+  ];
+  var PANEL_W = 630, PSH = 4.5, DERATE = 0.75, BATT_WH = 3600, USABLE = 0.9;
+
+  /* ---------- renderers ---------- */
+  function chip(st) { var u = STATUS_UI[st]; return '<span class="chip ' + u.cls + '">' + icon(u.ic) + T(u.l) + '</span>'; }
+
+  function renderTiles() {
+    var rec = 0, ord = 0; EQUIP.forEach(function (e) { var s = STATUS[e.id]; if (s === "received") rec++; else if (s === "ordered") ord++; });
+    var now = MISSING[0].items.filter(function (i) { return !i.optional; }).length;
+    var tiles = [
+      { v: rec, cls: "ok", l: L("Equipment received", "Equipamentos recebidos") },
+      { v: ord, cls: "info", l: L("In transit", "A caminho") },
+      { v: now, cls: "warn", l: L("To buy before the first power-up", "A comprar antes de ligar") },
+      { v: FLAGS.length, cls: "acc", l: L("Points for the installer", "Pontos para o instalador") }
+    ];
+    document.getElementById("tiles").innerHTML = tiles.map(function (t) {
+      return '<div class="tile"><span class="k"><i class="dot ' + t.cls + '"></i><span class="v">' + t.v + '</span></span><span class="l">' + T(t.l) + '</span></div>';
+    }).join("");
+  }
+
+  function renderEquip() {
+    document.getElementById("equip").innerHTML = EQUIP.map(function (e) {
+      var st = STATUS[e.id] || "missing";
+      var html = '<article class="card"><div class="head"><div class="ic">' + icon(e.ic) + '</div>' + chip(st) + '</div>';
+      html += '<div><div class="role">' + T(e.role) + '</div><h3>' + esc(e.name) + '</h3><div class="model">' + esc(e.model) + '</div></div>';
+      html += '<div class="specs">' + e.specs.map(function (s) { return '<span>' + T(s) + '</span>'; }).join("") + '</div>';
+      if (e.check) html += '<div class="check ok">' + icon("ic-check") + '<span>' + T(e.check) + '</span></div>';
+      if (e.flag) html += '<div class="check flag">' + icon("ic-warn") + '<span>' + T(e.flag) + '</span></div>';
+      return html + '</article>';
+    }).join("");
+  }
+
+  function renderMissing() {
+    document.getElementById("missing").innerHTML = MISSING.map(function (g) {
+      var html = '<div class="group"><header' + (g.hot ? ' class="hot"' : '') + '><span class="n">' + g.n + '</span><div><h3>' + T(g.title) + '</h3><small>' + T(g.sub) + '</small></div></header><ul>';
+      html += g.items.map(function (i) {
+        var s = '<li><div class="name"><span>' + esc(i.name) + (i.optional ? ' <span class="tag">' + (i.rec ? T(L("recommended", "recomendado")) : T(L("optional", "opcional"))) + '</span>' : '') + '</span><span class="qty">' + T(i.qty) + '</span></div>';
+        s += '<div class="why">' + T(i.why) + '</div>';
+        if (i.search) s += '<div class="search"><span>' + T(L("search", "buscar")) + '</span><code>' + esc(i.search) + '</code><button type="button" data-copy="' + esc(i.search) + '">' + T(L("copy", "copiar")) + '</button></div>';
+        return s + '</li>';
+      }).join("");
+      return html + '</ul></div>';
+    }).join("");
+  }
+
+  function renderCables() {
+    var t = '<thead><tr>' + CABLES.head.map(function (h) { return '<th>' + T(h) + '</th>'; }).join("") + '</tr></thead><tbody>';
+    t += CABLES.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (i === 0 ? ' style="font-weight:600"' : '') + '>' + T(c) + '</td>'; }).join("") + '</tr>'; }).join("");
+    document.getElementById("cables").innerHTML = t + '</tbody>';
+  }
+
+  function renderSettings() {
+    document.getElementById("settings").innerHTML = SETTINGS.map(function (s) {
+      return '<div class="row"><b>' + T(s.l) + '</b><span class="val">' + T(s.v) + '</span><small>' + T(s.n) + '</small></div>';
+    }).join("");
+  }
+
+  function renderFlags() {
+    document.getElementById("flags").innerHTML = FLAGS.map(function (f, i) {
+      return '<div class="flag"><span class="n">' + (i + 1) + '</span><h3>' + T(f.t) + '</h3><p>' + Traw(f.p) + '</p></div>';
+    }).join("");
+  }
+
+  function renderDecisions() {
+    document.getElementById("decisions").innerHTML = DECISIONS.map(function (d) {
+      return '<div class="decision">' + icon("ic-lock") + '<span>' + Traw(d) + '</span></div>';
+    }).join("");
+  }
+
+  function renderEnergy() {
+    var use = 0; LOADS.forEach(function (l) { use += l.w * l.h; });
+    var yld = Math.round(PANEL_W * PSH * DERATE), usable = Math.round(BATT_WH * USABLE);
+    var rows = [
+      { l: L("Daily use", "Consumo diário"), v: use },
+      { l: L("Daily solar yield", "Geração solar diária"), v: yld },
+      { l: L("Usable battery", "Bateria utilizável"), v: usable }
+    ];
+    var W = 560, x0 = 170, x1 = 470, max = 3500, bh = 20, rowH = 44, top = 24;
+    var sx = function (v) { return x0 + (x1 - x0) * v / max; };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + (top + rows.length * rowH + 28) + '" role="img" aria-label="' + esc("Wh per day: use, yield, usable battery") + '">';
+    [0, 1000, 2000, 3000].forEach(function (g) {
+      svg += '<line class="' + (g === 0 ? 'c-base' : 'c-grid') + '" x1="' + sx(g) + '" y1="' + (top - 8) + '" x2="' + sx(g) + '" y2="' + (top + rows.length * rowH - 6) + '"/>';
+      svg += '<text class="c-tick" x="' + sx(g) + '" y="' + (top + rows.length * rowH + 10) + '" text-anchor="middle">' + (g === 0 ? '0' : (g / 1000) + 'k') + '</text>';
+    });
+    svg += '<text class="c-tick" x="' + x1 + '" y="' + (top + rows.length * rowH + 24) + '" text-anchor="end">Wh / ' + Tsvg(L("day", "dia")) + '</text>';
+    rows.forEach(function (r, i) {
+      var y = top + i * rowH + (rowH - bh) / 2, w = sx(r.v) - x0;
+      svg += '<text class="c-lab" x="' + (x0 - 12) + '" y="' + (y + bh / 2 + 4) + '" text-anchor="end">' + Tsvg(r.l) + '</text>';
+      svg += '<path class="c-bar" d="M' + x0 + ' ' + y + 'h' + (w - 4) + 'a4 4 0 0 1 4 4v' + (bh - 8) + 'a4 4 0 0 1-4 4h-' + (w - 4) + 'z"><title>' + Tsvg(r.l) + ': ' + r.v + ' Wh</title></path>';
+      svg += '<text class="c-val" x="' + (sx(r.v) + 8) + '" y="' + (y + bh / 2 + 4) + '"><tspan class="i-en">' + r.v.toLocaleString("en-US") + '</tspan><tspan class="i-pt">' + r.v.toLocaleString("pt-BR") + '</tspan> Wh</text>';
+    });
+    svg += '</svg>';
+    var days = (usable / use).toFixed(1);
+    document.getElementById("chart").innerHTML = svg + '<p class="small muted" style="margin:6px 0 4px">' + Traw(L("Yield = 630 W × 4.5 peak-sun hours × 0.75. Usable battery = 3,600 Wh × 0.9. Autonomy without sun ≈ <b>" + days.replace(".", ".") + " days</b>.", "Geração = 630 W × 4,5 horas de sol pleno × 0,75. Bateria utilizável = 3.600 Wh × 0,9. Autonomia sem sol ≈ <b>" + days.replace(".", ",") + " dias</b>.")) + '</p>';
+    document.getElementById("loads").innerHTML = LOADS.map(function (l) {
+      return '<div class="load"><span>' + T(l.n) + '</span><b>' + l.w + ' W × ' + l.h + ' h = ' + (l.w * l.h) + ' Wh</b></div>';
+    }).join("");
+  }
+
+  /* ---------- language ---------- */
+  var LANG_KEY = "solar-resumo-lang";
+  function setLang(l) {
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    document.getElementById("lang-pt").setAttribute("aria-pressed", l === "pt");
+    document.getElementById("lang-en").setAttribute("aria-pressed", l === "en");
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  }
+  document.getElementById("lang-pt").addEventListener("click", function () { setLang("pt"); });
+  document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+  var saved = null; try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+  setLang(saved === "en" ? "en" : "pt");
+
+  /* ---------- copy ---------- */
+  var toastT;
+  function toast(msg) { var t = document.getElementById("toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 1600); }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-copy]"); if (!b) return;
+    var txt = b.getAttribute("data-copy");
+    var done = function () { toast(T(L("Copied", "Copiado")) + ': ' + esc(txt)); };
+    var fallback = function () { var code = b.parentNode.querySelector("code"); if (code) { var r = document.createRange(); r.selectNodeContents(code); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } toast(T(L("Select and copy", "Selecione e copie"))); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  });
+
+  renderTiles(); renderEquip(); renderMissing(); renderCables(); renderSettings(); renderFlags(); renderDecisions(); renderEnergy();
+})();
+</script>
+</body>
+</html>
