@@ -35,7 +35,7 @@ Everything except the panel lives on a wooden cart on casters: the battery on th
 ## How it is made
 
 - **Plain files.** Each page is a single HTML file with its own CSS and JavaScript. There is no build step and no framework.
-- **Bilingual.** Every text exists in Portuguese and English in the same file; the language switch is remembered across pages.
+- **Bilingual.** Every text exists in Portuguese and English in the same file, and each page remembers the language you chose.
 - **Drawn, not photographed.** The wiring drawings, the meter and its dial are SVG generated in the page. The cart is a [three.js](https://threejs.org) scene built from its real measurements.
 - **Light and dark.** The pages follow the system theme.
 - **Works from a phone at the workbench.** Large tap targets, a fixed back and next bar, and progress saved in the browser.
