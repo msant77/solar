@@ -36,7 +36,7 @@ DENTRO DE CASA (provisório: no carrinho de madeira)
       │ │      bateria PRIMEIRO, PV só depois que a tela mostrar 12 V · na vertical, bornes para baixo, 75 mm livres, nunca acima da bateria
       │ │  cabo solar de 6 mm², ≤ 50 cm por polo, ≈ 45–50 A ao meio-dia (os bornes do controlador não aceitam mais que 6 mm²)
       ╪    disjuntor CC 63 A bipolar: vermelho por um polo, preto pelo outro (o Fame FNH 60 A fica de reserva)
-      │ │  olhal M8 na bateria, ilhós no disjuntor, ilhós ou nu no controlador
+      │ │  olhal M8 na bateria, ilhós no disjuntor, ilhós no controlador
 [ Felicity FLA12280 · 12,8 V 280 Ah ]  3,6 kWh · 26 kg · − esquerda, + direita · botão liga/desliga + disjuntor + fusível próprios · carga 14,4 V · ≤ 150 A · bornes M8 · não apoiar em material inflamável
       │ │  bateria + → porta-fusível: Felicity 35 mm² vermelho (garfo na bateria, olhal no porta-fusível)
       ┴    fusível MEGA 100 A só no cabo +, ao lado do quadro DIN (o segundo fusível de 100 A e o segundo porta-fusível ficam de reserva)
@@ -52,7 +52,7 @@ DENTRO DE CASA (provisório: no carrinho de madeira)
 |---|---|---|---|---|---|---|
 | Painel → disjuntor PV | 6 mm² solar (NBR 16612), vermelho + preto | 15 m | MC4 no painel · ilhós de fábrica no disjuntor | 2P CC 25 A (fusível de série máx. do painel 30 A) | 15,6 A (Isc 16,3 A) | ≈ 1,5 V (3,7 %) |
 | Disjuntor PV → PV do controlador | 6 mm² solar (dos 5 m + 5 m) | 30–50 cm | ilhós nas duas pontas | — | 15,6 A | — |
-| BAT do controlador → bateria | 6 mm² solar (NBR 16612) | ≤ 50 cm por polo | ilhós ou nu no controlador · ilhós no disjuntor · olhal M8 na bateria | CC 63 A, 2 polos | ~45 A | ≈ 0,15 V |
+| BAT do controlador → bateria | 6 mm² solar (NBR 16612) | ≤ 50 cm por polo | ilhós no controlador · ilhós no disjuntor · olhal M8 na bateria | CC 63 A, 2 polos | ~45 A | ≈ 0,15 V |
 | Bateria + → porta-fusível | cabo Felicity 35 mm² vermelho (tem) | como veio, 1 m | garfo na bateria · olhal M8 no porta-fusível | MEGA 100 A | até 85 A por instantes | ≈ 0,03 V |
 | Porta-fusível → inversor + | jumper 16 mm² (tem) | 30 cm | olhais M8 nas duas pontas | MEGA 100 A | até 85 A (1000 W) | ≈ 0,02 V |
 | Bateria − → inversor − | cabo Felicity 35 mm² preto (tem) | como veio | olhal M8 na bateria · garfo no inversor | — | até 85 A (1000 W) | ≈ 0,02 V |
@@ -60,6 +60,15 @@ DENTRO DE CASA (provisório: no carrinho de madeira)
 | Moldura do painel → haste (só se for metálica) | ≥ 4 mm² verde (6 mm² serve) | conforme necessário | inox M5 na moldura · conector na haste | — | — | — |
 
 Regras de terminal: terminal olhal só em bornes rosqueados (bateria, inversor, porta-fusível). Terminal tubular (ilhós) nos bornes de aperto (disjuntores, controlador); fio nu só onde o ilhós não couber. Porta-fusível MEGA: olhais M8, cada um sobre a lâmina do fusível, depois arruela lisa, arruela de pressão e porca. No máximo dois olhais por borne da bateria: o cabo do inversor encostado no terminal, o do controlador por cima. Terminais garfo (cabos Felicity, lado do inversor): encaixados por inteiro no borne, arruela por cima, conferidos de novo depois da primeira semana. Nunca fio nu enrolado num parafuso, nunca garra jacaré.
+
+**Ilhós no cabo solar de 6 mm²: notas da bancada (30/11/2026).** Decapar é a parte mais difícil, não crimpar: o cabo tem duas capas, a branca de dentro é dura e não rasga puxando nem torcendo, e o tubo do ilhós E6012 é justo para o cobre. A ordem que funciona:
+
+1. Corte a ponta do cabo inclinada, a 30 a 45°. O corte reto quase nunca entra no ilhós; a ponta inclinada entra aos poucos.
+2. Corte as duas capas de leve, em toda a volta, no comprimento do ilhós inteiro (uns 20 mm). Corte fundo decepa o cobre.
+3. Puxe o pedaço cortado em linha reta. Sem dobrar para conferir o corte e sem torcer: a dobra faz uma barriga no cobre que não entra no tubo, e a torção engrossa o feixe.
+4. Enfie o ilhós logo em seguida, com pressão leve; se travar, recue um milímetro e tente de novo em vez de forçar. O cobre deve chegar a 1 ou 2 mm da ponta do tubo. Corte o que passar e crimpe com o HSC8.
+
+Os primeiros segundos mostram se vai entrar; um começo ruim às vezes se salva, senão corte a ponta e use um ilhós novo. Puxe cada crimpagem para testar, e cubra com fita isolante o cobre que sobrar à mostra embaixo do colar amarelo. O ilhós cabe nos bornes do controlador; os parafusos do controlador são Pozidriv e pedem ponta PZ1 (a ponta Phillips escorrega e come a cabeça).
 
 ## 4. Materiais: comprado / recebido / a comprar
 
@@ -121,7 +130,7 @@ Os termos de busca do Mercado Livre estão em `código`. "Agora" = necessário a
 | Item | Função | Comprado | Recebido | Observações / busca |
 |---|---|---|---|---|
 | Alicate amperímetro digital Minipa ET-3200 | Polaridade, tensão CC, continuidade | Sim | Sim | Tensão CC até 1000 V, bip de continuidade. A garra mede só corrente CA: as correntes CC vêm da tela do controlador e do LCD da bateria. |
-| Chave 13 mm, chaves de fenda/phillips, alicate de corte e desencapador, trena, nível, cavadeira | Montagem e estrutura (torquímetro ajuda nos 15–20 N·m) | — | — | |
+| Chave 13 mm, chaves de fenda/phillips, ponta Pozidriv PZ1, alicate de corte e desencapador, trena, nível, cavadeira | Montagem e estrutura (torquímetro ajuda nos 15–20 N·m). A ponta PZ1 é para os parafusos dos bornes do controlador. | — | — | |
 | Tábuas de madeira no carrinho + placas não inflamáveis (bateria e controlador) | Duas tábuas lado a lado como painel vertical; placa cerâmica sob a bateria; fibrocimento, chapa de metal ou piso cerâmico atrás do controlador | Não | Não | O manual da PowMr pede superfície não inflamável atrás do controlador |
 
 ### Depois (lugar definitivo embaixo da casa)

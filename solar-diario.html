@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diário de Leituras</title>
+<meta name="description" content="Diário de leituras do sistema solar do escritório: o que o controlador e a bateria mostram, anotado à mão e acumulado dia a dia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column on a phone (summary, form, accumulated list, backup); on a wide screen the form stays on the left and the list scrolls on the right. Same tokens as the assembly page. */
+:root {
+  --bg: #f3f5f1; --surface: #ffffff; --surface-2: #eaede7; --ink: #16201f; --ink-2: #4a5553; --muted: #7b8684;
+  --line: #d7dcd5; --line-2: #c2c9c1; --accent: #0f6e73; --accent-ink: #ffffff; --accent-soft: #d9eeee;
+  --sun: #d98a00; --sun-soft: #fbefd6; --pos: #c8322b; --neg: #16201f;
+  --ok: #0c8c0c; --ok-soft: #dff3df; --warn: #b86f00; --warn-soft: #fdefd3; --crit: #c93a3a; --crit-soft: #fae2e2;
+  --font-display: "Bricolage Grotesque", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(22,32,31,.06), 0 6px 20px -12px rgba(22,32,31,.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+    --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+    --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee;
+    --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
+  --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
+  --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee;
+  --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+}
+[data-lang="pt"] .i-en { display: none !important; }
+[data-lang="en"] .i-pt { display: none !important; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); font-weight: 800; }
+h2 { font-size: 1.12rem; font-weight: 700; }
+h3 { font-size: .98rem; font-weight: 700; }
+p { margin: 0; }
+.wrap { max-width: 1080px; margin-inline: auto; }
+.eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--accent); font-weight: 500; }
+.mono { font-family: var(--font-mono); }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.top .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 50px; }
+.brand { font-family: var(--font-display); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.top .links { display: flex; align-items: center; gap: 14px; flex: none; font-size: .88rem; }
+.lang { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px; background: var(--surface); }
+.lang button { font: inherit; font-size: .78rem; font-weight: 600; font-family: var(--font-mono); background: none; border: 0; color: var(--ink-2); padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* page */
+.page { padding-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.page > header { display: grid; gap: 8px; max-width: 68ch; }
+.lede { color: var(--ink-2); font-size: 1.08rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (min-width: 900px) { .cols { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 28px; } }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 12px; box-shadow: var(--shadow); }
+.block.flat { box-shadow: none; }
+.note { border-color: color-mix(in srgb, var(--warn) 40%, transparent); border-left: 4px solid var(--warn); background: var(--warn-soft); box-shadow: none; }
+.hint { font-size: .84rem; color: var(--ink-2); }
+.key { font: 600 .84rem var(--font-mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; white-space: nowrap; background: var(--surface-2); }
+
+/* summary tiles */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
+.tile .k { font: 500 .7rem var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.tile .v { font-family: var(--font-display); font-weight: 800; font-size: 1.55rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: .84rem; color: var(--ink-2); }
+
+/* form */
+.group { display: grid; gap: 8px; }
+.group > .gl { font: 500 .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font-size: .9rem; font-weight: 600; }
+.inwrap { display: flex; align-items: center; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); overflow: hidden; }
+.inwrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.inwrap input { flex: 1; min-width: 0; font: 500 1.15rem var(--font-mono); color: var(--ink); background: none; border: 0; padding: 10px 10px; outline: none; font-variant-numeric: tabular-nums; }
+.inwrap .u { padding: 0 12px 0 4px; color: var(--muted); font: 500 .9rem var(--font-mono); }
+textarea, input[type="datetime-local"] { width: 100%; font: 400 1rem var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px; }
+textarea { min-height: 64px; resize: vertical; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opts button { font: 500 .9rem var(--font-body); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 13px; cursor: pointer; min-height: 40px; }
+.opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn { font: 600 1rem var(--font-body); border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); padding: 12px 14px; cursor: pointer; min-height: 48px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { font-size: .9rem; min-height: 40px; padding: 8px 12px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.err { color: var(--crit); font-weight: 600; font-size: .92rem; }
+
+/* accumulated list */
+.day { display: grid; gap: 8px; }
+.dayhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.dayhead .sum { font-size: .84rem; color: var(--ink-2); }
+.rd { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: start; }
+.rd .when { font: 600 .95rem var(--font-mono); }
+.rd .sky { font-size: .84rem; color: var(--ink-2); margin-left: 8px; }
+.rd .hill { font-size: .78rem; font-weight: 600; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; }
+.rd .vals { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.rd .vals > span { font-size: .88rem; background: var(--surface-2); border-radius: 6px; padding: 2px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rd .vals > span > b { font-weight: 600; }
+.rd .vals > span.step { background: var(--accent-soft); white-space: normal; }
+.rd .vals > span.flag { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+.rd .nt { grid-column: 1 / -1; font-size: .9rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.rd .del { font: 500 .8rem var(--font-body); border: 1px solid var(--line-2); background: none; color: var(--ink-2); border-radius: 6px; padding: 3px 9px; cursor: pointer; min-height: 30px; }
+.empty { color: var(--ink-2); }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--bg); border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: .92rem; z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap; }
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+@media print { .top, .form, .backup, .rd .del, .toast { display: none !important; } body { background: #fff; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div class="brand"><span class="i-pt">Diário de leituras</span><span class="i-en">Readings log</span></div>
+      <div class="links">
+        <a href="solar-resumo.html"><span class="i-pt">Resumo</span><span class="i-en">Brief</span></a>
+        <a href="solar-montagem.html"><span class="i-pt">Montagem</span><span class="i-en">Assembly</span></a>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" id="lang-pt" aria-pressed="true">PT</button>
+          <button type="button" id="lang-en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap page">
+  <header>
+    <span class="eyebrow"><span class="i-pt">Sistema carregando desde 30 nov 2026</span><span class="i-en">System charging since 30 Nov 2026</span></span>
+    <h1><span class="i-pt">Diário de leituras</span><span class="i-en">Readings log</span></h1>
+    <p class="lede"><span class="i-pt">Anote o que o controlador e a bateria mostram. Cada leitura fica guardada e a lista vai acumulando, dia após dia.</span><span class="i-en">Write down what the controller and the battery show. Each reading is kept and the list builds up, day after day.</span></p>
+  </header>
+
+  <section class="tiles" id="tiles" aria-live="polite"></section>
+
+  <div class="cols">
+    <section class="stack form" id="form"></section>
+    <section class="stack">
+      <div id="list" class="stack"></div>
+      <div class="block flat backup" id="backup"></div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  function L(en, pt) { return { en: en, pt: pt }; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function T(x) { if (x == null) return ""; if (typeof x === "string") return x; return '<span class="i-en">' + x.en + '</span><span class="i-pt">' + x.pt + '</span>'; }
+  function K(s) { return '<span class="key">' + s + '</span>'; }
+  /* a number in both languages: point for English, comma for Portuguese */
+  function N(v, d) { var s = Number(v).toFixed(d); return '<span class="i-en">' + s + '</span><span class="i-pt">' + s.replace(".", ",") + '</span>'; }
+
+  var KEY = "solar-diario-v1", LANG_KEY = "solar-resumo-lang";
+  var CAP_AH = 280;   /* Felicity FLA12280 */
+  var store = { rows: [], seeded: false };
+  try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && Array.isArray(raw.rows)) store = raw; } catch (e) {}
+  var canSave = true;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); canSave = true; } catch (e) { canSave = false; } }
+  /* "behind the hill" used to be one of the sky options; it is a mark of its own now */
+  (function () {
+    var changed = false;
+    store.rows.forEach(function (r) { if (r && r.sky === "shade") { delete r.sky; r.hill = true; changed = true; } });
+    /* the battery showed 28 % when the system was switched on; the first reading was seeded without it */
+    if (!store.firstSoc) {
+      store.rows.forEach(function (r) { if (r && r.id === "first-charge" && r.soc == null) { r.soc = 28; changed = true; } });
+      store.firstSoc = true; changed = true;
+    }
+    if (changed) save();
+  })();
+
+  /* the first charge, reported from the bench on the day the system was switched on */
+  if (!store.seeded && !store.rows.length) {
+    store.rows.push({ id: "first-charge", t: "2026-11-30T15:03", sky: "cloud", pvV: 42.3, pvW: 125, batV: 13.4, batA: 9, mode: "4.0", soc: 28,
+      note: "Primeira carga. Watts e ampères aproximados (125+ e 9+)." });
+    store.seeded = true; save();
+  }
+
+  var SKY = [
+    { id: "sun", l: L("Direct sun", "Sol direto") },
+    { id: "mix", l: L("Sun through cloud", "Sol entre nuvens") },
+    { id: "cloud", l: L("Overcast", "Nublado") },
+    { id: "fog", l: L("Thick fog", "Neblina forte") },
+    { id: "rain", l: L("Rain", "Chuva") },
+    { id: "night", l: L("Night", "Noite") }
+  ];
+  var MODE = [
+    { id: "3.0", l: L("3.0 · night", "3.0 · noite") },
+    { id: "4.0", l: L("4.0 · full charge", "4.0 · carga total") },
+    { id: "7.0", l: L("7.0 · boost", "7.0 · boost") },
+    { id: "8.0", l: L("8.0 · float", "8.0 · flutuação") }
+  ];
+  var INV = [{ id: "off", l: L("Off", "Desligado") }, { id: "on", l: L("On", "Ligado") }];
+  /* a mark on top of the weather, not a kind of weather: the sun is up but still (or already) behind the hill */
+  var HILL = [{ id: "yes", l: L("Sun behind the hill", "Sol atrás do morro") }];
+  var HILL_L = HILL[0].l;
+  var NUMS = [
+    { id: "pvV", d: 1, u: "V", l: L("Panel", "Painel"), lo: 0, hi: 60 },
+    { id: "pvW", d: 0, u: "W", l: L("Power", "Potência"), lo: 0, hi: 700 },
+    { id: "batV", d: 1, u: "V", l: L("Battery", "Bateria"), lo: 9, hi: 16 },
+    { id: "batA", d: 1, u: "A", l: L("Charging", "Carga"), lo: 0, hi: 65 },
+    { id: "temp", d: 0, u: "°C", l: L("Temperature", "Temperatura"), lo: -10, hi: 90 },
+    { id: "soc", d: 0, u: "%", l: L("Battery level", "Nível da bateria"), lo: 0, hi: 100 },
+    { id: "invW", d: 0, u: "W", l: L("Inverter load", "Carga do inversor"), lo: 0, hi: 1200 }
+  ];
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+  var draft = { when: "now", sky: null, hill: null, mode: null, inv: null };
+
+  function nowLocal() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+  function dayLabel(day) {
+    var d = new Date(day + "T12:00"), o = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
+    return '<span class="i-en">' + esc(d.toLocaleDateString("en-GB", o)) + '</span><span class="i-pt">' + esc(d.toLocaleDateString("pt-BR", o)) + '</span>';
+  }
+  function shortWhen(t) { return t.slice(8, 10) + "/" + t.slice(5, 7) + " " + t.slice(11, 16); }
+  function has(v) { return v != null && v !== "" && !isNaN(v); }
+  /* newest first; two readings in the same minute keep the order they were saved in */
+  function sorted() {
+    return store.rows.map(function (r, i) { return [r, i]; }).sort(function (a, b) { return a[0].t < b[0].t ? 1 : a[0].t > b[0].t ? -1 : b[1] - a[1]; }).map(function (x) { return x[0]; });
+  }
+  function latest(rows, f) { for (var i = 0; i < rows.length; i++) if (has(rows[i][f])) return rows[i]; return null; }
+
+  /* ---------- form ---------- */
+  function chips(name, list) {
+    return '<div class="opts" data-group="' + name + '">' + list.map(function (o) {
+      return '<button type="button" data-val="' + o.id + '" aria-pressed="' + (draft[name] === o.id) + '">' + T(o.l) + '</button>'; }).join("") + '</div>';
+  }
+  function numField(id) {
+    var f = byId(NUMS, id);
+    return '<div class="field"><label for="f-' + id + '">' + T(f.l) + '</label><div class="inwrap"><input id="f-' + id + '" inputmode="decimal" autocomplete="off" enterkeyhint="next"><span class="u">' + f.u + '</span></div></div>';
+  }
+  function renderForm() {
+    var h = '<div class="block">';
+    h += '<h2>' + T(L("New reading", "Nova leitura")) + '</h2>';
+    h += '<p class="hint">' + T(L("Fill in what you have. Nothing is required except one value.", "Preencha o que tiver. Nada é obrigatório, só precisa de um valor.")) + '</p>';
+
+    h += '<div class="group"><span class="gl">' + T(L("When", "Quando")) + '</span>' +
+      chips("when", [{ id: "now", l: L("Now", "Agora") }, { id: "other", l: L("Another time", "Outro horário") }]) +
+      '<input type="datetime-local" id="f-when" aria-label="Data e hora" hidden></div>';
+
+    h += '<div class="group"><span class="gl">' + T(L("Sky", "Céu")) + '</span>' + chips("sky", SKY) + '</div>';
+
+    h += '<div class="group"><span class="gl">' + T(L("Hill", "Morro")) + '</span>' + chips("hill", HILL) +
+      '<p class="hint">' + T(L("Mark it when the sun is up but has not cleared the hill yet, or has already gone behind it. It adds to the sky above, it does not replace it.", "Marque quando o sol já nasceu mas ainda não saiu de trás do morro, ou já se escondeu atrás dele. Soma com o céu acima, não substitui.")) + '</p></div>';
+
+    h += '<div class="group"><span class="gl">' + T(L("Controller · " + K("PV") + " key", "Controlador · tecla " + K("PV"))) + '</span>' +
+      '<div class="pair">' + numField("pvV") + numField("pvW") + '</div>' +
+      '<p class="hint">' + T(L("First press shows the volts, second press the watts.", "O primeiro toque mostra os volts, o segundo os watts.")) + '</p></div>';
+
+    h += '<div class="group"><span class="gl">' + T(L("Controller · " + K("BAT ▲") + " key", "Controlador · tecla " + K("BAT ▲"))) + '</span>' +
+      '<div class="pair">' + numField("batV") + numField("batA") + '</div>' +
+      '<div class="pair">' + numField("temp") + '<div></div></div>' +
+      '<p class="hint">' + T(L("Before you press anything, the screen already shows the battery volts (near 13). One press: amps. Two presses: temperature. The fixed numbers further on (14.4, 13.8, 12.6, 11.0) are settings, not readings: leave them out.", "Sem apertar nada, a tela já mostra os volts da bateria (perto de 13). Um toque: ampères. Dois toques: temperatura. Os números fixos que vêm depois (14,4 · 13,8 · 12,6 · 11,0) são ajustes, não leituras: não anote.")) + '</p></div>';
+
+    h += '<div class="group"><span class="gl">' + T(L("Work mode, top right of the screen", "Modo (WORK MODE), no alto à direita da tela")) + '</span>' + chips("mode", MODE) + '</div>';
+
+    h += '<div class="group"><span class="gl">' + T(L("The battery's own display", "O visor da própria bateria")) + '</span>' +
+      '<div class="pair">' + numField("soc") + '<div></div></div></div>';
+
+    h += '<div class="group"><span class="gl">' + T(L("Inverter", "Inversor")) + '</span>' + chips("inv", INV) +
+      '<div class="pair">' + numField("invW") + '<div></div></div></div>';
+
+    h += '<div class="group"><label class="gl" for="f-note">' + T(L("Note", "Nota")) + '</label><textarea id="f-note" maxlength="400"></textarea></div>';
+
+    h += '<p class="err" id="err" hidden></p>';
+    h += '<button type="button" class="btn primary" id="saveBtn">' + T(L("Save reading", "Guardar leitura")) + '</button>';
+    h += '</div>';
+    document.getElementById("form").innerHTML = h;
+  }
+  function readNum(id) {
+    var el = document.getElementById("f-" + id), s = el.value.trim().replace(",", ".");
+    if (s === "") return null;
+    var v = Number(s); return isNaN(v) ? NaN : v;
+  }
+  function showErr(x) { var e = document.getElementById("err"); if (!x) { e.hidden = true; e.innerHTML = ""; return; } e.innerHTML = T(x); e.hidden = false; }
+  function submit() {
+    var r = { id: "r" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) }, any = false;
+    for (var i = 0; i < NUMS.length; i++) {
+      var f = NUMS[i], v = readNum(f.id);
+      if (v === null) continue;
+      if (isNaN(v) || v < f.lo || v > f.hi) {
+        showErr(L("Check “" + f.l.en + "”: it should be a number between " + f.lo + " and " + f.hi + ".", "Confira “" + f.l.pt + "”: precisa ser um número entre " + f.lo + " e " + f.hi + "."));
+        document.getElementById("f-" + f.id).focus(); return;
+      }
+      r[f.id] = v; any = true;
+    }
+    if (draft.mode) { r.mode = draft.mode; any = true; }
+    if (draft.inv) { r.inv = draft.inv; any = true; }
+    if (draft.sky) r.sky = draft.sky;
+    if (draft.hill) r.hill = true;
+    var note = document.getElementById("f-note").value.trim();
+    if (note) { r.note = note; any = true; }
+    if (!any) { showErr(L("Type at least one value before saving.", "Digite pelo menos um valor antes de guardar.")); return; }
+    var w = document.getElementById("f-when").value;
+    r.t = draft.when === "other" && w ? w.slice(0, 16) : nowLocal();
+    showErr(null);
+    store.rows.push(r); save();
+    NUMS.forEach(function (f) { document.getElementById("f-" + f.id).value = ""; });
+    document.getElementById("f-note").value = "";
+    draft.mode = null; draft.inv = null; draft.when = "now";
+    document.getElementById("f-when").hidden = true;
+    syncChips(); renderData();
+    toast(canSave ? L("Reading saved", "Leitura guardada") : L("Not saved: this browser blocks storage", "Não guardou: este navegador bloqueia o armazenamento"));
+  }
+  function syncChips() {
+    Array.prototype.forEach.call(document.querySelectorAll("#form .opts"), function (g) {
+      var name = g.getAttribute("data-group");
+      Array.prototype.forEach.call(g.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(draft[name] === b.getAttribute("data-val"))); });
+    });
+  }
+
+  /* ---------- summary + accumulated list ---------- */
+  function flags(r) {
+    var out = [];
+    if (has(r.batV) && r.batV >= 14.7) out.push(L("battery above 14.6 V", "bateria acima de 14,6 V"));
+    if (has(r.batV) && r.batV < 12) out.push(L("battery below 12 V", "bateria abaixo de 12 V"));
+    if (has(r.temp) && r.temp >= 60) out.push(L("controller hot", "controlador quente"));
+    if (has(r.soc) && r.soc <= 15) out.push(L("battery level low", "nível da bateria baixo"));
+    return out;
+  }
+  /* from one noted battery level to the next: how much it moved, in how long, and the average current that means */
+  var steps = {};
+  function dur(m) { m = Math.round(m); var h = Math.floor(m / 60), r = m % 60; return (h ? h + " h" : "") + (h && r ? " " : "") + (r || !h ? r + " min" : ""); }
+  function signed(v, d) { return (v > 0 ? "+" : v < 0 ? "−" : "") + N(Math.abs(v), d); }
+  function socSteps(rows) {   /* rows newest first */
+    var out = {}, prev = null;
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var r = rows[i]; if (!has(r.soc)) continue;
+      if (prev) { var m = (Date.parse(r.t) - Date.parse(prev.t)) / 60000; if (m > 0 && m <= 36 * 60) out[r.id] = { from: prev, mins: m, d: r.soc - prev.soc }; }
+      prev = r;
+    }
+    return out;
+  }
+  function stepHTML(r) {
+    var st = steps[r.id]; if (!st) return "";
+    var w = st.from.t.slice(0, 10) === r.t.slice(0, 10) ? st.from.t.slice(11, 16) : shortWhen(st.from.t);
+    var h = signed(st.d, 0) + " % " + T(L("in ", "em ")) + dur(st.mins);
+    /* the level moves in whole percents, so a rate over a few minutes would mean nothing */
+    if (st.mins >= 30) { var hrs = st.mins / 60; h += " · " + signed(st.d / hrs, 1) + " %/h · ≈ " + signed(st.d * CAP_AH / 100 / hrs, 1) + " A"; }
+    return '<span class="step"><b>' + T(L("Since " + w, "Desde " + w)) + '</b> ' + h + '</span>';
+  }
+  function val(label, html) { return '<span><b>' + T(label) + '</b> ' + html + '</span>'; }
+  function rowHTML(r) {
+    var v = [], sky = byId(SKY, r.sky), mode = byId(MODE, r.mode);
+    if (has(r.pvV) || has(r.pvW)) v.push(val(L("Panel", "Painel"), [has(r.pvV) ? N(r.pvV, 1) + " V" : "", has(r.pvW) ? N(r.pvW, 0) + " W" : ""].filter(Boolean).join(" · ")));
+    if (has(r.batV) || has(r.batA)) v.push(val(L("Battery", "Bateria"), [has(r.batV) ? N(r.batV, 1) + " V" : "", has(r.batA) ? N(r.batA, 1) + " A" : ""].filter(Boolean).join(" · ")));
+    if (has(r.soc)) v.push(val(L("Level", "Nível"), N(r.soc, 0) + " %"));
+    var sh = stepHTML(r); if (sh) v.push(sh);
+    if (mode) v.push(val(L("Mode", "Modo"), T(mode.l)));
+    if (has(r.temp)) v.push(val(L("Temp.", "Temp."), N(r.temp, 0) + " °C"));
+    if (r.inv || has(r.invW)) v.push(val(L("Inverter", "Inversor"), [r.inv ? T(byId(INV, r.inv).l) : "", has(r.invW) ? N(r.invW, 0) + " W" : ""].filter(Boolean).join(" · ")));
+    flags(r).forEach(function (f) { v.push('<span class="flag">⚠ ' + T(f) + '</span>'); });
+    return '<div class="rd"><div><span class="when">' + r.t.slice(11, 16) + '</span>' + (sky ? '<span class="sky">' + T(sky.l) + '</span>' : "") + (r.hill ? '<span class="hill">' + T(HILL_L) + '</span>' : "") + '</div>' +
+      '<button type="button" class="del" data-del="' + esc(r.id) + '">' + T(L("Delete", "Apagar")) + '</button>' +
+      (v.length ? '<div class="vals">' + v.join("") + '</div>' : "") +
+      (r.note ? '<div class="nt">' + esc(r.note) + '</div>' : "") + '</div>';
+  }
+  function daySum(rows) {   /* rows of one day, newest first */
+    var parts = [L(rows.length + (rows.length === 1 ? " reading" : " readings"), rows.length + (rows.length === 1 ? " leitura" : " leituras"))];
+    var maxW = null; rows.forEach(function (r) { if (has(r.pvW) && (maxW === null || r.pvW > maxW)) maxW = r.pvW; });
+    var h = T(parts[0]);
+    if (maxW !== null) h += " · " + T(L("peak ", "pico de ")) + N(maxW, 0) + " W";
+    var socs = rows.filter(function (r) { return has(r.soc); });
+    if (socs.length >= 2) {
+      var a = socs[socs.length - 1].soc, b = socs[0].soc, ah = (b - a) * CAP_AH / 100;
+      var span = (Date.parse(socs[0].t) - Date.parse(socs[socs.length - 1].t)) / 60000;
+      h += " · " + T(L("level ", "nível ")) + N(a, 0) + " → " + N(b, 0) + " % (" + (ah >= 0 ? "+" : "−") + N(Math.abs(ah), 0) + " Ah" + (span > 0 ? T(L(" in ", " em ")) + dur(span) : "") + ")";
+    }
+    return h;
+  }
+  function renderData() {
+    var rows = sorted(), today = nowLocal().slice(0, 10);
+    steps = socSteps(rows);
+    /* tiles */
+    var last = rows[0], lSoc = latest(rows, "soc"), lV = latest(rows, "batV");
+    var tRows = rows.filter(function (r) { return r.t.slice(0, 10) === today; });
+    var tMax = null; tRows.forEach(function (r) { if (has(r.pvW) && (tMax === null || r.pvW > tMax)) tMax = r.pvW; });
+    var days = {}; rows.forEach(function (r) { days[r.t.slice(0, 10)] = 1; });
+    var nDays = Object.keys(days).length;
+    function tile(k, v, s) { return '<div class="tile"><span class="k">' + T(k) + '</span><span class="v">' + v + '</span><span class="s">' + s + '</span></div>'; }
+    var dash = "–";
+    document.getElementById("tiles").innerHTML =
+      tile(L("Last reading", "Última leitura"), last ? (has(last.pvW) ? N(last.pvW, 0) + " W" : has(last.batA) ? N(last.batA, 1) + " A" : has(last.batV) ? N(last.batV, 1) + " V" : dash) : dash, last ? shortWhen(last.t) : T(L("none yet", "nenhuma ainda"))) +
+      tile(L("Battery", "Bateria"), lSoc ? N(lSoc.soc, 0) + " %" : lV ? N(lV.batV, 1) + " V" : dash, lSoc && lV ? N(lV.batV, 1) + " V · " + shortWhen(lSoc.t) : lSoc ? shortWhen(lSoc.t) : lV ? shortWhen(lV.t) + " · " + T(L("level not noted", "nível não anotado")) : "&nbsp;") +
+      tile(L("Today's peak", "Pico de hoje"), tMax !== null ? N(tMax, 0) + " W" : dash, T(L(tRows.length + (tRows.length === 1 ? " reading today" : " readings today"), tRows.length + (tRows.length === 1 ? " leitura hoje" : " leituras hoje")))) +
+      tile(L("Accumulated", "Acumulado"), String(rows.length), T(L((rows.length === 1 ? "reading" : "readings") + " in " + nDays + (nDays === 1 ? " day" : " days"), (rows.length === 1 ? "leitura" : "leituras") + " em " + nDays + (nDays === 1 ? " dia" : " dias"))));
+    /* list */
+    var h = '<h2>' + T(L("Readings so far", "Leituras até agora")) + '</h2>';
+    if (!rows.length) h += '<p class="empty">' + T(L("Nothing yet. Your first reading will appear here.", "Nada ainda. A sua primeira leitura aparece aqui.")) + '</p>';
+    var order = [], by = {};
+    rows.forEach(function (r) { var d = r.t.slice(0, 10); if (!by[d]) { by[d] = []; order.push(d); } by[d].push(r); });
+    order.forEach(function (d) {
+      h += '<div class="day"><div class="dayhead"><h3>' + dayLabel(d) + '</h3><span class="sum">' + daySum(by[d]) + '</span></div>' + by[d].map(rowHTML).join("") + '</div>';
+    });
+    document.getElementById("list").innerHTML = h;
+  }
+
+  /* ---------- backup ---------- */
+  function renderBackup() {
+    document.getElementById("backup").innerHTML =
+      '<h2>' + T(L("Keep a copy", "Guardar uma cópia")) + '</h2>' +
+      '<p class="hint">' + T(L("The readings live only in this browser, on this device. Clearing the browser's data erases them, and another phone or computer will not see them. Make a copy now and then.", "As leituras ficam só neste navegador, neste aparelho. Limpar os dados do navegador apaga tudo, e outro celular ou computador não enxerga. Faça uma cópia de vez em quando.")) + '</p>' +
+      '<div class="btnrow">' +
+      '<button type="button" class="btn small" id="copyBtn">' + T(L("Copy as text", "Copiar como texto")) + '</button>' +
+      '<button type="button" class="btn small" id="dlBtn">' + T(L("Download copy (.json)", "Baixar cópia (.json)")) + '</button>' +
+      '<button type="button" class="btn small" id="upBtn">' + T(L("Restore a copy", "Restaurar uma cópia")) + '</button>' +
+      '<input type="file" id="upFile" accept="application/json,.json" hidden>' +
+      '</div>' +
+      '<p class="hint">' + T(L("“Copy as text” puts a table on the clipboard, ready to paste into a message or a spreadsheet.", "“Copiar como texto” põe uma tabela na área de transferência, pronta para colar numa mensagem ou numa planilha.")) + '</p>';
+  }
+  var COLS = ["t", "sky", "hill", "pvV", "pvW", "batV", "batA", "temp", "mode", "soc", "inv", "invW", "note"];
+  function asText() {
+    var rows = sorted().reverse();
+    return [COLS.join("\t")].concat(rows.map(function (r) {
+      return COLS.map(function (c) { var v = c === "hill" ? (r.hill ? "yes" : "") : r[c]; return v == null ? "" : String(v).replace(/[\t\r\n]+/g, " "); }).join("\t"); })).join("\n");
+  }
+  function copyText() {
+    var txt = asText();
+    function ok() { toast(L("Copied", "Copiado")); }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var done = false; try { done = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(done ? L("Copied", "Copiado") : L("Could not copy", "Não deu para copiar"));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
+  }
+  function download() {
+    var blob = new Blob([JSON.stringify({ app: KEY, exported: nowLocal(), rows: sorted().reverse() }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "solar-diario-" + nowLocal().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function restore(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var added = 0;
+      try {
+        var data = JSON.parse(fr.result), rows = Array.isArray(data) ? data : data.rows;
+        var seen = {}; store.rows.forEach(function (r) { seen[r.id] = 1; });
+        rows.forEach(function (r) {
+          if (!r || typeof r.t !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r.t)) return;
+          var id = String(r.id || ("i" + r.t)); if (seen[id]) return;
+          var c = { id: id, t: r.t.slice(0, 16) };
+          NUMS.forEach(function (f) { if (has(r[f.id])) c[f.id] = Number(r[f.id]); });
+          if (byId(SKY, r.sky)) c.sky = r.sky; if (r.hill === true || r.sky === "shade") c.hill = true; if (byId(MODE, r.mode)) c.mode = r.mode; if (byId(INV, r.inv)) c.inv = r.inv;
+          if (r.note) c.note = String(r.note).slice(0, 400);
+          store.rows.push(c); seen[id] = 1; added++;
+        });
+      } catch (e) { toast(L("That file is not a copy of the log", "Esse arquivo não é uma cópia do diário")); return; }
+      save(); renderData();
+      toast(L(added + " readings added", added + " leituras adicionadas"));
+    };
+    fr.readAsText(file);
+  }
+
+  var toastTimer = null;
+  function toast(x) { var t = document.getElementById("toast"); t.innerHTML = T(x); t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, 2200); }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) return;
+    var g = b.parentNode && b.parentNode.getAttribute ? b.parentNode.getAttribute("data-group") : null;
+    if (g) {
+      var v = b.getAttribute("data-val");
+      draft[g] = g === "when" ? v : (draft[g] === v ? null : v);
+      if (g === "when") { var w = document.getElementById("f-when"); w.hidden = v !== "other"; if (v === "other" && !w.value) w.value = nowLocal(); }
+      syncChips(); return;
+    }
+    if (b.id === "saveBtn") return submit();
+    if (b.id === "copyBtn") return copyText();
+    if (b.id === "dlBtn") return download();
+    if (b.id === "upBtn") return document.getElementById("upFile").click();
+    var del = b.getAttribute("data-del");
+    if (del) {
+      var pt = document.documentElement.getAttribute("data-lang") === "pt";
+      if (!window.confirm(pt ? "Apagar esta leitura?" : "Delete this reading?")) return;
+      store.rows = store.rows.filter(function (r) { return r.id !== del; }); save(); renderData();
+    }
+  });
+  document.addEventListener("change", function (ev) { if (ev.target.id === "upFile" && ev.target.files[0]) { restore(ev.target.files[0]); ev.target.value = ""; } });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Enter" || !ev.target || ev.target.tagName !== "INPUT" || ev.target.id.indexOf("f-") !== 0) return;
+    var ins = Array.prototype.slice.call(document.querySelectorAll('#form input[inputmode="decimal"]')), i = ins.indexOf(ev.target);
+    if (i > -1 && i < ins.length - 1) { ev.preventDefault(); ins[i + 1].focus(); }
+  });
+
+  function setLang(l) {
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    document.getElementById("lang-pt").setAttribute("aria-pressed", l === "pt");
+    document.getElementById("lang-en").setAttribute("aria-pressed", l === "en");
+    document.title = l === "pt" ? "Diário de Leituras" : "Readings Log";
+    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  }
+  document.getElementById("lang-pt").addEventListener("click", function () { setLang("pt"); });
+  document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+  var saved = null; try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+  setLang(saved === "en" ? "en" : "pt");
+
+  renderForm(); renderData(); renderBackup();
+})();
+</script>
+</body>
+</html>

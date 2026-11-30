@@ -111,6 +111,13 @@ section > .wrap > header p { color: var(--ink-2); }
 .hero-text { display: grid; gap: 14px; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .9rem; color: var(--ink-2); }
 .hero-meta b { color: var(--ink); font-weight: 600; }
+/* the other pages of the project: always visible, at every width */
+.pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.pages a { display: grid; gap: 4px; align-content: start; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 12px 14px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow); }
+.pages a:hover, .pages a:focus-visible { border-color: var(--accent); }
+.pages a > b { font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1.25; }
+.pages a > b > i { font-style: normal; color: var(--accent); }
+.pages a > small { font-size: .84rem; color: var(--ink-2); line-height: 1.35; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; box-shadow: var(--shadow); }
 .tile .v { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; line-height: 1; color: var(--ink); }
@@ -354,6 +361,7 @@ footer.foot ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
     <nav class="topnav" aria-label="Seções">
       <a href="solar-montagem.html"><b><span class="i-pt">Montagem passo a passo</span><span class="i-en">Step-by-step assembly</span></b></a>
       <a href="solar-multimetro.html"><span class="i-pt">Multímetro</span><span class="i-en">Meter</span></a>
+      <a href="solar-diario.html"><span class="i-pt">Diário</span><span class="i-en">Log</span></a>
       <a href="#ligacao"><span class="i-pt">Ligação</span><span class="i-en">Wiring</span></a>
       <a href="#equipamento"><span class="i-pt">Equipamento</span><span class="i-en">Equipment</span></a>
       <a href="#falta"><span class="i-pt">O que falta</span><span class="i-en">Missing</span></a>
@@ -383,6 +391,12 @@ footer.foot ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
         <span><b><span class="i-pt">Autonomia</span><span class="i-en">Autonomy</span></b> ≈ <span class="i-pt">2,5 dias sem sol</span><span class="i-en">2.5 days without sun</span></span>
       </div>
     </div>
+      <nav class="pages" aria-label="Páginas do projeto / Project pages">
+        <a href="solar-diario.html"><b><span class="i-pt">Diário de leituras</span><span class="i-en">Readings log</span> <i aria-hidden="true">→</i></b><small><span class="i-pt">Anotar o que o controlador e a bateria mostram, dia após dia.</span><span class="i-en">Note what the controller and the battery show, day after day.</span></small></a>
+        <a href="solar-montagem.html"><b><span class="i-pt">Montagem passo a passo</span><span class="i-en">Step-by-step assembly</span> <i aria-hidden="true">→</i></b><small><span class="i-pt">O carrinho do começo ao fim, com as fotos da obra.</span><span class="i-en">The cart from start to finish, with the build photos.</span></small></a>
+        <a href="solar-multimetro.html"><b><span class="i-pt">Multímetro, do zero</span><span class="i-en">The meter, from zero</span> <i aria-hidden="true">→</i></b><small><span class="i-pt">Medir volts e usar o bipe de continuidade.</span><span class="i-en">Measuring volts and using the continuity beep.</span></small></a>
+        <a href="solar-build.html"><b><span class="i-pt">Versão detalhada</span><span class="i-en">Detailed version</span> <i aria-hidden="true">→</i></b><small><span class="i-pt">Checklists, compras e cada etapa por extenso.</span><span class="i-en">Checklists, purchases and every stage in full.</span></small></a>
+      </nav>
     <div class="tiles" id="tiles"></div>
   </div>
 </header>
@@ -685,7 +699,7 @@ footer.foot ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
       <div class="step"><span class="n">5</span><h3><span class="i-pt">Cargas</span><span class="i-en">Loads</span></h3><p><span class="i-pt">Extensão e depois uma carga por vez: Starlink, MacBook, monitor. Observe a corrente e a ventoinha.</span><span class="i-en">Extension, then one load at a time: Starlink, MacBook, monitor. Watch the current and the fan.</span></p></div>
       <div class="step off"><span class="n">↺</span><h3><span class="i-pt">Desligar</span><span class="i-en">Shutdown</span></h3><p><span class="i-pt">O inverso: inversor, disjuntor PV, disjuntor da bateria, botão da bateria. À noite, só a chave do inversor.</span><span class="i-en">The reverse: inverter, PV breaker, battery breaker, battery button. At night, only the inverter switch.</span></p></div>
     </div>
-    <div class="aside" style="margin-top:14px"><p><span class="i-pt"><b>Enquanto o cabo de 15 m não chega:</b> o carrinho pode ser montado e ligado sem o painel (<a href="solar-montagem.html">montagem passo a passo</a>). Faça os passos 1, 2, 4 e 5 e deixe o disjuntor PV desligado, sem nada nos bornes de cima. A bateria alimenta o controlador e o inversor normalmente, mas não recarrega: ela vem com carga parcial, então acompanhe a porcentagem no LCD. Quando o cabo chegar: disjuntor PV desligado, ilhós nos bornes de cima, MC4 no painel por último, e só então o passo 3.</span><span class="i-en"><b>Until the 15 m cable arrives:</b> the cart can be assembled and powered without the panel (<a href="solar-montagem.html">step-by-step assembly</a>). Do steps 1, 2, 4 and 5 and leave the PV breaker off, with nothing in its top terminals. The battery feeds the controller and the inverter normally but does not recharge: it ships partly charged, so watch the percentage on its LCD. When the cable arrives: PV breaker off, ferrules into its top terminals, MC4 at the panel last, and only then step 3.</span></p></div>
+    <div class="aside" style="margin-top:14px"><p><span class="i-pt"><b>Em operação desde 30 nov 2026:</b> o painel carrega a bateria pelo controlador, no perfil USE (14,4 / 13,8 V). O que o controlador e a bateria mostram a cada dia fica anotado no <a href="solar-diario.html">diário de leituras</a>. A montagem inteira, com as fotos, está na <a href="solar-montagem.html">montagem passo a passo</a>.</span><span class="i-en"><b>Running since 30 Nov 2026:</b> the panel charges the battery through the controller, on the USE profile (14.4 / 13.8 V). What the controller and the battery show each day is noted in the <a href="solar-diario.html">readings log</a>. The whole build, with photos, is in the <a href="solar-montagem.html">step-by-step assembly</a>.</span></p></div>
     <div class="rules">
       <div class="rule crit"><svg aria-hidden="true"><use href="#ic-batt"/></svg><div><b><span class="i-pt">Bateria primeiro, painel por último</span><span class="i-en">Battery first, panel last</span></b><p><span class="i-pt">PV num controlador sem bateria destrói o controlador. O manual da PowMr diz isso em maiúsculas.</span><span class="i-en">PV into a controller with no battery destroys the controller. The PowMr manual says it in capitals.</span></p></div></div>
       <div class="rule crit"><svg aria-hidden="true"><use href="#ic-sun"/></svg><div><b><span class="i-pt">Nunca abra um MC4 ao sol</span><span class="i-en">Never open an MC4 in the sun</span></b><p><span class="i-pt">49 V CC puxa arco. Desligue o disjuntor PV ou cubra o vidro antes.</span><span class="i-en">49 V DC draws an arc. Open the PV breaker or cover the glass first.</span></p></div></div>
@@ -1092,7 +1106,7 @@ footer.foot ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
       <li><a href="https://www.dgtec.com.br/energia-solar/inversor-off-grid/inversor-onda-senoidal/inversor-1000w-12v-110v-onda-senoidal-pura-kp-584-knup" target="_blank" rel="noopener">Knup KP-584 / KP-584A · <span class="i-pt">ficha</span><span class="i-en">spec sheet</span></a></li>
       <li><a href="https://api.fame.com.br/uploads/disjuntor_nema_fnh_2019_3f91ed056c.pdf" target="_blank" rel="noopener">Fame FNH · <span class="i-pt">catálogo</span><span class="i-en">catalogue</span></a></li>
     </ul>
-    <span><span class="i-pt">Montagem do carrinho, passo a passo: </span><span class="i-en">Cart assembly, step by step: </span><a href="solar-montagem.html">solar-montagem.html</a> · <span class="i-pt">versão detalhada com checklists: </span><span class="i-en">detailed version with checklists: </span><a href="solar-build.html">solar-build.html</a> · <span class="i-pt">plano em texto: </span><span class="i-en">text plan: </span><a href="solar-system.pt-BR.md">solar-system.pt-BR.md</a> / <a href="solar-system.md">solar-system.md</a></span>
+    <span><span class="i-pt">Diário de leituras: </span><span class="i-en">Readings log: </span><a href="solar-diario.html">solar-diario.html</a> · <span class="i-pt">Montagem do carrinho, passo a passo: </span><span class="i-en">Cart assembly, step by step: </span><a href="solar-montagem.html">solar-montagem.html</a> · <span class="i-pt">multímetro, do zero: </span><span class="i-en">the meter, from zero: </span><a href="solar-multimetro.html">solar-multimetro.html</a> · <span class="i-pt">versão detalhada com checklists: </span><span class="i-en">detailed version with checklists: </span><a href="solar-build.html">solar-build.html</a> · <span class="i-pt">plano em texto: </span><span class="i-en">text plan: </span><a href="solar-system.pt-BR.md">solar-system.pt-BR.md</a> / <a href="solar-system.md">solar-system.md</a></span>
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1107,7 +1121,7 @@ footer.foot ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
     pvbrk: "received", batbrk: "received", jump16: "received", batcab35: "received",
     dcbrk63: "received", jump6: "received", ferr: "received", mega: "received", dinbox: "received",
     lug6: "received", meter: "received", ext: "received", home: "received",
-    pvcable: "ordered"
+    pvcable: "received"
   };
 
   function L(en, pt) { return { en: en, pt: pt }; }

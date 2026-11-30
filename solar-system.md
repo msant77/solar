@@ -36,7 +36,7 @@ INDOORS (provisional: on the wooden cart)
       │ │      battery FIRST, PV only after the screen shows 12 V · vertical, terminals down, 75 mm clear, not above the battery
       │ │  6 mm² solar cable, ≤ 50 cm per pole, ≈ 45–50 A at midday (the controller's terminals take no more than 6 mm²)
       ╪    DC 63 A 2-pole breaker: red through one pole, black through the other (the Fame FNH 60 A is the spare)
-      │ │  M8 lug at the battery, ferrule at the breaker, ferrule or bare at the controller
+      │ │  M8 lug at the battery, ferrule at the breaker, ferrule at the controller
 [ Felicity FLA12280 · 12.8 V 280 Ah ]  3.6 kWh · 26 kg · − left, + right · own on/off + breaker + fuse · charge 14.4 V · ≤ 150 A · studs M8 · not on flammable material
       │ │  battery + → fuse holder: red Felicity 35 mm² (fork at the battery, ring at the holder)
       ┴    MEGA 100 A fuse on the + cable only, beside the breaker box (the second 100 A fuse and the second holder are spares)
@@ -52,7 +52,7 @@ INDOORS (provisional: on the wooden cart)
 |---|---|---|---|---|---|---|
 | Panel → PV breaker | 6 mm² solar (NBR 16612), red + black | 15 m | MC4 at the panel · factory ferrule into breaker | 2P DC 25 A (panel max series fuse 30 A) | 15.6 A (Isc 16.3 A) | ≈ 1.5 V (3.7 %) |
 | PV breaker → controller PV | 6 mm² solar (from the 5 m + 5 m) | 30–50 cm | ferrule both ends | — | 15.6 A | — |
-| Controller BAT → battery | 6 mm² solar (NBR 16612) | ≤ 50 cm per pole | ferrule or bare at controller · ferrule at breaker · M8 lug at battery | DC 63 A, both poles | ~45 A | ≈ 0.15 V |
+| Controller BAT → battery | 6 mm² solar (NBR 16612) | ≤ 50 cm per pole | ferrule at controller · ferrule at breaker · M8 lug at battery | DC 63 A, both poles | ~45 A | ≈ 0.15 V |
 | Battery + → fuse holder | Felicity 35 mm² cable, red (have) | as shipped, 1 m | fork at the battery · M8 ring at the holder | MEGA 100 A | up to 85 A briefly | ≈ 0.03 V |
 | Fuse holder → inverter + | 16 mm² jumper (have) | 30 cm | M8 lugs both ends | MEGA 100 A | up to 85 A (1000 W) | ≈ 0.02 V |
 | Battery − → inverter − | Felicity 35 mm² cable, black (have) | as shipped | M8 ring at the battery · fork at the inverter | — | up to 85 A (1000 W) | ≈ 0.02 V |
@@ -60,6 +60,15 @@ INDOORS (provisional: on the wooden cart)
 | Panel frame → rod (metal frame only) | ≥ 4 mm² green (6 mm² fine) | as needed | M5 stainless at the frame · clamp at rod | — | — | — |
 
 Terminal rules: ring lugs (olhal) only on threaded studs (battery, inverter, fuse holder). Ferrules (ilhós) in clamp terminals (breakers, controller); bare wire only where a ferrule does not fit. MEGA holder: M8 ring lugs, each on top of the fuse blade, then flat washer, spring washer and nut. At most two lugs per battery stud: the inverter cable against the terminal, the controller cable on top. Fork terminals (the Felicity cables, inverter side): fully seated around the stud, washer on top, re-checked after the first week. Never bare wire wrapped around a stud, never alligator clips.
+
+**Ferrules on the 6 mm² solar cable: bench notes (2026-11-30).** Stripping is the hardest part, not crimping: the cable has two coating layers, the inner white one is hard and does not tear by pulling or twisting, and the tube of the E6012 ferrule is a tight fit for the copper. The order that works:
+
+1. Cut the cable end at a slant, 30 to 45°. A square cut almost never enters the ferrule; the slanted tip goes in a little at a time.
+2. Score both coating layers gently, all the way around, at the length of the whole ferrule (about 20 mm). A deep cut slices the copper.
+3. Pull the cut piece straight off. No bending to check the cut and no twisting: a bend makes a belly in the copper that never enters the tube, and a twist makes the bundle fatter.
+4. Push the ferrule on right away with light pressure; if it stops, pull back a millimetre and go again instead of forcing. The copper should end within 1 to 2 mm of the tip of the tube. Snip what sticks out and crimp with the HSC8.
+
+The first seconds show whether it will go in; a bad start can sometimes be saved, otherwise cut the end off and use a fresh ferrule. Pull-test every crimp, and cover any copper left showing under the yellow collar with electrical tape. The ferrule fits the controller's terminals; the controller's screws are Pozidriv and take a PZ1 tip (a Phillips tip slips and chews the head).
 
 ## 4. Parts: bought / received / to buy
 
@@ -121,7 +130,7 @@ Mercado Livre search terms are in `code`. "Now" = needed before the first power-
 | Item | Role | Bought | Received | Notes / search |
 |---|---|---|---|---|
 | Alicate amperímetro digital Minipa ET-3200 | Polarity, DC voltage, continuity | Yes | Yes | DC voltage to 1000 V, continuity beep. The clamp reads AC current only: DC currents come from the controller screen and the battery LCD. |
-| Chave 13 mm, chaves de fenda/phillips, alicate de corte e desencapador, trena, nível, cavadeira | Assembly and structure (torque wrench helps for 15–20 N·m) | — | — | |
+| Chave 13 mm, chaves de fenda/phillips, ponta Pozidriv PZ1, alicate de corte e desencapador, trena, nível, cavadeira | Assembly and structure (torque wrench helps for 15–20 N·m). The PZ1 tip is for the controller's terminal screws. | — | — | |
 | Tábuas de madeira no carrinho + placas não inflamáveis (bateria e controlador) | Two boards side by side as the vertical panel; ceramic plate under the battery; fibre-cement, sheet metal or tile behind the controller | No | No | PowMr's manual asks for a non-flammable surface behind the controller |
 
 ### Later (permanent home under the house)

@@ -28,6 +28,7 @@ Everything except the panel lives on a wooden cart on casters: the battery on th
 | [Detailed page](https://solar.marcosantana.dev/solar-build) (`solar-build.html`) | Every part, the build plan by phase, the golden rules and the checks to make when the boxes arrive. |
 | [Cart assembly](https://solar.marcosantana.dev/solar-montagem) (`solar-montagem.html`) | A 3D model of the cart you can turn and zoom, and 14 steps in building order. Each step shows what to do, which cables it uses, what to measure, and photos of the real build. |
 | [The clamp meter, from zero](https://solar.marcosantana.dev/solar-multimetro) (`solar-multimetro.html`) | Lessons for someone who has never held a meter, one small thing per screen. Two parts so far: DC volts (is the battery off?) and the continuity beep (is this cable really connected?). |
+| [Readings log](https://solar.marcosantana.dev/solar-diario) (`solar-diario.html`) | A form for the daily readings from the controller and the battery (panel volts and watts, battery volts and amps, charge level, sky). The entries build up by day and stay in the browser, with copy, download and restore. |
 | Build plan (`solar-system.md`, `solar-system.pt-BR.md`) | The same plan as plain text, in English and in Brazilian Portuguese. |
 
 [![The meter lessons: the first beep, with the two probe tips together](img/readme/meter.jpg)](https://solar.marcosantana.dev/solar-multimetro#p11)
@@ -53,6 +54,7 @@ solar-resumo.html        installer brief (the home page)
 solar-build.html         detailed page
 solar-montagem.html      cart assembly, 3D and step by step
 solar-multimetro.html    clamp meter lessons
+solar-diario.html        daily readings log
 solar-system.md          build plan, English
 solar-system.pt-BR.md    build plan, Brazilian Portuguese
 img/build/               photos of the build shown on the assembly page (with thumbnails in t/)
@@ -66,7 +68,7 @@ vendor/three.min.js      three.js r128
 
 ## Status
 
-The battery side is built and tested: battery, fuse, inverter and the battery breaker. The controller side is waiting for its mounting plate and for the 15 m panel cable.
+The system has been running since 30 November 2026: the cart is fully wired, every connection was checked by photo and by meter, and the panel charges the battery through the controller. First reading under cloud: 125 W from the panel, 9 A into the battery. Still to do: earthing (rod and surge protector), tidying the cables, and the re-tightening rounds.
 
 ## A word of caution
 

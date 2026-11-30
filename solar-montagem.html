@@ -432,12 +432,19 @@ body.lock { overflow: hidden; }
       din: true,
       do: [
         L("Cut each piece with a hand's width of slack. A cable that is pulled tight works loose.", "Corte cada pedaço com uma folga de quatro dedos. Cabo esticado afrouxa o borne."),
-        L("<b>Ferrules:</b> strip 12 mm, push the ferrule on until the copper reaches its tip, crimp with the HSC8.", "<b>Ilhós:</b> decape 12 mm, enfie o ilhós até o cobre chegar na ponta, crimpe com o HSC8."),
+        L("<b>Ferrule, 1 of 4: cut at a slant.</b> Cut the cable end at 30 to 45°. A square cut almost never enters the ferrule; a slanted tip goes in a little at a time.", "<b>Ilhós, 1 de 4: corte inclinado.</b> Corte a ponta do cabo a 30 a 45°. O corte reto quase nunca entra no ilhós; a ponta inclinada entra aos poucos."),
+        L("<b>2 of 4: score both coating layers, gently.</b> Mark the length of the whole ferrule, about 20 mm, and cut all the way around. The inner white layer is hard and does not tear by pulling or twisting, so it has to be cut too, but lightly: a deep cut slices the copper.", "<b>2 de 4: corte as duas capas, de leve.</b> Marque o comprimento do ilhós inteiro, uns 20 mm, e corte em toda a volta. A capa branca de dentro é dura e não rasga puxando nem torcendo, então precisa ser cortada também, mas de leve: corte fundo decepa o cobre."),
+        L("<b>3 of 4: pull the piece straight off.</b> No bending to see if the cut went through, and no twisting. Bending makes a belly in the copper, and that belly never enters the ferrule.", "<b>3 de 4: puxe o pedaço em linha reta.</b> Sem dobrar para ver se o corte passou, e sem torcer. Dobrar faz uma barriga no cobre, e essa barriga não entra no ilhós."),
+        L("<b>4 of 4: push the ferrule on right away.</b> Light pressure; if it stops, pull back a millimetre and go again instead of forcing. The copper should end within 1 to 2 mm of the tip of the tube. Snip anything that sticks out, then crimp with the HSC8.", "<b>4 de 4: enfie o ilhós logo em seguida.</b> Pressão leve; se travar, recue um milímetro e tente de novo em vez de forçar. O cobre deve chegar a 1 ou 2 mm da ponta do tubo. Corte o que passar, e crimpe com o HSC8."),
         L("<b>Yellow lugs</b> (battery ends of cables 2 and 4): strip about 9 mm, crimp with the 30J in the yellow jaw.", "<b>Olhais amarelos</b> (pontas da bateria dos cabos 2 e 4): decape uns 9 mm, crimpe com o 30J no mordente amarelo."),
-        L("<b>Controller ends:</b> try a crimped ferrule in the terminal. If it does not go all the way in, cut it off and use bare copper stripped to the depth of the terminal.", "<b>Pontas do controlador:</b> teste um ilhós crimpado no borne. Se não entrar inteiro, corte-o e use cobre nu decapado na profundidade do borne."),
-        L("Pull hard on every crimp. One that slides out gets redone.", "Puxe com força cada crimpagem. A que escorregar é refeita.")
+        L("<b>Controller ends:</b> the ferrule fits the controller's terminals. Their screws are Pozidriv: use a PZ1 tip. A Phillips tip slips and chews the head.", "<b>Pontas do controlador:</b> o ilhós cabe nos bornes do controlador. Os parafusos deles são Pozidriv: use ponta PZ1. A ponta Phillips escorrega e come a cabeça."),
+        L("Pull hard on every crimp. One that slides out gets redone. If a little copper still shows under the yellow collar, cover it with electrical tape after the pull test.", "Puxe com força cada crimpagem. A que escorregar é refeita. Se sobrar um pouco de cobre à mostra embaixo do colar amarelo, cubra com fita isolante depois do teste de puxar.")
       ],
-      tools: [L("wire stripper", "decapador"), "HSC8 6-4A", "30J", L("string", "barbante")],
+      note: [
+        L("<b>Bench notes, 30 November 2026.</b> Stripping is the hardest part of the ferrule, not the crimping. This solar cable has two coating layers, and the tube of the ferrule is a tight fit for its copper, so anything that fattens or bends the bundle makes it fail: a square cut, a twist, a bend at the cut.", "<b>Notas da bancada, 30 de novembro de 2026.</b> Decapar é a parte mais difícil do ilhós, não crimpar. Este cabo solar tem duas capas, e o tubo do ilhós é justo para o cobre dele, então tudo o que engrossa ou entorta o feixe faz falhar: corte reto, torção, dobra no corte."),
+        L("You know within the first seconds whether it will go in. A bad start can sometimes be saved by pulling back and trying again; if not, cut the end off and start over with a fresh ferrule.", "Nos primeiros segundos já dá para saber se vai entrar. Um começo ruim às vezes se salva recuando e tentando de novo; se não, corte a ponta e recomece com um ilhós novo.")
+      ],
+      tools: [L("wire stripper", "decapador"), "HSC8 6-4A", "30J", L("PZ1 tip (controller screws)", "ponta PZ1 (parafusos do controlador)"), L("string", "barbante")],
       check: [
         L("Six pieces, three red and three black, each one labelled with its number.", "Seis pedaços, três vermelhos e três pretos, cada um marcado com o seu número."),
         L("No loose strands outside any ferrule or lug.", "Nenhum fio solto fora de ilhós ou olhal.")
@@ -616,7 +623,7 @@ body.lock { overflow: hidden; }
           L("On the controller, press " + K("BAT ▲") + " until the battery calibration voltage appears. If it differs from the meter by more than 0.1 V, hold " + K("BAT ▲") + ", adjust with " + K("BAT ▲") + " or " + K("DC ▼") + " to the meter's number, and confirm with " + K("SET ⚙") + ".", "No controlador, aperte " + K("BAT ▲") + " até aparecer a tensão de calibração da bateria. Se ela diferir do multímetro em mais de 0,1 V, segure " + K("BAT ▲") + ", ajuste com " + K("BAT ▲") + " ou " + K("DC ▼") + " até o número do multímetro, e confirme com " + K("SET ⚙") + ".")
         ] }
       ],
-      lede: L("New terminals settle. Two rounds of re-tightening and a touch test finish the job.", "Borne novo assenta. Duas rodadas de reaperto e um teste de toque fecham o serviço."),
+      lede: L("New terminals settle. Two rounds of re-tightening and a touch test finish the job. Note what the controller shows each day in the <a href='solar-diario.html'>readings log</a>.", "Borne novo assenta. Duas rodadas de reaperto e um teste de toque fecham o serviço. Anote o que o controlador mostra a cada dia no <a href='solar-diario.html'>diário de leituras</a>."),
       cam: "iso", zoom: false, lid: true,
       do: [
         L("After the first sunny day and again after the first week: switch everything off in order and re-tighten the controller terminals, both breakers, the battery bolts, the fuse holder and the inverter studs.", "Depois do primeiro dia de sol e de novo depois da primeira semana: desligue tudo na ordem e reaperte os bornes do controlador, os dois disjuntores, os parafusos da bateria, o porta-fusível e os bornes do inversor."),
@@ -1051,8 +1058,37 @@ body.lock { overflow: hidden; }
     { f: "2026-11-22_1339_inverter-back-cables-on-posts", d: "2026-11-22 13:39", step: 8,
       c: L("The back of the inverter: red cable on the red post, black cable on the black post.", "A parte de trás do inversor: cabo vermelho no borne vermelho, cabo preto no borne preto.") },
     { f: "2026-11-22_1521b_cables-2-and-4-in-63a-breaker-top-terminals", d: "2026-11-22 15:21", step: 9,
-      c: L("Cables 2 and 4 in the top terminals of the 63 A breaker: red on the left (1), black on the right (3).", "Cabos 2 e 4 nos bornes de cima do disjuntor de 63 A: vermelho à esquerda (1), preto à direita (3).") }
+      c: L("Cables 2 and 4 in the top terminals of the 63 A breaker: red on the left (1), black on the right (3).", "Cabos 2 e 4 nos bornes de cima do disjuntor de 63 A: vermelho à esquerda (1), preto à direita (3).") },
+    { f: "2026-11-28_1550b_controller-mounted-on-plate-cart-end", d: "2026-11-28 15:50", step: 3,
+      c: L("The controller on its porcelain tile plate at the left end, upright, terminals down.", "O controlador na placa de porcelanato, no lado esquerdo, em pé, bornes para baixo.") },
+    { f: "2026-11-28_1659_controller-terminal-screws-pv-bat-load-closeup", d: "2026-11-28 16:59", step: 3,
+      c: L("The controller's terminals: panel + and −, battery + and −, lamp + and −. The lamp pair stays empty.", "Os bornes do controlador: painel + e −, bateria + e −, lâmpada + e −. O par da lâmpada fica vazio.") },
+    { f: "2026-11-28_1707_controller-screw-head-cross-worn-closeup", d: "2026-11-28 17:07", step: 3,
+      c: L("A controller screw up close: a Pozidriv head, already marked by Phillips tips. It takes a PZ1.", "Um parafuso do controlador de perto: cabeça Pozidriv, já marcada por pontas Phillips. A ponta certa é a PZ1.") },
+    { f: "2026-11-28_1248_cable-end-stripped-over-twisted", d: "2026-11-28 12:48", step: 6,
+      c: L("What not to do: a stripped end twisted too much. It gets fat and lumpy and will not enter the ferrule.", "O que não fazer: ponta decapada torcida demais. Fica grossa e irregular e não entra no ilhós.") },
+    { f: "2026-11-28_1550a_cables-1-and-3-ilhos-in-63a-breaker-bottom-terminals", d: "2026-11-28 15:50", step: 7,
+      c: L("Cables 1 and 3 in the bottom terminals of the 63 A breaker, before the bare copper was taped.", "Cabos 1 e 3 nos bornes de baixo do disjuntor de 63 A, antes de o cobre à mostra ganhar fita.") },
+    { f: "2026-11-30_1301a_breaker-box-front-all-terminals-levers-down", d: "2026-11-30 13:01", step: 7,
+      c: L("The box with the four controller cables in the bottom terminals. Both levers down.", "O quadro com os quatro cabos do controlador nos bornes de baixo. As duas alavancas para baixo.") },
+    { f: "2026-11-30_1301b_controller-terminals-from-below-four-cables-in", d: "2026-11-30 13:01", step: 7,
+      c: L("At the controller: red in panel +, black in panel −, red in battery +, black in battery −.", "No controlador: vermelho no + do painel, preto no −, vermelho no + da bateria, preto no −.") },
+    { f: "2026-11-30_1301c_controller-front-on-porcelanato-cables-below", d: "2026-11-30 13:01", step: 7,
+      c: L("The controller wired, with its four cables looping below.", "O controlador ligado, com os quatro cabos fazendo a volta por baixo.") },
+    { f: "2026-11-30_1301g_cart-top-box-fuse-inverter-from-above", d: "2026-11-30 13:01", step: 9,
+      c: L("From above, lid open: the breaker box, the fuse holder with its cover, the inverter.", "De cima, com a tampa aberta: o quadro, o porta-fusível com a capa, o inversor.") },
+    { f: "2026-11-30_1301h_battery-pos-and-neg-bolts-with-olhais", d: "2026-11-30 13:01", step: 9,
+      c: L("The battery bolts: POS+ with the red Felicity cable and cable 2, NEG− with the black Felicity cable and cable 4.", "Os parafusos da bateria: POS+ com o cabo Felicity vermelho e o cabo 2, NEG− com o Felicity preto e o cabo 4.") },
+    { f: "2026-11-30_1301d_box-underside-right-hand-holding-battery-pair", d: "2026-11-30 13:01", step: 10,
+      c: L("Following the cables by hand before the beep test: the battery pair, from under the 63 A breaker.", "Seguindo os cabos com a mão antes do teste do bip: o par da bateria, saindo debaixo do disjuntor de 63 A.") },
+    { f: "2026-11-30_1301e_box-underside-left-hand-holding-panel-pair", d: "2026-11-30 13:01", step: 10,
+      c: L("And the panel pair, from under the 25 A breaker.", "E o par do painel, saindo debaixo do disjuntor de 25 A.") },
+    { f: "2026-11-30_1419_breaker-box-taped-ilhos-pv-cable-in-25a-top", d: "2026-11-30 14:19", step: 12,
+      c: L("The bottom ferrules taped, and the 15 m cable in the top of the 25 A breaker.", "Os ilhós de baixo com fita, e o cabo de 15 m em cima do disjuntor de 25 A.") },
+    { f: "2026-11-30_1503_controller-screen-first-charge-pv-42v-bat-13v4-mode-4", d: "2026-11-30 15:03", step: 12,
+      c: L("First charge, 30 November 2026: panel at 42.3 V, battery at 13.4 V, work mode 4.0.", "Primeira carga, 30 de novembro de 2026: painel em 42,3 V, bateria em 13,4 V, modo 4.0.") }
   ];
+  PHOTOS.sort(function (a, b) { return a.step - b.step || (a.f < b.f ? -1 : 1); });
   function photoGrid(all) {
     var h = "";
     PHOTOS.forEach(function (p, i) {
