@@ -15,6 +15,7 @@
 :root {
   --bg: #f3f5f1; --surface: #ffffff; --surface-2: #eaede7; --ink: #16201f; --ink-2: #4a5553; --muted: #7b8684;
   --line: #d7dcd5; --line-2: #c2c9c1; --accent: #0f6e73; --accent-ink: #ffffff; --accent-soft: #d9eeee;
+  --earth: #2f8a3a;
   --sun: #d98a00; --sun-soft: #fbefd6; --pos: #c8322b; --neg: #16201f; --pos2: #f0a59f; --neg2: #96a09e;
   --ok: #0c8c0c; --ok-soft: #dff3df; --warn: #b86f00; --warn-soft: #fdefd3; --crit: #c93a3a; --crit-soft: #fae2e2;
   --stage: #eef1ec;
@@ -29,7 +30,7 @@
   :root:not([data-theme="light"]) {
     --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
     --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
-    --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --pos2: #a35852; --neg2: #7d8986;
+    --earth: #5cc46a; --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --pos2: #a35852; --neg2: #7d8986;
     --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
     --stage: #26302f;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
@@ -39,7 +40,7 @@
 :root[data-theme="dark"] {
   --bg: #111716; --surface: #192120; --surface-2: #202a29; --ink: #edf1ee; --ink-2: #b7c1bd; --muted: #87928f;
   --line: #2b3634; --line-2: #3a4644; --accent: #4cc0c5; --accent-ink: #0b1414; --accent-soft: #153a3c;
-  --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --pos2: #a35852; --neg2: #7d8986;
+  --earth: #5cc46a; --sun: #f2a63a; --sun-soft: #3a2c12; --pos: #f06a60; --neg: #edf1ee; --pos2: #a35852; --neg2: #7d8986;
   --ok: #22ad22; --ok-soft: #173a17; --warn: #c98500; --warn-soft: #3d2d0f; --crit: #e66767; --crit-soft: #44201f;
   --stage: #26302f;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.6);
@@ -135,6 +136,19 @@ p { margin: 0; }
 .tools button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 body.lock { overflow: hidden; }
 .din-t { font: 600 12px var(--font-body); fill: var(--ink); }
+.s-t.earth { fill: var(--earth); }
+.e-cab { fill: none; stroke: var(--earth); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.e-cab.maybe { stroke-dasharray: 7 6; }
+.e-rod.maybe { stroke-dasharray: 7 6; stroke-linecap: butt; }
+.e-new.maybe { stroke-dasharray: 5 4; }
+.e-rod { fill: none; stroke: var(--earth); stroke-width: 5; stroke-linecap: round; }
+.e-clamp { fill: var(--surface); stroke: var(--earth); stroke-width: 2; }
+.e-hole { fill: var(--surface); stroke: var(--earth); stroke-width: 2.2; }
+.e-new { fill: color-mix(in srgb, var(--earth) 14%, var(--surface)); stroke: var(--earth); stroke-width: 1.6; }
+.e-ground { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.e-soil { fill: var(--surface-2); stroke: none; }
+.e-house { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.e-post { fill: none; stroke: var(--muted); stroke-width: 5; stroke-linecap: round; }
 .s-dim { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
 
 /* meter and device set-up */
@@ -228,8 +242,8 @@ body.lock { overflow: hidden; }
     <div class="row">
       <div class="brand"><span class="i-pt">Montagem do carrinho</span><span class="i-en">Cart assembly</span></div>
       <div class="links">
+        <a href="solar-diario.html"><span class="i-pt">Monitor</span><span class="i-en">Monitor</span></a>
         <a href="solar-multimetro.html"><span class="i-pt">Multímetro</span><span class="i-en">Meter</span></a>
-        <a href="solar-resumo.html"><span class="i-pt">Resumo</span><span class="i-en">Brief</span></a>
         <div class="lang" role="group" aria-label="Idioma / Language">
           <button type="button" id="lang-pt" aria-pressed="true">PT</button>
           <button type="button" id="lang-en" aria-pressed="false">EN</button>
@@ -298,7 +312,7 @@ body.lock { overflow: hidden; }
     fP: { n: "P", g: 35, pol: "pos", what: L("Red Felicity 35 mm², 1 m (came with the battery)", "Felicity vermelho 35 mm², 1 m (veio com a bateria)"), route: L("Battery POS+ → straight up behind the middle shelf → along the back, under the hinge timber → MEGA fuse holder", "POS+ da bateria → sobe reto por trás da prateleira do meio → pelo fundo, por baixo do caibro das dobradiças → porta-fusível MEGA"), ends: [L("fork on the battery", "garfo na bateria"), L("ring on the fuse holder", "olhal no porta-fusível")] },
     jB: { n: "B", g: 16, pol: "pos", what: L("16 mm² jumper, 30 cm (ready-made)", "Jumper 16 mm², 30 cm (pronto)"), route: L("MEGA fuse holder → inverter +, at the back", "Porta-fusível MEGA → + do inversor, atrás"), ends: [RDY, RDY] },
     fN: { n: "N", g: 35, pol: "neg", what: L("Black Felicity 35 mm², 1 m (came with the battery)", "Felicity preto 35 mm², 1 m (veio com a bateria)"), route: L("Battery NEG− → straight up behind the middle shelf → inverter −", "NEG− da bateria → sobe reto por trás da prateleira do meio → − do inversor"), ends: [L("ring on the battery", "olhal na bateria"), L("fork on the inverter", "garfo no inversor")] },
-    pv: { n: "PV", g: 6, pol: "pos", what: L("Sulbel 6 mm² pair, 15 m (still in transit)", "Par Sulbel 6 mm², 15 m (ainda a caminho)"), route: L("Panel → down from above, behind the cart → in by the two upper holes on the left, through the hinge timber → PV breaker, top terminals (1 and 3)", "Painel → desce por cima, por trás do carrinho → entra pelos dois furos de cima da esquerda, atravessando o caibro das dobradiças → disjuntor PV, bornes de cima (1 e 3)"), ends: [L("MC4 at the panel", "MC4 no painel"), L("factory ferrules at the breaker", "ilhós de fábrica no disjuntor")] }
+    pv: { n: "PV", g: 6, pol: "pos", what: L("Solar cable pair, 6 mm², 15 m", "Par de cabo solar 6 mm², 15 m"), route: L("Panel → down from above, behind the cart → in by the two upper holes on the left, through the hinge timber → PV breaker, top terminals (1 and 3)", "Painel → desce por cima, por trás do carrinho → entra pelos dois furos de cima da esquerda, atravessando o caibro das dobradiças → disjuntor PV, bornes de cima (1 e 3)"), ends: [L("MC4 at the panel", "MC4 no painel"), L("factory ferrules at the breaker", "ilhós de fábrica no disjuntor")] }
   };
 
   /* ============ METER (Minipa ET-3200: manual ranges, DC volts 200 mV / 20 / 200 / 1000, AC volts 200 / 750, beep for continuity) ============ */
@@ -623,7 +637,7 @@ body.lock { overflow: hidden; }
           L("On the controller, press " + K("BAT ▲") + " until the battery calibration voltage appears. If it differs from the meter by more than 0.1 V, hold " + K("BAT ▲") + ", adjust with " + K("BAT ▲") + " or " + K("DC ▼") + " to the meter's number, and confirm with " + K("SET ⚙") + ".", "No controlador, aperte " + K("BAT ▲") + " até aparecer a tensão de calibração da bateria. Se ela diferir do multímetro em mais de 0,1 V, segure " + K("BAT ▲") + ", ajuste com " + K("BAT ▲") + " ou " + K("DC ▼") + " até o número do multímetro, e confirme com " + K("SET ⚙") + ".")
         ] }
       ],
-      lede: L("New terminals settle. Two rounds of re-tightening and a touch test finish the job. Note what the controller shows each day in the <a href='solar-diario.html'>readings log</a>.", "Borne novo assenta. Duas rodadas de reaperto e um teste de toque fecham o serviço. Anote o que o controlador mostra a cada dia no <a href='solar-diario.html'>diário de leituras</a>."),
+      lede: L("New terminals settle. Two rounds of re-tightening and a touch test finish the job. Note what the controller shows each day in the <a href='solar-diario.html'>monitor</a>.", "Borne novo assenta. Duas rodadas de reaperto e um teste de toque fecham o serviço. Anote o que o controlador mostra a cada dia no <a href='solar-diario.html'>monitor</a>."),
       cam: "iso", zoom: false, lid: true,
       do: [
         L("After the first sunny day and again after the first week: switch everything off in order and re-tighten the controller terminals, both breakers, the battery bolts, the fuse holder and the inverter studs.", "Depois do primeiro dia de sol e de novo depois da primeira semana: desligue tudo na ordem e reaperte os bornes do controlador, os dois disjuntores, os parafusos da bateria, o porta-fusível e os bornes do inversor."),
@@ -636,9 +650,40 @@ body.lock { overflow: hidden; }
         L("No terminal runs hot at midday.", "Nenhum borne esquenta ao meio-dia.")
       ] },
 
+    { t: L("Panel cable in from the back", "Cabo do painel por trás"),
+      lede: L("For the first charge the panel cable came in through the door and the 25 A breaker was left hanging off its rail. This step puts both where the drawing has them: the cable comes down from above, behind the cart, in through the two upper holes on the left, and the breaker goes back on its rail.", "Para a primeira carga o cabo do painel entrou pela porta e o disjuntor de 25 A ficou pendurado fora do trilho. Esta etapa põe os dois onde o desenho mostra: o cabo desce por cima, por trás do carrinho, entra pelos dois furos de cima da esquerda, e o disjuntor volta para o trilho."),
+      cam: "back", zoom: false,
+      cables: ["pv"],
+      din: true,
+      warn: L("Never open or close an MC4 with the 25 A lever up. Lever down first, then the MC4s.", "Nunca abra nem feche um MC4 com a alavanca de 25 A para cima. Primeiro a alavanca para baixo, depois os MC4."),
+      do: [
+        L("<b>Switch off, in order:</b> inverter, 25 A lever down, 63 A lever down, battery button. You will be drilling next to the box, so nothing stays live.", "<b>Desligue, na ordem:</b> inversor, alavanca de 25 A para baixo, alavanca de 63 A para baixo, botão da bateria. Você vai furar ao lado do quadro, então nada fica energizado."),
+        L("<b>At the panel:</b> unplug the two MC4s. Now the cable is dead at both ends.", "<b>No painel:</b> desencaixe os dois MC4. Agora o cabo está sem tensão nas duas pontas."),
+        L("Loosen the two top terminals of the 25 A breaker, pull both ferrules out, and take the cable back out the way it came.", "Afrouxe os dois bornes de cima do disjuntor de 25 A, puxe os dois ilhós para fora, e tire o cabo pelo mesmo caminho por onde entrou."),
+        L("<b>Enlarge the two upper holes on the left</b>, from behind the cart, with a 10 mm wood bit. Wrap a flag of tape around the bit at the depth of the wood, so you stop the moment it comes through. Hold the loose breaker and the other cables out of the way and drill slowly.", "<b>Alargue os dois furos de cima da esquerda</b>, por trás do carrinho, com broca de madeira de 10 mm. Enrole uma bandeirinha de fita na broca na medida da madeira, para parar assim que ela atravessar. Afaste o disjuntor solto e os outros cabos e fure devagar."),
+        L("Try the ferrule in the hole: it must slide through without force. If it does not, go up to 12 mm. Then brush or vacuum every chip out of the box. None may stay inside a terminal.", "Experimente o ilhós no furo: ele precisa passar sem forçar. Se não passar, suba para 12 mm. Depois tire todo cavaco do quadro com pincel ou aspirador. Nenhum pode ficar dentro de um borne."),
+        L("<b>The route:</b> down from above, behind the cart, one cable in each hole. Where the cable comes into the house, let it dip in a U just before the entry, so rain drips off there instead of running in.", "<b>O caminho:</b> desce por cima, por trás do carrinho, um cabo em cada furo. Onde o cabo entra na casa, deixe uma barriga em U logo antes da entrada, para a chuva pingar ali em vez de escorrer para dentro."),
+        L("Ferrules into the top terminals of the 25 A breaker: red in ⊕ 1 on the left, black in ⊖ 3 on the right. Tighten firmly and pull each one.", "Ilhós nos bornes de cima do disjuntor de 25 A: vermelho no ⊕ 1 da esquerda, preto no ⊖ 3 da direita. Aperte firme e puxe cada um."),
+        L("<b>Breaker back on the rail:</b> hook its top edge over the rail and press the bottom in until it clicks. It must sit level with the 63 A breaker.", "<b>Disjuntor de volta no trilho:</b> enganche a borda de cima no trilho e aperte a parte de baixo até dar o clique. Ele precisa ficar alinhado com o disjuntor de 63 A."),
+        L("<b>Switch back on:</b> battery button, 63 A up, wait for the controller's screen. At the panel, plug the two MC4s until they click. Measure as in the card below, and only then lift the 25 A lever.", "<b>Ligue de volta:</b> botão da bateria, 63 A para cima, espere a tela do controlador. No painel, encaixe os dois MC4 até o clique. Meça como no cartão abaixo, e só então levante a alavanca de 25 A.")
+      ],
+      meter: [
+        { t: L("Panel voltage, with the 25 A lever still down", "Tensão do painel, com a alavanca de 25 A ainda para baixo"), dial: D_DC200,
+          where: L("Red probe on the top terminal with the red cable, black probe on the top terminal with the black cable.", "Ponta vermelha no borne de cima com o cabo vermelho, ponta preta no borne de cima com o cabo preto."),
+          expect: L("35 to 49 V in daylight, with no minus sign.", "35 a 49 V com luz do dia, sem sinal de menos."),
+          bad: L("A minus sign: the two cables are swapped, at the breaker or at the panel. Stop. Below 20 V: it is too dark, or an MC4 is not clicked in.", "Sinal de menos: os dois cabos estão trocados, no disjuntor ou no painel. Pare. Abaixo de 20 V: está escuro demais, ou um MC4 não encaixou até o clique.") }
+      ],
+      tools: [L("drill", "furadeira"), L("10 mm wood bit (12 mm in reserve)", "broca de madeira 10 mm (12 mm de reserva)"), L("screwdriver", "chave de fenda"), L("brush or vacuum", "pincel ou aspirador"), L("meter", "multímetro")],
+      check: [
+        L("The 25 A breaker is firm on the rail and the box door closes.", "O disjuntor de 25 A está firme no trilho e a porta do quadro fecha."),
+        L("No chips left in the box. Both ferrules pass the pull test.", "Nenhum cavaco no quadro. Os dois ilhós passam no teste de puxar."),
+        L("The controller shows the panel voltage and a charging current again.", "O controlador mostra de novo a tensão do painel e a corrente de carga.")
+      ] },
+
     { t: L("Tie the cables", "Juntar os cabos com enforca-gato"),
       ctrlFig: true,
-      lede: L("The last job, after the re-tightening rounds. Until now the drawing kept the four controller cables apart so you could follow each one; here they come together into one bundle, so nothing hangs and nothing pulls on a terminal.", "O último serviço, depois das rodadas de reaperto. Até aqui o desenho manteve os quatro cabos do controlador separados para você seguir cada um; agora eles se juntam num feixe só, para nada ficar pendurado nem puxar um borne."),
+      tied: true,
+      lede: L("After the re-tightening rounds, with the panel cable in its final place. Until now the drawing kept the four controller cables apart so you could follow each one; here they come together into one bundle, so nothing hangs and nothing pulls on a terminal.", "Depois das rodadas de reaperto, com o cabo do painel no lugar definitivo. Até aqui o desenho manteve os quatro cabos do controlador separados para você seguir cada um; agora eles se juntam num feixe só, para nada ficar pendurado nem puxar um borne."),
       cam: "cables", zoom: false,
       do: [
         L("Inverter off. Do not pull on any cable while you work.", "Inversor desligado. Não puxe nenhum cabo enquanto trabalha."),
@@ -653,6 +698,39 @@ body.lock { overflow: hidden; }
       check: [
         L("No bundle pulls on a terminal when you move it by hand.", "Nenhum feixe puxa um borne quando você mexe nele com a mão."),
         L("Nothing rests against the back of the controller, and the lid closes.", "Nada encosta na traseira do controlador, e a tampa fecha.")
+      ] },
+
+    { t: L("Earthing", "Aterramento"),
+      earthFig: true, tied: true,
+      lede: L("The frame is metal, so it is earthed at the panel, with a rod at its foot. The system can stay running while you do it: nothing in this part touches a live cable. The surge protector in the breaker box comes later, with its own short earth beside the house.", "A moldura é metálica, então ela é aterrada no painel, com uma haste ao pé dele. O sistema pode ficar ligado enquanto você faz: nada nesta parte encosta num cabo com tensão. O protetor de surto no quadro DIN vem depois, com um terra curto próprio ao lado da casa."),
+      cam: "iso", zoom: false, lid: true,
+      warn: L("Not with a thunderstorm close. Stop the outdoor work when the storm is about an hour away, lower the 25 A lever and unplug the two MC4s at the panel.", "Não com trovoada por perto. Pare o serviço de fora quando a tempestade estiver a mais ou menos uma hora, baixe a alavanca de 25 A e desencaixe os dois MC4 no painel."),
+      note: [
+        L("<b>Confirmed on 1 December 2026:</b> the frame is metal.", "<b>Confirmado em 1º de dezembro de 2026:</b> a moldura é metálica."),
+        L("<b>The rod on hand is 1.20 m.</b> The usual one is 2.40 m, because deeper soil stays damp all year. The short rod works, less well. To improve it later: a second 1.20 m rod at least 2.5 m away, joined to the first by cable, or a 2.40 m rod in its place.", "<b>A haste que há é de 1,20 m.</b> A usual é de 2,40 m, porque a terra mais funda fica úmida o ano todo. A haste curta funciona, com menos efeito. Para melhorar depois: uma segunda haste de 1,20 m a pelo menos 2,5 m da primeira, ligada a ela por cabo, ou uma de 2,40 m no lugar."),
+        L("<b>Still open:</b> the DPS model, and how its + and − join the panel line. Settle that before buying it.", "<b>Ainda em aberto:</b> o modelo do DPS, e como o + e o − dele entram na linha do painel. Resolva isso antes de comprar.")
+      ],
+      do: [
+        L("<b>Find the earth hole.</b> It is on the back lip of the frame, the flat strip about 3 cm wide that you only see from underneath. Measure 1.19 m from a corner along a long side: the hole is there, in the middle of each long side, small and round, marked on the back. Where the panel rests on a wooden beam, the beam is sitting on that lip and hides the hole. The Helius manual allows earthing only at the marked holes, and they must not stay covered. Never drill a new hole in the frame.", "<b>Ache o furo de aterramento.</b> Ele fica na aba de trás da moldura, a faixa plana de uns 3 cm que só se vê por baixo. Meça 1,19 m a partir de um canto ao longo de um lado longo: o furo está ali, no meio de cada lado longo, pequeno e redondo, marcado na parte de trás. Onde o painel apoia numa viga de madeira, a viga está em cima dessa aba e esconde o furo. O manual da Helius só permite aterrar nos furos marcados, e eles não podem ficar cobertos. Nunca faça um furo novo na moldura."),
+        L("<b>Measure the wire before hammering.</b> Hold one end at the earth hole and see where the other reaches. The rod goes there: 30 to 50 cm from the nearest post, outside its concrete, in the dampest soil you have.", "<b>Meça o fio antes de bater.</b> Segure uma ponta no furo de aterramento e veja até onde a outra chega. A haste vai ali: a 30 a 50 cm do moirão mais próximo, fora do concreto dele, na terra mais úmida que houver."),
+        L("<b>Drive the rod.</b> Wet the ground first and use a sledgehammer. Drive all of it in and leave only about 5 cm out for the clamp.", "<b>Crave a haste.</b> Molhe o chão antes e use uma marreta. Crave ela toda e deixe só uns 5 cm para fora, para o conector."),
+        L("<b>The wire:</b> green, 4 mm² or more, in one piece with no joins, in a gentle curve with no pull on it. A blue wire of the same thickness works too: wrap green tape around both ends.", "<b>O fio:</b> verde, 4 mm² ou mais, numa peça só e sem emenda, numa curva suave e sem ficar esticado. Um fio azul da mesma bitola também serve: enrole fita verde nas duas pontas."),
+        L("<b>At the frame, in the order of the Helius manual:</b> M5 bolt, flat washer, the wire's ring terminal, cup washer, the frame's lip, and on the other side a toothed nut that bites into the frame. All in stainless steel. Tighten to 3 to 7 N·m, firm with a small spanner. The bare copper of the wire must not touch the frame: only the terminal does.", "<b>Na moldura, na ordem do manual da Helius:</b> parafuso M5, arruela lisa, o olhal do fio, arruela côncava, a aba da moldura, e do outro lado uma porca dentada que morde a moldura. Tudo em aço inox. Aperte com 3 a 7 N·m, firme com uma chave pequena. O cobre nu do fio não pode encostar na moldura: só o terminal encosta."),
+        L("<b>At the rod:</b> the wire under the clamp, tightened hard.", "<b>Na haste:</b> o fio no conector, bem apertado."),
+        L("<b>Later, with the DPS:</b> it clips onto the rail beside the 25 A breaker, and its ⏚ terminal takes a green 6 mm² cable to a second rod just outside the wall, as short and straight as possible. A buried cable then joins the two rods, alongside the solar cable.", "<b>Depois, com o DPS:</b> ele encaixa no trilho ao lado do disjuntor de 25 A, e o borne ⏚ dele leva um cabo verde de 6 mm² até uma segunda haste logo do lado de fora da parede, o mais curto e reto possível. Um cabo enterrado liga então as duas hastes, junto do cabo solar.")
+      ],
+      meter: [
+        { t: L("The frame reaches the rod", "A moldura chega até a haste"), dial: D_BEEP,
+          where: L("One probe on the head of the bolt at the frame, the other on the top of the rod.", "Uma ponta na cabeça do parafuso da moldura, a outra no topo da haste."),
+          expect: L("A steady beep.", "Um bipe contínuo."),
+          bad: L("No beep: a connection is loose, or the toothed nut is not biting through the frame's coating. Re-tighten both ends.", "Sem bipe: uma ligação está frouxa, ou a porca dentada não está mordendo a camada da moldura. Reaperte as duas pontas.") }
+      ],
+      parts: [L("rod 1.20 m with its clamp (on hand)", "haste de 1,20 m com conector (já tem)"), L("green wire 4 mm² or more", "fio verde de 4 mm² ou mais"), L("stainless M5: bolt, flat washer, cup washer, toothed nut", "inox M5: parafuso, arruela lisa, arruela côncava, porca dentada"), L("ring terminal for the wire", "olhal para o fio"), L("later: DC surge protector (DPS), second rod, green 6 mm², about 16 m of cable to join the rods", "depois: DPS CC, segunda haste, verde 6 mm², uns 16 m de cabo para ligar as hastes")],
+      tools: [L("sledgehammer", "marreta"), L("8 mm spanner (M5)", "chave 8 mm (M5)"), L("crimper, for the ring terminal", "alicate de crimpar, para o olhal"), L("meter (beep)", "multímetro (bipe)")],
+      check: [
+        L("The meter beeps from the bolt at the frame to the top of the rod.", "O multímetro bipa do parafuso da moldura até o topo da haste."),
+        L("Both ends hold when you pull the wire by hand.", "As duas pontas aguentam quando você puxa o fio com a mão."),
+        L("The wire has no join, no coil and no pull on it.", "O fio não tem emenda, nem rolo, nem está esticado.")
       ] }
   ];
 
@@ -765,6 +843,40 @@ body.lock { overflow: hidden; }
   }
 
   /* ============ 2D: the stack on one stud of the MEGA fuse holder ============ */
+  /* ============ 2D: earthing, from the panel on the slope to the breaker box in the house ============ */
+  function viewEarth() {
+    function txt(cls, x, y, str, anchor) { return '<text class="s-t ' + cls + '" x="' + x + '" y="' + y + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + Ts(str) + '</text>'; }
+    var s = "";
+    /* ground and the house */
+    s += '<path class="e-soil" d="M0 205L170 228L250 250H500V340H0Z"/><path class="e-ground" d="M0 205L170 228L250 250H500"/>';
+    s += '<path class="e-house" d="M300 250V40H500"/>';
+    s += txt("tiny", 492, 34, L("inside the house", "dentro de casa"), "end") + txt("tiny", 292, 34, L("outside", "fora"), "end");
+    /* panel on its posts */
+    s += '<path class="e-post" d="M72 126V213M140 102V223"/>';
+    s += '<path class="s-box" d="M40 120L150 88L153 97L43 129Z"/>';
+    s += txt("b", 96, 74, L("panel", "painel"), "middle");
+    /* solar cable, panel to the 25 A breaker */
+    s += '<path class="cab neg" d="M150 91C200 69 250 52 300 52H380V88"/><path class="cab pos" d="M148 97C200 75 250 58 300 58H372V88"/>';
+    s += txt("tiny halo", 222, 50, L("solar cable, 15 m", "cabo solar, 15 m"), "middle");
+    /* breaker box */
+    s += '<rect class="s-box" x="350" y="70" width="136" height="84" rx="8"/>';
+    s += '<rect class="s-screen" x="360" y="88" width="32" height="54" rx="3"/><rect class="s-screen" x="396" y="88" width="32" height="54" rx="3"/><rect class="e-new maybe" x="440" y="88" width="34" height="54" rx="3"/>';
+    s += txt("tiny", 376, 119, "25 A", "middle") + txt("tiny", 412, 119, "63 A", "middle") + txt("b earth", 457, 113, "DPS", "middle") + txt("tiny earth", 457, 128, "⏚", "middle");
+    s += txt("b", 394, 170, L("breaker box", "quadro DIN"), "middle") + txt("tiny", 394, 182, L("on the cart", "no carrinho"), "middle");
+    /* later: the DPS to its own rod beside the house, and a buried link between the two rods */
+    s += '<path class="e-cab maybe" d="M457 142V200H278V234"/>';
+    s += '<path class="e-cab maybe" d="M52 238L170 244L250 262H278"/>';
+    s += txt("tiny earth", 310, 214, L("later: green 6 mm²", "depois: verde 6 mm²")) + txt("tiny earth", 310, 226, L("as short and straight as possible", "o mais curto e reto possível"));
+    s += '<path class="e-rod maybe" d="M278 230V318"/><rect class="e-clamp" x="271" y="234" width="14" height="8" rx="2"/>';
+    s += txt("b earth", 290, 286, L("later: second rod", "depois: segunda haste")) + txt("tiny earth", 290, 300, L("beside the house, for the DPS", "ao lado da casa, para o DPS")) + txt("tiny earth", 290, 312, L("joined to the first by a buried cable", "ligada à primeira por um cabo enterrado"));
+    /* now: the metal frame to a rod at the foot of the panel */
+    s += '<path class="e-cab" d="M52 122V208"/><circle class="e-hole" cx="52" cy="120" r="4.5"/>';
+    s += '<path class="e-rod" d="M52 204V296"/><rect class="e-clamp" x="45" y="207" width="14" height="8" rx="2"/>';
+    s += txt("tiny earth halo", 6, 150, L("hole ⏚", "furo ⏚")) + txt("tiny earth halo", 6, 162, "M5");
+    s += txt("b earth", 64, 278, L("now: rod at the foot of the panel", "agora: haste ao pé do painel")) + txt("tiny earth", 64, 292, L("frame → rod, in one piece", "moldura → haste, numa peça só")) + txt("tiny earth", 64, 304, L("green ≥ 4 mm², short", "verde ≥ 4 mm², curto"));
+    return '<svg viewBox="0 0 500 340" role="img" aria-label="' + (document.documentElement.getAttribute("data-lang") === "en" ? "Earthing: now, a green cable from the earth hole of the metal frame to a rod at the foot of the panel; later, the surge protector in the breaker box to a second rod beside the house, with a buried cable joining the two rods" : "Aterramento: agora, um cabo verde do furo de aterramento da moldura metálica até uma haste ao pé do painel; depois, o DPS do quadro DIN até uma segunda haste ao lado da casa, com um cabo enterrado ligando as duas hastes") + '">' + s + '</svg>';
+  }
+
   function viewFuse() {
     function txt(cls, x, y, str, anchor) { return '<text class="s-t ' + cls + '" x="' + x + '" y="' + y + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + '>' + Ts(str) + '</text>'; }
     function badge(x, y, n) { return '<g class="bdg neg"><circle cx="' + x + '" cy="' + y + '" r="10"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle">' + n + '</text></g>'; }
@@ -981,7 +1093,7 @@ body.lock { overflow: hidden; }
         if (p.cable && st === "ghost") show = false;
         p.state = st;
         p.meshes.forEach(function (m) {
-          m.visible = show && (!m.userData.variant || m.userData.variant === (step === STEPS.length - 1 ? "tied" : "sep"));
+          m.visible = show && (!m.userData.variant || m.userData.variant === (STEPS[step].tied ? "tied" : "sep"));
           var mat = m.material, base = m.userData.base;
           mat.transparent = st === "ghost" || st === "preview"; mat.depthWrite = st !== "ghost";
           mat.opacity = st === "ghost" ? 0.1 : st === "preview" ? 0.5 : 1;
@@ -1121,6 +1233,7 @@ body.lock { overflow: hidden; }
     h += '<div class="legend"><span><i class="g g6"></i>6 mm²</span><span><i class="g g16"></i>16 mm²</span><span><i class="g g35"></i>35 mm²</span><span><i class="g g6 pos"></i><i class="g g6 neg"></i>' + T(L("panel side", "lado do painel")) + '</span><span><i class="g g6 pos2"></i><i class="g g6 neg2"></i>' + T(L("battery side", "lado da bateria")) + '</span><span>' + T(L("cable thickness, drawn larger than life", "espessura dos cabos, desenhada maior que o real")) + '</span></div>';
     if (st.din) h += '<figure class="fig narrow"><div class="pad">' + viewDin(cur) + '</div><figcaption>' + T(L("Inside the breaker box, seen from the front with the door open. Each cable comes in through the hole right behind its own terminal, so none of them cross: the upper holes serve the top terminals (panel on the left, battery on the right) and the lower holes serve the bottom terminals (the four cables from the controller). The small + and − on the PV breaker are the ones printed on it: they mark the direction of the current, and each pole still takes a single colour.", "Dentro do quadro DIN, visto de frente com a porta aberta. Cada cabo entra pelo furo logo atrás do seu borne, então nenhum cruza: os furos de cima servem os bornes de cima (painel à esquerda, bateria à direita) e os furos de baixo servem os bornes de baixo (os quatro cabos do controlador). Os pequenos + e − no disjuntor PV são os que vêm impressos nele: marcam o sentido da corrente, e cada polo continua levando uma cor só.")) + '</figcaption></figure>';
     if (st.ctrlFig) h += '<figure class="fig narrow"><div class="pad">' + viewCtrl(cur) + '</div><figcaption>' + T(L("One cable at a time. The four keep the same order from the controller to the box, so they lie side by side and never cross: 5 and 6 from the panel pair to the PV breaker, 1 and 3 from the battery pair to the 63 A breaker.", "Um cabo de cada vez. Os quatro mantêm a mesma ordem do controlador até o quadro, então ficam lado a lado e nunca cruzam: 5 e 6 do par do painel até o disjuntor PV, 1 e 3 do par da bateria até o disjuntor de 63 A.")) + '</figcaption></figure>';
+    if (st.earthFig) h += '<figure class="fig"><div class="pad">' + viewEarth() + '</div><figcaption>' + T(L("Green is earth. Solid line: what to do now, the metal frame to a rod at the foot of the panel. Dashed line: later, when the DPS arrives. It needs its own rod beside the house, because it only protects through a short earth cable, and the two rods are then joined so they stay at the same level.", "Verde é terra. Linha cheia: o que fazer agora, a moldura metálica até uma haste ao pé do painel. Linha tracejada: depois, quando o DPS chegar. Ele precisa de uma haste própria ao lado da casa, porque só protege com um cabo de terra curto, e as duas hastes são então ligadas para ficarem no mesmo nível.")) + '</figcaption></figure>';
     if (st.fuseFig) h += '<figure class="fig narrow"><div class="pad">' + viewFuse() + '</div><figcaption>' + T(L("The same on both studs. From the top down: nut, washer, cable lug, fuse blade, base. You put them on in the order of the numbers. Nothing goes between the lug and the fuse blade.", "Igual nos dois prisioneiros. De cima para baixo: porca, arruela, olhal do cabo, lâmina do fusível, base. Você coloca na ordem dos números. Nada vai entre o olhal e a lâmina do fusível.")) + '</figcaption></figure>';
     if (st.boltFig) h += '<figure class="fig narrow"><div class="pad">' + viewBolt() + '</div><figcaption>' + T(L("One bolt on each battery terminal. From the battery up: the thick Felicity cable straight on the terminal, the yellow lug of the thin cable on top of it, then the bolt, which keeps its two washers. Nothing goes between the terminal and the thick cable, or between the two cables.", "Um parafuso em cada borne da bateria. Da bateria para cima: o cabo Felicity grosso direto no borne, o olhal amarelo do cabo fino por cima dele, depois o parafuso, que fica com as duas arruelas. Nada vai entre o borne e o cabo grosso, nem entre os dois cabos.")) + '</figcaption></figure>';
     if (st.zoom) h += '<figure class="fig narrow"><div class="pad">' + viewEnd(cur) + '</div><figcaption>' + T(L("The top half of the left end, seen from outside. The controller's three pairs of terminals: panel, battery, and the lamp pair, which stays empty. Follow the marks printed on the controller.", "A metade de cima do lado esquerdo, vista de fora. Os três pares de bornes do controlador: painel, bateria, e o par da lâmpada, que fica vazio. Siga as marcas impressas no controlador.")) + '</figcaption></figure>';

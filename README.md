@@ -1,4 +1,4 @@
-# Hillside Office Solar
+# Hill Solar Project
 
 A first 12 V off-grid solar system for a home office in rural Brazil, built by its owner with no prior electrical experience, and the step-by-step guide that was written while building it.
 
@@ -24,11 +24,11 @@ Everything except the panel lives on a wooden cart on casters: the battery on th
 
 | Page | What it is |
 |---|---|
-| [Installer brief](https://solar.marcosantana.dev) (`solar-resumo.html`) | The whole system on one page: how it connects, what is on hand and what is missing, the power-up order, the controller settings, the energy budget, and a future home-built monitor. |
+| [Monitor](https://solar.marcosantana.dev) (`solar-diario.html`) | The front page. The battery, the panel and the loads by the last reading typed in, two charts of the readings over time, and the form for new readings (panel volts and watts, battery volts and amps, charge level, sky, devices running). The readings live in one file, `data/leituras.js`, so every device shows the same list; a new one stays in the browser until it is added to that file. |
+| [The system](https://solar.marcosantana.dev/solar-resumo) (`solar-resumo.html`) | The whole system on one page: how it connects, what is on hand and what is missing, the power-up order, the controller settings, the energy budget, and a future home-built monitor. |
 | [Detailed page](https://solar.marcosantana.dev/solar-build) (`solar-build.html`) | Every part, the build plan by phase, the golden rules and the checks to make when the boxes arrive. |
-| [Cart assembly](https://solar.marcosantana.dev/solar-montagem) (`solar-montagem.html`) | A 3D model of the cart you can turn and zoom, and 14 steps in building order. Each step shows what to do, which cables it uses, what to measure, and photos of the real build. |
+| [Cart assembly](https://solar.marcosantana.dev/solar-montagem) (`solar-montagem.html`) | A 3D model of the cart you can turn and zoom, and 16 steps in building order. Each step shows what to do, which cables it uses, what to measure, and photos of the real build. |
 | [The clamp meter, from zero](https://solar.marcosantana.dev/solar-multimetro) (`solar-multimetro.html`) | Lessons for someone who has never held a meter, one small thing per screen. Two parts so far: DC volts (is the battery off?) and the continuity beep (is this cable really connected?). |
-| [Readings log](https://solar.marcosantana.dev/solar-diario) (`solar-diario.html`) | A form for the daily readings from the controller and the battery (panel volts and watts, battery volts and amps, charge level, sky). The entries build up by day and stay in the browser, with copy, download and restore. |
 | Build plan (`solar-system.md`, `solar-system.pt-BR.md`) | The same plan as plain text, in English and in Brazilian Portuguese. |
 
 [![The meter lessons: the first beep, with the two probe tips together](img/readme/meter.jpg)](https://solar.marcosantana.dev/solar-multimetro#p11)
@@ -45,16 +45,17 @@ Everything except the panel lives on a wooden cart on casters: the battery on th
 
 Open any of the `.html` files in a browser. Nothing needs to be installed; the only local dependency is `vendor/three.min.js`, used by the assembly page.
 
-The live site is a static deployment of the same files, with `solar-resumo.html` also served as the home page.
+The live site is a static deployment of the same files, with `solar-diario.html` also served as the home page.
 
 ## What is in the repository
 
 ```
-solar-resumo.html        installer brief (the home page)
+solar-resumo.html        the system: installer brief
 solar-build.html         detailed page
 solar-montagem.html      cart assembly, 3D and step by step
 solar-multimetro.html    clamp meter lessons
-solar-diario.html        daily readings log
+solar-diario.html        the monitor: the site's front page
+data/leituras.js         every reading, in one place; the monitor loads it
 solar-system.md          build plan, English
 solar-system.pt-BR.md    build plan, Brazilian Portuguese
 img/build/               photos of the build shown on the assembly page (with thumbnails in t/)
@@ -68,7 +69,9 @@ vendor/three.min.js      three.js r128
 
 ## Status
 
-The system has been running since 30 November 2026: the cart is fully wired, every connection was checked by photo and by meter, and the panel charges the battery through the controller. First reading under cloud: 125 W from the panel, 9 A into the battery. Still to do: earthing (rod and surge protector), tidying the cables, and the re-tightening rounds.
+The system has been running since 30 November 2026: the cart is fully wired, every connection was checked by photo and by meter, and the panel charges the battery through the controller. First reading under cloud: 125 W from the panel, 9 A into the battery. On 1 December, in direct sun, it took the battery from 48 % to 100 % in about five hours, peaking at 650 W. The office now runs from it: a Starlink Mini, two laptops and a monitor, about 95 W in all, inverter included. On 2 December it carried the office through its first grid outage.
+
+Still to do, each with its own step on the assembly page: bringing the panel cable in from the back (step 14), tying the cables (step 15), earthing the panel frame to a rod (step 16; the parts are on the purchase list of the system page), and the re-tightening rounds.
 
 ## A word of caution
 
@@ -78,7 +81,7 @@ This is one person's record of one build. It follows the manuals of these specif
 
 - [three.js](https://threejs.org), MIT licence.
 - The example photos in `img/monitor/` come from Wikimedia Commons and are credited where they appear on the page.
-- The pages, drawings and plans were written with [Claude Code](https://claude.com/claude-code).
+- The plan, the pages and drawings, and the step-by-step guidance at the bench, from the first crimped ferrule to the first charge, came from [Claude Code](https://claude.com/claude-code). None of this would have been possible without that help.
 
 ---
 
