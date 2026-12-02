@@ -61,7 +61,6 @@ solar-system.pt-BR.md    build plan, Brazilian Portuguese
 img/build/               photos of the build shown on the assembly page (with thumbnails in t/)
 img/monitor/             example photos for the future monitor project
 img/readme/              the two screenshots on this page
-dropbox/                 the original photos, named by date and content
 vendor/three.min.js      three.js r128
 ```
 
@@ -72,6 +71,28 @@ vendor/three.min.js      three.js r128
 The system has been running since 30 November 2026: the cart is fully wired, every connection was checked by photo and by meter, and the panel charges the battery through the controller. First reading under cloud: 125 W from the panel, 9 A into the battery. On 1 December, in direct sun, it took the battery from 48 % to 100 % in about five hours, peaking at 650 W. The office now runs from it: a Starlink Mini, two laptops and a monitor, about 95 W in all, inverter included. On 2 December it carried the office through its first grid outage.
 
 Still to do, each with its own step on the assembly page: bringing the panel cable in from the back (step 14), tying the cables (step 15), earthing the panel frame to a rod (step 16; the parts are on the purchase list of the system page), and the re-tightening rounds.
+
+## Measurements
+
+Every number here was read by hand from the controller, the battery and the inverter, and typed into the monitor. The readings are in [`data/leituras.js`](data/leituras.js), one row per date and time, and the last column names the row each figure comes from. All dates are in 2026.
+
+| What | Measured | Rated value or limit | Reading |
+|---|---|---|---|
+| First charge, under cloud | 125 W from the panel, 9 A into the battery | 630 W panel | 30 Nov, 15:03 |
+| Panel in the hill's shadow, under cloud | 47 W | | 30 Nov, 17:48 |
+| Panel in the hill's shadow, later afternoon | 77.5 W | | 1 Dec, 16:42 |
+| Peak panel power, broken cloud | 650 W | 630 W panel; 720 W controller input at 12 V | 1 Dec, 10:35 |
+| Peak charging current | 45 A | 60 A controller | 1 Dec, 10:35 |
+| Highest battery voltage while charging | 14.4 V | 14.4 V, the battery's maximum charging voltage | 1 Dec, 10:35 onwards |
+| Hottest controller heat sink | 62.8 °C at 40.7 A | above 65 °C the controller reduces the charge | 1 Dec, 09:48 |
+| Full charge in direct sun | 48 % to 100 % in 5 h 10 min | 280 Ah battery, about 3.6 kWh | 1 Dec, 08:58 to 14:08 |
+| Starlink Mini alone | 20 W inverter load, 35 W from the panel | 1000 W inverter | 1 Dec, 14:47 |
+| Starlink Mini and Dell 27″ monitor | 50 W inverter load, 63 W from the panel | | 1 Dec, 14:50 |
+| The above plus a MacBook Pro and a Dell Latitude, both fully charged | 78 W inverter load, 95 W from the panel | | 1 Dec, 15:05 |
+
+With the battery full, the controller takes from the panel only what is being used. So in the last three rows "from the panel" is the whole draw, and the 13 to 17 W above the inverter load is what the inverter and the controller use themselves.
+
+The rated values and limits come from the manufacturers' datasheets and manuals, which are linked under "Fontes" at the foot of [the system page](https://solar.marcosantana.dev/solar-resumo).
 
 ## A word of caution
 
