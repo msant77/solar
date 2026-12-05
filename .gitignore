@@ -15,3 +15,6 @@ handoff/
 
 # original photos and exports as they arrive; the ones the site uses are copied to img/build/
 dropbox/
+
+# manufacturers' manuals kept for reference, not ours to republish
+manuals/
